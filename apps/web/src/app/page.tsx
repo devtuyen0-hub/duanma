@@ -2,6 +2,7 @@
 
 import { APP_NAME, STARTER_SERIES } from "@mochimate/shared";
 import { Pause, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { CuteModal } from "@/features/design-system/components/CuteModal";
 import { PastelCard } from "@/features/design-system/components/PastelCard";
@@ -93,9 +94,11 @@ export default function HomePage() {
               >
                 <Sparkles className="h-4 w-4" /> Mở thử CuteModal
               </SquishyButton>
-              <SquishyButton variant="secondary" sound="boop">
-                Sắp ra mắt: Phase 1 Engine
-              </SquishyButton>
+              <Link href="/dev/engine-lab">
+                <SquishyButton variant="secondary" sound="boop">
+                  Vào Phòng Test Engine (Phase 1)
+                </SquishyButton>
+              </Link>
             </div>
           </div>
 

@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  EmotionManager,
+  InteractionDetector,
+  SpringBone,
+  SquashStretch,
+  resolvePersonalityReaction,
+} from "../dist/index.js";
+
+test("SpringBone converges smoothly without exploding under clamped dt", () => {
+  const bone = new SpringBone({ stiffness: 160, damping: 14, maxAngle: 0.65 });
+  bone.applyImpulse(8);
+  for (let i = 0; i < 180; i++) {
+    const angle = bone.step(0.016);
+    assert.ok(Number.isFinite(angle));
+    assert.ok(Math.abs(angle) <= 0.65);
+  }
+  assert.ok(Math.abs(bone.angle) < 0.05);
+});
+
+test("SquashStretch deforms and rebounds back to (1, 1)", () => {
+  const squash = new SquashStretch();
+  squash.trigger(0.3);
+  assert.ok(squash.scaleX > 1.2);
+  assert.ok(squash.scaleY < 0.85);
+
+  for (let i = 0; i < 180; i++) {
+    squash.step(0.016);
+  }
+  assert.ok(Math.abs(squash.scaleX - 1) < 0.02);
+  assert.ok(Math.abs(squash.scaleY - 1) < 0.02);
+});
+
+test("PersonalityMatrix differentiates reactions across traits", () => {
+  const tsunderePinch = resolvePersonalityReaction("tsundere", "pinch_cheek");
+  const shyPinch = resolvePersonalityReaction("shy", "pinch_cheek");
+  const energeticPinch = resolvePersonalityReaction("energetic", "pinch_cheek");
+
+  assert.equal(tsunderePinch.emotion, "pout");
+  assert.equal(shyPinch.emotion, "teary");
+  assert.equal(energeticPinch.emotion, "surprised");
+});
+
+test("EmotionManager transitions pout -> poke_pout cleanly when poked on cheek", () => {
+  const manager = new EmotionManager("tsundere");
+  const first = manager.triggerInteraction("pinch_cheek");
+  assert.equal(first.emotion, "pout");
+  assert.equal(manager.getSnapshot().emotion, "pout");
+
+  // Step briefly so cheekPuffAmount rises
+  for (let i = 0; i < 30; i++) {
+    manager.step(0.016);
+  }
+  assert.ok(manager.getSnapshot().cheekPuffAmount > 0.8);
+
+  // Poking a pouting cheek triggers poke_pout -> shy forgiveness
+  const second = manager.triggerInteraction("pinch_cheek");
+  assert.equal(second.emotion, "shy");
+  assert.equal(manager.getSnapshot().emotion, "shy");
+});
+
+test("InteractionDetector registers head petting after stroke threshold", () => {
+  const detector = new InteractionDetector();
+  assert.equal(detector.recordHeadStroke(10, 0, 1000), false);
+  assert.equal(detector.recordHeadStroke(20, 5, 1100), true);
+  // Cooldown prevents instant double fire
+  assert.equal(detector.recordHeadStroke(30, 0, 1200), false);
+  assert.equal(detector.recordHeadStroke(30, 0, 1600), true);
+});

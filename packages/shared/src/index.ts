@@ -18,6 +18,66 @@ export type ChibiEmotion =
   | "surprised"
   | "sleepy";
 
+export type EyeStyle = "round" | "cat" | "droopy" | "sparkle";
+export type HighlightStyle = "dot" | "star" | "heart" | "crescent";
+export type BlushStyle = "oval" | "slash" | "freckles";
+export type MouthStyle = "sweet" | "cat_w" | "small_o" | "pouty";
+export type EarType = "bunny" | "cat" | "hat" | "headphones" | "none";
+export type ParticlePreset = "bubbles" | "stars" | "hearts" | "notes";
+export type PopupSymbol = "💢" | "💧" | "💕" | "❗" | "✨" | "Zzz";
+
+export type InteractionType =
+  | "pet_head"
+  | "pinch_cheek"
+  | "poke_pout"
+  | "drag_start"
+  | "drag_drop"
+  | "give_snack"
+  | "praise"
+  | "neglect";
+
+export interface FaceProfile {
+  eyeStyle: EyeStyle;
+  eyeColor: string;
+  pupilColor: string;
+  highlightStyle: HighlightStyle;
+  blushStyle: BlushStyle;
+  blushColor: string;
+  mouthStyle: MouthStyle;
+  faceMark: "mole" | "bandaid" | "none";
+  eyeOffsetX: number;
+  eyeOffsetY: number;
+  mouthOffsetY: number;
+  cheekOffsetX: number;
+  cheekOffsetY: number;
+}
+
+export interface RigProfile {
+  earType: EarType;
+  skinColor: string;
+  hairColor: string;
+  hairShadowColor: string;
+  outfitColor: string;
+  accentColor: string;
+  breatheSpeed: number;
+  breatheAmplitude: number;
+  earSpringStiffness: number;
+  earSpringDamping: number;
+  hairSpringStiffness: number;
+  hairSpringDamping: number;
+}
+
+export interface ChibiBlueprint {
+  id: string;
+  name: string;
+  series: SeriesSlug;
+  rarity: ChibiRarity;
+  trait: PersonalityTrait;
+  particlePreset: ParticlePreset;
+  face: FaceProfile;
+  rig: RigProfile;
+}
+
 export interface SeriesMetadata {
   slug: SeriesSlug;
   name: string;

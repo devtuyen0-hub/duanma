@@ -8,3 +8,9 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 - Thiết lập Git cục bộ cô lập cho `devtuyen0-hub/duanma` và GitHub Actions CI.
 - Thiết lập hệ thống Living Docs (`docs/ARCHITECTURE.md`, `docs/PROGRESS.md`, `docs/DATABASE.md`, `scripts/check-docs.mjs`).
 - Xây dựng Design System (`SquishyButton`, `PastelCard`, `CuteModal`, Web Audio `playCuteBoop`) và kiểm thử build + runtime thành công.
+
+## [0.2.0-phase1] - 2026-12-02
+### Added
+- Xây dựng lõi `@mochimate/chibi-engine` (PixiJS v8): `ChibiRig`, `SpringBone`, `SquashStretch`, `ParticleEmitter`.
+- Xây dựng hệ thống Mặt Độc Bản & 7 Biểu Cảm (`FaceComposer`, `EyeRig`, `MouthRig`, `CheekDeformer`, `TearAndSweatFX`, `EmotionManager`, `PersonalityMatrix`).
+- Xây dựng sân khấu `ChibiStageCanvas` và trang thử nghiệm `/dev/engine-lab` kèm bộ unit tests cho engine.
