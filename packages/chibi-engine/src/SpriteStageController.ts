@@ -13,6 +13,7 @@ export interface SpriteStageMountOptions {
   host: HTMLElement;
   profile: ChibiCharacterProfile;
   initialWardrobe?: EquippedWardrobe;
+  signal?: AbortSignal;
   onSnapshot?: (snapshot: EmotionSnapshot) => void;
   onZoneChange?: (zone: PointerZone) => void;
   onInteractionSound?: (kind: "boop" | "chime" | "pop") => void;
@@ -32,7 +33,7 @@ export interface SpriteChibiStageHandle {
 export async function mountSpriteChibiStage(
   options: SpriteStageMountOptions
 ): Promise<SpriteChibiStageHandle> {
-  const { host, profile, initialWardrobe } = options;
+  const { host, profile, initialWardrobe, signal } = options;
   const width = host.clientWidth || 440;
   const height = host.clientHeight || 390;
 
@@ -46,14 +47,36 @@ export async function mountSpriteChibiStage(
     autoDensity: true,
   });
 
-  host.innerHTML = "";
-  app.canvas.style.width = "100%";
-  app.canvas.style.height = "100%";
-  app.canvas.style.touchAction = "none";
-  host.appendChild(app.canvas);
+  if (signal?.aborted) {
+    app.destroy(true, { children: true });
+    return {
+      setWardrobe: () => {},
+      forceEmotion: () => {},
+      triggerInteraction: () => {},
+      destroy: () => {},
+    };
+  }
 
   const rig = new SpriteChibiRig(profile, initialWardrobe);
   await rig.preloadAllTextures();
+
+  if (signal?.aborted) {
+    rig.destroy();
+    app.destroy(true, { children: true });
+    return {
+      setWardrobe: () => {},
+      forceEmotion: () => {},
+      triggerInteraction: () => {},
+      destroy: () => {},
+    };
+  }
+
+  app.canvas.style.width = "100%";
+  app.canvas.style.height = "100%";
+  app.canvas.style.display = "block";
+  app.canvas.style.touchAction = "none";
+  host.appendChild(app.canvas);
+
   rig.setPosition(width / 2, height * 0.9, Math.min(325, height * 0.84));
   app.stage.addChild(rig.container);
 
@@ -136,8 +159,11 @@ export async function mountSpriteChibiStage(
       app.canvas.removeEventListener("pointerdown", onPointerDown);
       app.canvas.removeEventListener("pointerup", onPointerUp);
       app.canvas.removeEventListener("pointerleave", onPointerLeave);
+      if (app.canvas.parentNode === host) {
+        host.removeChild(app.canvas);
+      }
       rig.destroy();
-      app.destroy(true);
+      app.destroy(true, { children: true });
     },
   };
 }

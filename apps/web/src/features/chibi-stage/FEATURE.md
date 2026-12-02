@@ -20,3 +20,4 @@ Mount sân khấu PixiJS v8 lên React DOM cho cả nhân vật Chibi vẽ tay t
 ## 4. Lịch sử thay đổi (Thêm / Sửa / Xóa)
 - `2026-12-02`: Tạo `ChibiStageCanvas` và `/dev/engine-lab` trong Phase 1.
 - `2026-12-02`: Thêm `ArtistChibiStage` hỗ trợ sprite anime họa sĩ & thay trang phục cho Phase 2 Bé #1.
+- `2026-12-02`: Sửa lỗi `NotFoundError: removeChild` trong React 19 StrictMode bằng cách tách `<div ref={hostRef} />` rỗng khỏi overlay loading và hỗ trợ `AbortSignal` khi mount/unmount PixiJS.

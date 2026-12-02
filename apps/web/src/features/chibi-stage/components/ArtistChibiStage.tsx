@@ -35,6 +35,7 @@ export function ArtistChibiStage({
   const hostRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<SpriteChibiStageHandle | null>(null);
   const onSnapshotRef = useRef(onSnapshot);
+  const lastAppliedWardrobeRef = useRef<string>(JSON.stringify(wardrobe));
 
   const [ready, setReady] = useState(false);
   const [cursorZone, setCursorZone] = useState<PointerZone>("none");
@@ -50,7 +51,7 @@ export function ArtistChibiStage({
     const host = hostRef.current;
     if (!host) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
     let mountedHandle: SpriteChibiStageHandle | null = null;
     setReady(false);
 
@@ -58,22 +59,24 @@ export function ArtistChibiStage({
       host,
       profile,
       initialWardrobe: wardrobe,
+      signal: controller.signal,
       onSnapshot: (snap) => onSnapshotRef.current?.(snap),
       onZoneChange: (zone) => setCursorZone(zone),
       onInteractionSound: (kind) => playCuteBoop(kind),
       onDialogue: (text) => setDialogue(text),
     }).then((handle) => {
-      if (cancelled) {
+      if (controller.signal.aborted) {
         handle.destroy();
         return;
       }
       mountedHandle = handle;
       handleRef.current = handle;
+      lastAppliedWardrobeRef.current = JSON.stringify(wardrobe);
       setReady(true);
     });
 
     return () => {
-      cancelled = true;
+      controller.abort();
       handleRef.current = null;
       mountedHandle?.destroy();
     };
@@ -83,6 +86,9 @@ export function ArtistChibiStage({
 
   useEffect(() => {
     if (!ready) return;
+    const serialized = JSON.stringify(wardrobe);
+    if (serialized === lastAppliedWardrobeRef.current) return;
+    lastAppliedWardrobeRef.current = serialized;
     handleRef.current?.setWardrobe(wardrobe, true);
   }, [wardrobe, ready]);
 
@@ -114,13 +120,15 @@ export function ArtistChibiStage({
       </div>
 
       <div
-        ref={hostRef}
         className={`relative w-full overflow-hidden rounded-3xl border-2 border-white/90 bg-gradient-to-b from-[#fff5fa] via-[#fdf2ff] to-[#f2ecff] shadow-inner ${
           compact ? "h-[330px] max-w-[360px]" : "h-[395px] max-w-[440px]"
         } ${cursorClass}`}
       >
+        {/* Dedicated empty container owned exclusively by PixiJS (no React children!) */}
+        <div ref={hostRef} className="h-full w-full" />
+
         {!ready && (
-          <div className="flex h-full items-center justify-center text-xs font-extrabold text-[#d93d87]">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-extrabold text-[#d93d87]">
             Đang đánh thức {profile.name}...
           </div>
         )}

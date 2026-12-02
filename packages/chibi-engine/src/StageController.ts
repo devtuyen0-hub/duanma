@@ -7,6 +7,7 @@ import type { PointerZone } from "./emotion/InteractionDetector.js";
 export interface StageMountOptions {
   host: HTMLElement;
   blueprint: ChibiBlueprint;
+  signal?: AbortSignal;
   onSnapshot?: (snapshot: EmotionSnapshot) => void;
   onZoneChange?: (zone: PointerZone) => void;
   onInteractionSound?: (kind: "boop" | "chime" | "pop") => void;
@@ -28,7 +29,7 @@ export interface ChibiStageHandle {
 export async function mountChibiStage(
   options: StageMountOptions
 ): Promise<ChibiStageHandle> {
-  const { host, blueprint } = options;
+  const { host, blueprint, signal } = options;
   const width = host.clientWidth || 420;
   const height = host.clientHeight || 360;
 
@@ -42,9 +43,20 @@ export async function mountChibiStage(
     autoDensity: true,
   });
 
-  host.innerHTML = "";
+  if (signal?.aborted) {
+    app.destroy(true, { children: true });
+    return {
+      setBlueprint: () => {},
+      forceEmotion: () => {},
+      triggerInteraction: () => {},
+      setPointerLookOutside: () => {},
+      destroy: () => {},
+    };
+  }
+
   app.canvas.style.width = "100%";
   app.canvas.style.height = "100%";
+  app.canvas.style.display = "block";
   app.canvas.style.touchAction = "none";
   host.appendChild(app.canvas);
 
@@ -129,8 +141,11 @@ export async function mountChibiStage(
       app.canvas.removeEventListener("pointerdown", onPointerDown);
       app.canvas.removeEventListener("pointerup", onPointerUp);
       app.canvas.removeEventListener("pointerleave", onPointerLeave);
+      if (app.canvas.parentNode === host) {
+        host.removeChild(app.canvas);
+      }
       rig.destroy();
-      app.destroy(true);
+      app.destroy(true, { children: true });
     },
   };
 }

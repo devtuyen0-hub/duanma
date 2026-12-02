@@ -21,3 +21,6 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 - Chuyển chuẩn mỹ thuật nhân vật sang minh họa Anime 2D chuẩn họa sĩ + pipeline tách nền RGBA trong suốt (`scripts/extract-chibi-sprite.mjs`, `scripts/composite-outfit-faces.mjs`).
 - Nâng cấp `@mochimate/chibi-engine` thêm `SpriteChibiRig` & `mountSpriteChibiStage` hỗ trợ 60fps thở, nháy mắt tự nhiên, `SpringBone`, `SquashStretch`, và thay trang phục/phụ kiện rời.
 - Hoàn thiện **Bé #1: Mochi Berry** (Phân hệ Sugar Café) với 2 bộ đồ (`Váy Tiệm Bánh` & `Áo Hoodie Thỏ Kem`) x 8 biểu cảm vẽ tay + 4 phụ kiện mắt/cầm tay tại `/chibi/mochi-berry` và hiển thị trực tiếp trên Trang chủ `/`.
+
+### Fixed
+- Sửa lỗi runtime `removeChild` trên React 19 StrictMode (`next dev`) tại `ArtistChibiStage`, `ChibiStageCanvas`, `SpriteStageController` và `StageController` bằng cách tách node mount của PixiJS ra khỏi VDOM children và thêm `AbortSignal` cleanup.

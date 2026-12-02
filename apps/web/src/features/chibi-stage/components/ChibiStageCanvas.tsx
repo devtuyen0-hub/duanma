@@ -51,12 +51,13 @@ export function ChibiStageCanvas({
     const host = hostRef.current;
     if (!host) return;
 
-    let cancelled = false;
+    const controller = new AbortController();
     let mountedHandle: ChibiStageHandle | null = null;
 
     void mountChibiStage({
       host,
       blueprint,
+      signal: controller.signal,
       onSnapshot: (snap) => onSnapshotRef.current?.(snap),
       onZoneChange: (zone) => {
         setCursorZone(zone);
@@ -65,7 +66,7 @@ export function ChibiStageCanvas({
       onInteractionSound: (kind) => playCuteBoop(kind),
       onDialogue: (text) => setDialogue(text),
     }).then((handle) => {
-      if (cancelled) {
+      if (controller.signal.aborted) {
         handle.destroy();
         return;
       }
@@ -74,7 +75,7 @@ export function ChibiStageCanvas({
     });
 
     return () => {
-      cancelled = true;
+      controller.abort();
       handleRef.current = null;
       mountedHandle?.destroy();
     };
