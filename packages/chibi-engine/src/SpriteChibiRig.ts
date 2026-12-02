@@ -75,7 +75,18 @@ export class SpriteChibiRig {
   private dragOffsetY = 0;
   private lastPointerX = 0;
   private lastPointerY = 0;
-  private pointerLookX = 0;
+  private targetPointerLookX = 0;
+  private smoothedPointerLookX = 0;
+  private smoothedDt = 1 / 60;
+  private smoothedHop = 0;
+  private smoothedSlump = 0;
+  private smoothedSwayBoost = 1;
+  private smoothedSkirtFlare = 0;
+  private smoothedLeanX = 0;
+  private smoothedActionScaleX = 1;
+  private smoothedActionScaleY = 1;
+  private smoothedActionOffsetX = 0;
+  private smoothedActionOffsetY = 0;
 
   constructor(
     profile: ChibiCharacterProfile,
@@ -253,13 +264,15 @@ export class SpriteChibiRig {
   ): { zone: PointerZone; triggeredPet: boolean } {
     const localX = stageX - (this.basePosX + this.dragOffsetX);
     const localY = stageY - (this.basePosY + this.dragOffsetY);
-    this.pointerLookX = Math.max(-1, Math.min(1, localX / 160));
+    this.targetPointerLookX = Math.max(-1, Math.min(1, localX / 160));
 
     if (this.isDragging) {
       const dx = stageX - this.lastPointerX;
-      this.dragOffsetX = Math.max(-130, Math.min(130, stageX - this.basePosX));
-      this.dragOffsetY = Math.max(-110, Math.min(28, stageY - this.basePosY));
-      this.swaySpring.applyImpulse(-dx * 0.16);
+      const targetX = Math.max(-130, Math.min(130, stageX - this.basePosX));
+      const targetY = Math.max(-110, Math.min(28, stageY - this.basePosY));
+      this.dragOffsetX += (targetX - this.dragOffsetX) * 0.55;
+      this.dragOffsetY += (targetY - this.dragOffsetY) * 0.55;
+      this.swaySpring.applyImpulse(-dx * 0.12);
       this.lastPointerX = stageX;
       this.lastPointerY = stageY;
       return { zone: "body", triggeredPet: false };
@@ -308,8 +321,7 @@ export class SpriteChibiRig {
   public handlePointerUp(nowMs: number): InteractionType | null {
     if (this.isDragging) {
       this.isDragging = false;
-      this.dragOffsetX = 0;
-      this.dragOffsetY = 0;
+      // Keep dragOffsetX/Y intact so step() glides the character back smoothly
       this.triggerInteraction("drag_drop");
       return "drag_drop";
     }
@@ -324,12 +336,17 @@ export class SpriteChibiRig {
   }
 
   public resetPointerLook() {
-    this.pointerLookX = 0;
+    this.targetPointerLookX = 0;
   }
 
   public step(dtSeconds: number): EmotionSnapshot {
-    const dt = Math.min(Math.max(dtSeconds, 0), 0.05);
+    const rawDt = Math.min(Math.max(dtSeconds, 0), 0.04);
+    this.smoothedDt += (rawDt - this.smoothedDt) * 0.35;
+    const dt = this.smoothedDt;
     this.elapsed += dt;
+
+    const blendFast = 1 - Math.exp(-16 * dt);
+    const blendMed = 1 - Math.exp(-10 * dt);
 
     const snapshot = this.emotionManager.step(dt);
     const { scaleX: sqX, scaleY: sqY } = this.squashStretch.step(dt);
@@ -341,18 +358,39 @@ export class SpriteChibiRig {
 
     const effectiveEmotion = frame.suggestEmotion ?? snapshot.emotion;
 
-    // Subtle organic breathing + emotion posture
+    // Frame-rate-independent smoothing for every motion parameter (zero 1-frame snaps)
+    this.smoothedPointerLookX +=
+      (this.targetPointerLookX - this.smoothedPointerLookX) * blendMed;
+    this.smoothedActionOffsetX +=
+      (frame.offsetX - this.smoothedActionOffsetX) * blendFast;
+    this.smoothedActionOffsetY +=
+      (frame.offsetY - this.smoothedActionOffsetY) * blendFast;
+    this.smoothedActionScaleX +=
+      (frame.scaleX - this.smoothedActionScaleX) * blendFast;
+    this.smoothedActionScaleY +=
+      (frame.scaleY - this.smoothedActionScaleY) * blendFast;
+    this.smoothedSwayBoost +=
+      (frame.swayBoost - this.smoothedSwayBoost) * blendMed;
+    this.smoothedSkirtFlare +=
+      (frame.skirtFlare - this.smoothedSkirtFlare) * blendMed;
+    this.smoothedLeanX += (frame.leanX - this.smoothedLeanX) * blendMed;
+
+    // Subtle organic breathing + smoothed emotion posture
     const breatheY = Math.sin(this.elapsed * 2.5) * 0.014;
     const breatheX = -breatheY * 0.6;
-    const happyHop =
+    const targetHop =
       !this.choreographer.getActiveAction() && effectiveEmotion === "happy"
         ? -Math.abs(Math.sin(this.elapsed * 7.2)) * 10
         : 0;
-    const tearySlump = effectiveEmotion === "teary" ? 4 : 0;
+    const targetSlump = effectiveEmotion === "teary" ? 4 : 0;
+
+    this.smoothedHop += (targetHop - this.smoothedHop) * blendFast;
+    this.smoothedSlump += (targetSlump - this.smoothedSlump) * blendMed;
 
     if (!this.isDragging) {
-      this.dragOffsetX += (0 - this.dragOffsetX) * Math.min(1, dt * 10);
-      this.dragOffsetY += (0 - this.dragOffsetY) * Math.min(1, dt * 10);
+      const returnBlend = 1 - Math.exp(-12 * dt);
+      this.dragOffsetX += (0 - this.dragOffsetX) * returnBlend;
+      this.dragOffsetY += (0 - this.dragOffsetY) * returnBlend;
     }
 
     const baseTilt =
@@ -368,17 +406,23 @@ export class SpriteChibiRig {
     const rot = this.swaySpring.step(dt);
 
     this.characterGroup.position.set(
-      this.dragOffsetX + frame.offsetX,
-      this.dragOffsetY + frame.offsetY + happyHop + tearySlump
+      this.dragOffsetX + this.smoothedActionOffsetX,
+      this.dragOffsetY +
+        this.smoothedActionOffsetY +
+        this.smoothedHop +
+        this.smoothedSlump
     );
     this.characterGroup.rotation = rot;
     this.characterGroup.scale.set(
-      sqX * frame.scaleX * (1 + breatheX),
-      sqY * frame.scaleY * (1 + breatheY)
+      sqX * this.smoothedActionScaleX * (1 + breatheX),
+      sqY * this.smoothedActionScaleY * (1 + breatheY)
     );
 
     // Shadow shrinks dynamically when jumping or lifted
-    const elevation = Math.max(0, -(this.dragOffsetY + frame.offsetY + happyHop));
+    const elevation = Math.max(
+      0,
+      -(this.dragOffsetY + this.smoothedActionOffsetY + this.smoothedHop)
+    );
     const shadowRatio = Math.max(0.5, 1 - elevation / 210);
     this.shadow.scale.set(shadowRatio, shadowRatio);
     this.shadow.alpha = 0.22 * shadowRatio;
@@ -387,9 +431,9 @@ export class SpriteChibiRig {
     this.syncTexture(effectiveEmotion, snapshot.blinkAmount);
     this.deformMesh(
       breatheY,
-      frame.swayBoost,
-      frame.skirtFlare,
-      frame.leanX + this.pointerLookX * 0.55
+      this.smoothedSwayBoost,
+      this.smoothedSkirtFlare,
+      this.smoothedLeanX + this.smoothedPointerLookX * 0.55
     );
 
     // Popup icon

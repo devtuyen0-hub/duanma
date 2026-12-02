@@ -30,3 +30,6 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 - Nâng cấp `SpriteChibiRig` dùng lưới biến dạng mềm `MeshPlane` (Live2D-style sway cho tai/tóc/váy) và `ActionChoreographer` (5 hành động chung + tự động diễn ngẫu nhiên).
 - Bổ sung 4 động tác độc quyền và **Dạng Thức Tỉnh 2D Anime Max Level** (`awakened-2d.png`) cho Bé #1 Mochi Berry (cày cấp mở miễn phí).
 - Xây dựng tính năng **Cửa Sổ Desktop Nổi** (`features/desktop-window`, `/desktop-window/mochi-berry`) dùng `Document Picture-in-Picture API` kèm fallback Popup.
+
+### Fixed & Optimized
+- Tối ưu hóa chuyển động chống khựng (`SpriteChibiRig`, `SquashStretch`, `SpriteStageController`): bỏ reset vị trí tức thời khi thả kéo, thêm exponential blending cho `ActionPoseFrame`/con trỏ chuột, làm mượt `dt` jitter và giảm re-render React khi PixiJS chạy 60fps.

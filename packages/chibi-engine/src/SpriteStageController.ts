@@ -93,11 +93,15 @@ export async function mountSpriteChibiStage(
   rig.setPosition(width / 2, height * 0.91, Math.min(340, height * 0.86));
   app.stage.addChild(rig.container);
 
-  let frameCounter = 0;
+  let lastReportedEmotion: ChibiEmotion = "neutral";
+  let lastReportTime = 0;
   app.ticker.add((ticker) => {
     const snap = rig.step(ticker.deltaMS / 1000);
-    frameCounter++;
-    if (frameCounter % 6 === 0) {
+    const now = performance.now();
+    // Only notify React UI when emotion changes or at a calm 2Hz cadence to prevent React re-render stutter
+    if (snap.emotion !== lastReportedEmotion || now - lastReportTime >= 500) {
+      lastReportedEmotion = snap.emotion;
+      lastReportTime = now;
       options.onSnapshot?.(snap);
     }
   });

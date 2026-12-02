@@ -16,13 +16,13 @@ export class SquashStretch {
   }
 
   /**
-   * Positive intensity squashes down (wider X, shorter Y);
-   * Negative intensity stretches up (narrower X, taller Y).
+   * Smoothly blends into a new squash/stretch deformation without abruptly
+   * zeroing existing momentum when triggered rapidly.
    */
   public trigger(intensity: number) {
     const clamped = Math.max(-0.45, Math.min(0.45, intensity));
-    this.deformation = clamped;
-    this.velocity = 0;
+    this.deformation = this.deformation * 0.25 + clamped * 0.75;
+    this.velocity += (clamped - this.deformation) * 14;
     this.syncScales();
   }
 
