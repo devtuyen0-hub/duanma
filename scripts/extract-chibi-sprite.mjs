@@ -7,7 +7,12 @@ import sharp from "sharp";
  * so interior white clothing, socks, apron, and eye sclera stay 100% opaque.
  * Applies soft 1px alpha feathering along the foreground boundary.
  */
-export async function extractTransparentSprite(inputPath, outputPath, targetSize = 512) {
+export async function extractTransparentSprite(
+  inputPath,
+  outputPath,
+  targetWidth = 512,
+  targetHeight = targetWidth
+) {
   const { data, info } = await sharp(inputPath)
     .ensureAlpha()
     .raw()
@@ -93,7 +98,7 @@ export async function extractTransparentSprite(inputPath, outputPath, targetSize
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 
   await sharp(data, { raw: { width, height, channels } })
-    .resize(targetSize, targetSize, {
+    .resize(targetWidth, targetHeight, {
       fit: "contain",
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     })
@@ -101,8 +106,10 @@ export async function extractTransparentSprite(inputPath, outputPath, targetSize
     .toFile(outputPath);
 }
 
-// CLI entry: node scripts/extract-chibi-sprite.mjs <input> <output>
+// CLI entry: node scripts/extract-chibi-sprite.mjs <input> <output> [width] [height]
 if (process.argv[2] && process.argv[3]) {
-  await extractTransparentSprite(process.argv[2], process.argv[3]);
-  console.log(`Extracted transparent sprite -> ${process.argv[3]}`);
+  const w = process.argv[4] ? Number.parseInt(process.argv[4], 10) : 512;
+  const h = process.argv[5] ? Number.parseInt(process.argv[5], 10) : w;
+  await extractTransparentSprite(process.argv[2], process.argv[3], w, h);
+  console.log(`Extracted transparent sprite (${w}x${h}) -> ${process.argv[3]}`);
 }

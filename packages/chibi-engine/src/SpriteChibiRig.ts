@@ -6,7 +6,19 @@ import type {
   InteractionType,
   OutfitPreset,
 } from "@mochimate/shared";
-import { Assets, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
+import {
+  Assets,
+  Container,
+  Graphics,
+  MeshPlane,
+  PlaneGeometry,
+  Text,
+  Texture,
+} from "pixi.js";
+import {
+  ActionChoreographer,
+  type ChibiActionId,
+} from "./choreography/ActionChoreographer.js";
 import { EmotionManager, type EmotionSnapshot } from "./emotion/EmotionManager.js";
 import { InteractionDetector, type PointerZone } from "./emotion/InteractionDetector.js";
 import { ParticleEmitter } from "./fx/ParticleEmitter.js";
@@ -14,19 +26,25 @@ import { SpringBone } from "./physics/SpringBone.js";
 import { SquashStretch } from "./physics/SquashStretch.js";
 
 /**
- * Animates artist-drawn transparent multi-expression & multi-outfit Chibi PNGs
- * at 60fps with breathing, SpringBone sway, SquashStretch, natural blinking,
- * wearable accessories, and pointer zones (pet, pinch cheek, poke pout, drag).
+ * Animates artist-drawn transparent Chibi and Max-Level Awakened 2D PNGs at 60fps
+ * using a deformable PixiJS MeshPlane (Live2D-style hair/skirt/ear sway),
+ * ActionChoreographer (universal + exclusive moves), SpringBone, SquashStretch,
+ * natural blinking, wearable accessories, and multi-zone pointer interactions.
  */
 export class SpriteChibiRig {
   public readonly container = new Container();
   public readonly emotionManager: EmotionManager;
   public readonly interactionDetector = new InteractionDetector();
+  public readonly choreographer = new ActionChoreographer();
   public readonly particles: ParticleEmitter;
 
   private readonly shadow = new Graphics();
   private readonly characterGroup = new Container();
-  private readonly sprite = new Sprite();
+  private meshPlane: MeshPlane;
+  private restPositions: Float32Array = new Float32Array(0);
+  private currentTexWidth = 0;
+  private currentTexHeight = 0;
+
   private readonly accessoryLayer = new Container();
   private readonly eyewearGraphic = new Graphics();
   private readonly handheldGraphic = new Graphics();
@@ -38,7 +56,7 @@ export class SpriteChibiRig {
   private readonly swaySpring = new SpringBone({
     stiffness: 140,
     damping: 11,
-    maxAngle: 0.32,
+    maxAngle: 0.36,
   });
   private readonly squashStretch = new SquashStretch(240, 15);
 
@@ -46,6 +64,7 @@ export class SpriteChibiRig {
   private profile: ChibiCharacterProfile;
   private wardrobe: EquippedWardrobe;
 
+  private awakenedForm = false;
   private elapsed = 0;
   private targetDisplayHeight = 310;
   private baseScale = 0.6;
@@ -56,12 +75,15 @@ export class SpriteChibiRig {
   private dragOffsetY = 0;
   private lastPointerX = 0;
   private lastPointerY = 0;
+  private pointerLookX = 0;
 
   constructor(
     profile: ChibiCharacterProfile,
-    initialWardrobe?: EquippedWardrobe
+    initialWardrobe?: EquippedWardrobe,
+    initialAwakened = false
   ) {
     this.profile = profile;
+    this.awakenedForm = initialAwakened;
     this.wardrobe = initialWardrobe ?? {
       outfitId: profile.outfits[0]?.id ?? "",
       eyewearId: null,
@@ -70,12 +92,18 @@ export class SpriteChibiRig {
     this.emotionManager = new EmotionManager(profile.trait);
     this.particles = new ParticleEmitter(profile.particlePreset, 0xff7eb6);
 
-    this.sprite.anchor.set(0.5, 0.94);
+    this.meshPlane = new MeshPlane({
+      texture: Texture.EMPTY,
+      verticesX: 16,
+      verticesY: 22,
+    });
+    this.meshPlane.autoResize = false;
+
     this.popupText.anchor.set(0.5);
 
     this.accessoryLayer.addChild(this.handheldGraphic, this.eyewearGraphic);
     this.characterGroup.addChild(
-      this.sprite,
+      this.meshPlane,
       this.accessoryLayer,
       this.popupText
     );
@@ -96,6 +124,10 @@ export class SpriteChibiRig {
         if (url) urls.add(url);
       }
     }
+    if (this.profile.awakening.sprite2D) {
+      urls.add(this.profile.awakening.sprite2D);
+    }
+
     await Promise.all(
       Array.from(urls).map(async (url) => {
         if (this.textureCache.has(url)) return;
@@ -112,6 +144,42 @@ export class SpriteChibiRig {
     this.targetDisplayHeight = displayHeight;
     this.container.position.set(x, y);
     this.syncTexture(this.emotionManager.getSnapshot().emotion, 0);
+  }
+
+  public isAwakenedForm(): boolean {
+    return this.awakenedForm;
+  }
+
+  public setAwakenedForm(enabled: boolean, playEffect = true): string {
+    if (this.awakenedForm === enabled) {
+      return enabled ? this.profile.awakening.bio2D : this.profile.bio;
+    }
+    this.awakenedForm = enabled;
+    this.accessoryLayer.visible = !enabled;
+    this.syncTexture(this.emotionManager.getSnapshot().emotion, 0);
+
+    if (playEffect) {
+      this.squashStretch.trigger(-0.26);
+      this.swaySpring.applyImpulse(enabled ? 4.2 : -3.2);
+      this.particles.burst("stars", 0, -170, 14);
+      if (enabled) {
+        this.choreographer.play(this.profile.awakening.exclusive2DActionId, 3.2);
+      }
+    }
+
+    return enabled
+      ? `Thức tỉnh ${this.profile.awakening.title2D}! Chạm hoặc thử động tác độc quyền 2D nhé~`
+      : `Trở lại dạng Chibi ${this.profile.name} rồi nè~`;
+  }
+
+  public playAction(actionId: ChibiActionId, durationSec = 2.4) {
+    this.choreographer.play(actionId, durationSec);
+    this.squashStretch.trigger(0.12);
+    this.swaySpring.applyImpulse(2.4);
+  }
+
+  public setAutoIdle(enabled: boolean) {
+    this.choreographer.setAutoIdle(enabled);
   }
 
   public setWardrobe(next: EquippedWardrobe, playSparkle = true): string | null {
@@ -162,14 +230,17 @@ export class SpriteChibiRig {
   }
 
   public classifyZone(localX: number, localY: number): PointerZone {
-    // Foot anchor is localY = 0; top of bunny ears ~ -295
-    if (localY >= -300 && localY <= -195 && Math.abs(localX) <= 78) {
+    const topBound = -this.targetDisplayHeight * 0.96;
+    const headBottom = -this.targetDisplayHeight * 0.62;
+    const cheekBottom = -this.targetDisplayHeight * 0.4;
+
+    if (localY >= topBound && localY <= headBottom && Math.abs(localX) <= 84) {
       return "head";
     }
-    if (localY > -195 && localY <= -122 && Math.abs(localX) <= 82) {
+    if (localY > headBottom && localY <= cheekBottom && Math.abs(localX) <= 84) {
       return "cheek";
     }
-    if (localY > -122 && localY <= -6 && Math.abs(localX) <= 74) {
+    if (localY > cheekBottom && localY <= -6 && Math.abs(localX) <= 82) {
       return "body";
     }
     return "none";
@@ -182,6 +253,7 @@ export class SpriteChibiRig {
   ): { zone: PointerZone; triggeredPet: boolean } {
     const localX = stageX - (this.basePosX + this.dragOffsetX);
     const localY = stageY - (this.basePosY + this.dragOffsetY);
+    this.pointerLookX = Math.max(-1, Math.min(1, localX / 160));
 
     if (this.isDragging) {
       const dx = stageX - this.lastPointerX;
@@ -251,56 +323,74 @@ export class SpriteChibiRig {
     return null;
   }
 
+  public resetPointerLook() {
+    this.pointerLookX = 0;
+  }
+
   public step(dtSeconds: number): EmotionSnapshot {
     const dt = Math.min(Math.max(dtSeconds, 0), 0.05);
     this.elapsed += dt;
 
     const snapshot = this.emotionManager.step(dt);
-    const { scaleX, scaleY } = this.squashStretch.step(dt);
+    const { scaleX: sqX, scaleY: sqY } = this.squashStretch.step(dt);
+    const { frame } = this.choreographer.step(dt, this.isDragging);
+
+    if (frame.burstKind) {
+      this.particles.burst(frame.burstKind, 0, -170, 9);
+    }
+
+    const effectiveEmotion = frame.suggestEmotion ?? snapshot.emotion;
 
     // Subtle organic breathing + emotion posture
-    const breatheY = Math.sin(this.elapsed * 2.5) * 0.015;
+    const breatheY = Math.sin(this.elapsed * 2.5) * 0.014;
     const breatheX = -breatheY * 0.6;
     const happyHop =
-      snapshot.emotion === "happy"
-        ? -Math.abs(Math.sin(this.elapsed * 7.2)) * 12
+      !this.choreographer.getActiveAction() && effectiveEmotion === "happy"
+        ? -Math.abs(Math.sin(this.elapsed * 7.2)) * 10
         : 0;
-    const tearySlump = snapshot.emotion === "teary" ? 4 : 0;
+    const tearySlump = effectiveEmotion === "teary" ? 4 : 0;
 
     if (!this.isDragging) {
       this.dragOffsetX += (0 - this.dragOffsetX) * Math.min(1, dt * 10);
       this.dragOffsetY += (0 - this.dragOffsetY) * Math.min(1, dt * 10);
     }
 
-    const targetTilt =
-      snapshot.emotion === "shy"
-        ? -0.05
-        : snapshot.emotion === "pout"
-          ? 0.055
-          : snapshot.emotion === "sleepy"
-            ? Math.sin(this.elapsed * 1.4) * 0.055
-            : Math.sin(this.elapsed * 1.7) * 0.015;
-    this.swaySpring.setTarget(targetTilt);
+    const baseTilt =
+      effectiveEmotion === "shy"
+        ? -0.045
+        : effectiveEmotion === "pout"
+          ? 0.05
+          : effectiveEmotion === "sleepy"
+            ? Math.sin(this.elapsed * 1.4) * 0.05
+            : Math.sin(this.elapsed * 1.7) * 0.012;
+
+    this.swaySpring.setTarget(baseTilt + frame.tiltRad);
     const rot = this.swaySpring.step(dt);
 
     this.characterGroup.position.set(
-      this.dragOffsetX,
-      this.dragOffsetY + happyHop + tearySlump
+      this.dragOffsetX + frame.offsetX,
+      this.dragOffsetY + frame.offsetY + happyHop + tearySlump
     );
     this.characterGroup.rotation = rot;
     this.characterGroup.scale.set(
-      scaleX * (1 + breatheX),
-      scaleY * (1 + breatheY)
+      sqX * frame.scaleX * (1 + breatheX),
+      sqY * frame.scaleY * (1 + breatheY)
     );
 
     // Shadow shrinks dynamically when jumping or lifted
-    const elevation = Math.max(0, -(this.dragOffsetY + happyHop));
-    const shadowRatio = Math.max(0.55, 1 - elevation / 200);
+    const elevation = Math.max(0, -(this.dragOffsetY + frame.offsetY + happyHop));
+    const shadowRatio = Math.max(0.5, 1 - elevation / 210);
     this.shadow.scale.set(shadowRatio, shadowRatio);
     this.shadow.alpha = 0.22 * shadowRatio;
 
-    // Swap sprite texture for active emotion or quick blink
-    this.syncTexture(snapshot.emotion, snapshot.blinkAmount);
+    // Swap texture & apply Live2D-style MeshPlane soft deformation
+    this.syncTexture(effectiveEmotion, snapshot.blinkAmount);
+    this.deformMesh(
+      breatheY,
+      frame.swayBoost,
+      frame.skirtFlare,
+      frame.leanX + this.pointerLookX * 0.55
+    );
 
     // Popup icon
     if (snapshot.activePopup) {
@@ -313,7 +403,7 @@ export class SpriteChibiRig {
       this.popupText.scale.set(pulse);
       this.popupText.position.set(
         78,
-        -222 - Math.sin(this.elapsed * 3.5) * 6
+        -this.targetDisplayHeight * 0.72 - Math.sin(this.elapsed * 3.5) * 6
       );
     } else {
       this.popupText.visible = false;
@@ -336,34 +426,113 @@ export class SpriteChibiRig {
   }
 
   private syncTexture(emotion: ChibiEmotion, blinkAmount: number) {
-    const outfit = this.getActiveOutfit();
-    if (!outfit) return;
+    let url: string | undefined;
 
-    const shouldBlink =
-      blinkAmount > 0.58 &&
-      (emotion === "neutral" || emotion === "shy" || emotion === "surprised") &&
-      Boolean(outfit.sprites.blink);
-
-    const key: ChibiEmotion | "blink" = shouldBlink ? "blink" : emotion;
-    const url =
-      outfit.sprites[key] ??
-      outfit.sprites.neutral ??
-      Object.values(outfit.sprites)[0];
+    if (this.awakenedForm && this.profile.awakening.sprite2D) {
+      url = this.profile.awakening.sprite2D;
+    } else {
+      const outfit = this.getActiveOutfit();
+      if (!outfit) return;
+      const shouldBlink =
+        blinkAmount > 0.58 &&
+        (emotion === "neutral" || emotion === "shy" || emotion === "surprised") &&
+        Boolean(outfit.sprites.blink);
+      const key: ChibiEmotion | "blink" = shouldBlink ? "blink" : emotion;
+      url =
+        outfit.sprites[key] ??
+        outfit.sprites.neutral ??
+        Object.values(outfit.sprites)[0];
+    }
 
     if (!url) return;
     const tex = this.textureCache.get(url);
     if (!tex) return;
 
-    if (this.sprite.texture !== tex) {
-      this.sprite.texture = tex;
+    const dimsChanged =
+      tex.width !== this.currentTexWidth || tex.height !== this.currentTexHeight;
+
+    if (this.meshPlane.texture !== tex) {
+      this.meshPlane.texture = tex;
     }
+
+    if (dimsChanged && tex.width > 0 && tex.height > 0) {
+      this.currentTexWidth = tex.width;
+      this.currentTexHeight = tex.height;
+      const geometry = this.meshPlane.geometry as PlaneGeometry;
+      geometry.build({
+        width: tex.width,
+        height: tex.height,
+        verticesX: 16,
+        verticesY: 22,
+      });
+
+      const { buffer } = this.meshPlane.geometry.getAttribute("aPosition");
+      this.restPositions = new Float32Array(buffer.data);
+      this.meshPlane.pivot.set(tex.width * 0.5, tex.height * 0.94);
+    }
+
     this.baseScale = this.targetDisplayHeight / Math.max(1, tex.height);
-    this.sprite.scale.set(this.baseScale);
+    this.meshPlane.scale.set(this.baseScale);
+  }
+
+  /**
+   * Live2D-style vertex deformation on the character's MeshPlane:
+   * - Anchors feet near v >= 0.88 on the shadow
+   * - Sways ears, twin-tails, and upper hair smoothly like fabric in a breeze
+   * - Flares skirt hem during spins/curtsies
+   */
+  private deformMesh(
+    breath: number,
+    swayBoost: number,
+    skirtFlare: number,
+    leanX: number
+  ) {
+    if (this.restPositions.length === 0 || this.currentTexWidth === 0) return;
+
+    const { buffer } = this.meshPlane.geometry.getAttribute("aPosition");
+    const data = buffer.data;
+    const rest = this.restPositions;
+    const w = this.currentTexWidth;
+    const h = this.currentTexHeight;
+    const swaySpeed = this.awakenedForm ? 2.4 : 2.1;
+    const baseAmp = (this.awakenedForm ? 10 : 7.5) * swayBoost;
+
+    for (let i = 0; i < data.length; i += 2) {
+      const rx = rest[i];
+      const ry = rest[i + 1];
+      const u = rx / w; // 0..1 left-to-right
+      const v = ry / h; // 0..1 top-to-bottom
+
+      // Keep feet locked smoothly to ground shadow
+      const anchorWeight = Math.max(0, 1 - v / 0.88);
+      const upperWeight = Math.pow(anchorWeight, 1.35);
+
+      // Traveling wave down hair, bunny ears, and upper torso
+      const wave =
+        Math.sin(this.elapsed * swaySpeed - v * 3.6 + u * 0.8) *
+        baseAmp *
+        upperWeight;
+      const pointerPull = leanX * 14 * upperWeight;
+
+      // Breathing expansion in chest/skirt region (v ~ 0.45..0.75)
+      const chestMask = Math.max(0, 1 - Math.abs(v - 0.58) / 0.2);
+      const breathExpand = (u - 0.5) * breath * 220 * chestMask;
+      const breathLift = -breath * 150 * anchorWeight;
+
+      // Flowing skirt flare during spins & curtsies (v ~ 0.52..0.76)
+      const skirtMask = Math.max(0, 1 - Math.abs(v - 0.64) / 0.16);
+      const flareOffset = (u - 0.5) * skirtFlare * 46 * skirtMask;
+
+      data[i] = rx + wave + pointerPull + breathExpand + flareOffset;
+      data[i + 1] = ry + breathLift;
+    }
+
+    buffer.update();
   }
 
   private drawShadow() {
     this.shadow.clear();
-    this.shadow.ellipse(0, 0, 56, 12).fill({ color: 0x3c2a3e, alpha: 0.22 });
+    this.shadow.ellipse(0, 0, 58, 12).fill({ color: 0x3c2a3e, alpha: 0.22 });
   }
 
   private redrawAccessories() {
@@ -386,7 +555,6 @@ export class SpriteChibiRig {
   }
 
   private drawEyewear(g: Graphics, item: AccessoryPreset) {
-    // Aligned to Mochi Berry's eye band (~ y = -148 in 310px height rig)
     const eyeY = -148;
     if (item.styleKey === "round-glasses") {
       g.circle(-23, eyeY, 17).fill({ color: 0xffffff, alpha: 0.14 });
@@ -430,7 +598,6 @@ export class SpriteChibiRig {
   }
 
   private drawHandheld(g: Graphics, item: AccessoryPreset) {
-    // Positioned right next to her left/right hand (~ x = 58, y = -74)
     const hx = 56;
     const hy = -72;
     if (item.styleKey === "boba-cup") {
@@ -442,11 +609,9 @@ export class SpriteChibiRig {
         color: 0x4b344d,
         join: "round",
       });
-      // Lid & straw
       g.ellipse(hx, hy - 14, 11, 3.5).fill({ color: 0xffffff });
       g.ellipse(hx, hy - 14, 11, 3.5).stroke({ width: 2, color: 0x4b344d });
       g.rect(hx - 1.5, hy - 26, 3, 12).fill({ color: 0xff63ac });
-      // Boba pearls inside
       for (const [px, py] of [
         [-3, 8],
         [2, 9],

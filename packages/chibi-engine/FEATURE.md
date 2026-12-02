@@ -7,6 +7,7 @@
 
 ## 2. Thành phần & File liên quan
 - `packages/chibi-engine/src/SpriteChibiRig.ts` & `SpriteStageController.ts`
+- `packages/chibi-engine/src/choreography/ActionChoreographer.ts`
 - `packages/chibi-engine/src/ChibiRig.ts` & `StageController.ts`
 - `packages/chibi-engine/src/physics/SpringBone.ts` & `SquashStretch.ts`
 - `packages/chibi-engine/src/face/FaceComposer.ts`, `EyeRig.ts`, `MouthRig.ts`, `CheekDeformer.ts`, `TearAndSweatFX.ts`
@@ -26,3 +27,4 @@
 - `2026-12-02`: Hoàn thiện toàn bộ lõi Engine vật lý, khuôn mặt độc bản, 7 biểu cảm & unit tests trong Phase 1.
 - `2026-12-02`: Nâng cấp `EyeRig`, `MouthRig`, `FaceComposer` và `ChibiRig` sang phong cách truyện tranh anime chi tiết (mắt đa tầng, lông mi cong, mũi & bóng mũi, răng/lưỡi, tóc bóng cel-shading — bỏ kiểu nét gạch emoticon).
 - `2026-12-02`: Bổ sung `SpriteChibiRig` & `SpriteStageController` cho pipeline Chibi vẽ tay chuẩn họa sĩ anime + khe mặc đồ rời.
+- `2026-12-02`: Nâng cấp `SpriteChibiRig` dùng lưới biến dạng mềm `MeshPlane` (Live2D sway), thêm `ActionChoreographer` (5 hành động chung + động tác độc quyền từng bé + tự động diễn), và hỗ trợ Dạng Thức Tỉnh 2D Max Level.

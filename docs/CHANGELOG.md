@@ -24,3 +24,9 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 
 ### Fixed
 - Sửa lỗi runtime `removeChild` trên React 19 StrictMode (`next dev`) tại `ArtistChibiStage`, `ChibiStageCanvas`, `SpriteStageController` và `StageController` bằng cách tách node mount của PixiJS ra khỏi VDOM children và thêm `AbortSignal` cleanup.
+
+## [0.3.1-phase2-live2d-awakening] - 2026-12-02
+### Added
+- Nâng cấp `SpriteChibiRig` dùng lưới biến dạng mềm `MeshPlane` (Live2D-style sway cho tai/tóc/váy) và `ActionChoreographer` (5 hành động chung + tự động diễn ngẫu nhiên).
+- Bổ sung 4 động tác độc quyền và **Dạng Thức Tỉnh 2D Anime Max Level** (`awakened-2d.png`) cho Bé #1 Mochi Berry (cày cấp mở miễn phí).
+- Xây dựng tính năng **Cửa Sổ Desktop Nổi** (`features/desktop-window`, `/desktop-window/mochi-berry`) dùng `Document Picture-in-Picture API` kèm fallback Popup.

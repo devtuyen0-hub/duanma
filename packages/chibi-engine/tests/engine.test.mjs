@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ActionChoreographer,
   EmotionManager,
   InteractionDetector,
   SpringBone,
@@ -67,4 +68,25 @@ test("InteractionDetector registers head petting after stroke threshold", () => 
   // Cooldown prevents instant double fire
   assert.equal(detector.recordHeadStroke(30, 0, 1200), false);
   assert.equal(detector.recordHeadStroke(30, 0, 1600), true);
+});
+
+test("ActionChoreographer plays exclusive and universal actions and completes cleanly", () => {
+  const choreo = new ActionChoreographer();
+  choreo.play("bunny_high_hop", 1.2);
+  assert.equal(choreo.getActiveAction(), "bunny_high_hop");
+
+  let peakLift = 0;
+  let burstSeen = false;
+  let completed = null;
+  for (let i = 0; i < 80; i++) {
+    const res = choreo.step(0.02, false);
+    if (res.frame.offsetY < peakLift) peakLift = res.frame.offsetY;
+    if (res.frame.burstKind) burstSeen = true;
+    if (res.completedAction) completed = res.completedAction;
+  }
+
+  assert.ok(peakLift < -40, "bunny_high_hop must jump significantly upward");
+  assert.equal(burstSeen, true);
+  assert.equal(completed, "bunny_high_hop");
+  assert.equal(choreo.getActiveAction(), null);
 });

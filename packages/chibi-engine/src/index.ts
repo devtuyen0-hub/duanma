@@ -4,6 +4,11 @@ export const ENGINE_TARGET_FPS = 60;
 export { ChibiRig } from "./ChibiRig.js";
 export { SpriteChibiRig } from "./SpriteChibiRig.js";
 export {
+  ActionChoreographer,
+  type ActionPoseFrame,
+  type ChibiActionId,
+} from "./choreography/ActionChoreographer.js";
+export {
   mountChibiStage,
   type ChibiStageHandle,
   type StageMountOptions,

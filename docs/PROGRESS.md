@@ -24,9 +24,10 @@
 | Chibi Engine Core | `packages/chibi-engine/FEATURE.md` | `DONE` | 100% |
 | Chibi Stage WebGL | `apps/web/src/features/chibi-stage/FEATURE.md` | `DONE` | 100% |
 | Chibi Catalog (Từng Bé Một) | `apps/web/src/features/chibi-catalog/FEATURE.md` | `IN_PROGRESS` | 33% |
+| Cửa Sổ Desktop & Thức Tỉnh 2D | `apps/web/src/features/desktop-window/FEATURE.md` | `DONE` | 100% |
 
 ## 3. Danh Sách Chibi Đã Sản Xuất (Quy tắc: Xong 1 bé mới làm bé tiếp theo)
 
 | # | Tên Chibi | Phân Hệ | Tính Cách | Trạng thái | Điểm Khác Biệt Chính |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Mochi Berry** | Sugar Café | `sweet` | `DONE` | Tai thỏ, tóc hồng buộc 2 chùm cài dâu, mắt ruby highlight tim, nốt ruồi dưới mắt trái, 2 bộ đồ (Váy Café + Hoodie Thỏ) x 8 biểu cảm vẽ tay |
+| **1** | **Mochi Berry** | Sugar Café | `sweet` | `DONE` | Tai thỏ, tóc hồng buộc 2 chùm cài dâu, mắt ruby highlight tim, nốt ruồi dưới mắt trái, 2 bộ đồ x 8 biểu cảm + Dạng Thức Tỉnh 2D Anime + 4 động tác độc quyền + Cửa sổ Desktop |

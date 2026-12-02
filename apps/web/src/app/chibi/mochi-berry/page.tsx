@@ -1,18 +1,32 @@
 "use client";
 
 import type { EmotionSnapshot } from "@mochimate/chibi-engine";
-import type {
-  ChibiEmotion,
-  EquippedWardrobe,
-  InteractionType,
+import {
+  UNIVERSAL_ACTIONS,
+  type ChibiEmotion,
+  type EquippedWardrobe,
+  type InteractionType,
 } from "@mochimate/shared";
-import { ArrowLeft, Heart, Shirt, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  Crown,
+  Heart,
+  Monitor,
+  Play,
+  Shirt,
+  Sparkles,
+  Star,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { MOCHI_BERRY_PROFILE } from "@/features/chibi-catalog/mochiBerry";
-import { ArtistChibiStage } from "@/features/chibi-stage/components/ArtistChibiStage";
+import {
+  ArtistChibiStage,
+  type PendingActionPayload,
+} from "@/features/chibi-stage/components/ArtistChibiStage";
 import { PastelCard } from "@/features/design-system/components/PastelCard";
 import { SquishyButton } from "@/features/design-system/components/SquishyButton";
+import { openFloatingDesktopWindow } from "@/features/desktop-window/openDesktopWindow";
 
 const EMOTIONS: { id: ChibiEmotion; label: string }[] = [
   { id: "neutral", label: "Bình thường" },
@@ -30,12 +44,22 @@ export default function MochiBerryPage() {
     eyewearId: null,
     handheldId: null,
   });
+  const [bondLevel, setBondLevel] = useState(5);
+  const [awakenedForm, setAwakenedForm] = useState(false);
+  const [autoIdle, setAutoIdle] = useState(true);
+  const [desktopNotice, setDesktopNotice] = useState<string | null>(null);
+
   const [forcedEmotion, setForcedEmotion] = useState<ChibiEmotion | null>(null);
   const [interactionNonce, setInteractionNonce] = useState<{
     type: InteractionType;
     nonce: number;
   } | null>(null);
+  const [pendingAction, setPendingAction] =
+    useState<PendingActionPayload | null>(null);
   const [snapshot, setSnapshot] = useState<EmotionSnapshot | null>(null);
+
+  const maxLevel = MOCHI_BERRY_PROFILE.awakening.maxBondLevel;
+  const awakeningUnlocked = bondLevel >= maxLevel;
 
   const fireInteraction = (type: InteractionType) => {
     setForcedEmotion(null);
@@ -43,6 +67,33 @@ export default function MochiBerryPage() {
       type,
       nonce: (prev?.nonce ?? 0) + 1,
     }));
+  };
+
+  const fireAction = (id: string, durationSec: number, dialogue?: string) => {
+    setForcedEmotion(null);
+    setPendingAction((prev) => ({
+      id,
+      durationSec,
+      dialogue,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+  };
+
+  const handlePopoutDesktop = async () => {
+    const mode = await openFloatingDesktopWindow("/desktop-window/mochi-berry");
+    if (mode === "document-pip") {
+      setDesktopNotice(
+        "Đã thả cửa sổ nổi Always-on-Top ra màn hình Desktop! Bạn có thể thu nhỏ tab này và làm việc khác."
+      );
+    } else if (mode === "popup") {
+      setDesktopNotice(
+        "Đã mở cửa sổ nổi dạng Popup (/desktop-window/mochi-berry)."
+      );
+    } else {
+      setDesktopNotice(
+        "Trình duyệt đang chặn cửa sổ bật lên. Hãy cho phép Popup hoặc dùng Chrome/Edge để thả ra Desktop."
+      );
+    }
   };
 
   const eyewearItems = MOCHI_BERRY_PROFILE.accessories.filter(
@@ -67,52 +118,229 @@ export default function MochiBerryPage() {
               Bé #1 • Sugar Café • {MOCHI_BERRY_PROFILE.rarity}
             </p>
             <h1 className="text-2xl font-black">
-              {MOCHI_BERRY_PROFILE.name} — {MOCHI_BERRY_PROFILE.title}
+              {MOCHI_BERRY_PROFILE.name} —{" "}
+              {awakenedForm
+                ? MOCHI_BERRY_PROFILE.awakening.title2D
+                : MOCHI_BERRY_PROFILE.title}
             </h1>
           </div>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
-        <PastelCard className="flex flex-col justify-between gap-4">
-          <ArtistChibiStage
-            profile={MOCHI_BERRY_PROFILE}
-            wardrobe={wardrobe}
-            forcedEmotion={forcedEmotion}
-            pendingInteraction={interactionNonce}
-            onSnapshot={setSnapshot}
-          />
+        <div className="flex flex-col gap-4">
+          <PastelCard className="flex flex-col justify-between gap-4">
+            <ArtistChibiStage
+              profile={MOCHI_BERRY_PROFILE}
+              wardrobe={wardrobe}
+              awakenedForm={awakenedForm}
+              autoIdle={autoIdle}
+              forcedEmotion={forcedEmotion}
+              pendingInteraction={interactionNonce}
+              pendingAction={pendingAction}
+              onSnapshot={setSnapshot}
+            />
 
-          <div className="space-y-2 rounded-2xl bg-[#fff4fa] p-4 text-xs text-[#6b536e]">
-            <p className="font-bold text-[#3c2a3e]">{MOCHI_BERRY_PROFILE.bio}</p>
-            <div className="flex flex-wrap gap-4 pt-1 font-extrabold">
-              <span>
-                Biểu cảm hiện tại:{" "}
-                <strong className="text-[#d93d87]">
-                  {snapshot?.emotion ?? "neutral"}
-                </strong>
-              </span>
-              <span>
-                Món tủ:{" "}
-                <strong className="text-[#d93d87]">
-                  {MOCHI_BERRY_PROFILE.favoriteFood}
-                </strong>
+            <div className="space-y-2 rounded-2xl bg-[#fff4fa] p-4 text-xs text-[#6b536e]">
+              <p className="font-bold text-[#3c2a3e]">
+                {awakenedForm
+                  ? MOCHI_BERRY_PROFILE.awakening.bio2D
+                  : MOCHI_BERRY_PROFILE.bio}
+              </p>
+              <div className="flex flex-wrap gap-4 pt-1 font-extrabold">
+                <span>
+                  Biểu cảm:{" "}
+                  <strong className="text-[#d93d87]">
+                    {snapshot?.emotion ?? "neutral"}
+                  </strong>
+                </span>
+                <span>
+                  Món tủ:{" "}
+                  <strong className="text-[#d93d87]">
+                    {MOCHI_BERRY_PROFILE.favoriteFood}
+                  </strong>
+                </span>
+              </div>
+            </div>
+          </PastelCard>
+
+          <PastelCard className="border-[#f7c8e0] bg-gradient-to-br from-white/90 to-[#fff1f8]">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-black text-[#3c2a3e]">
+                <Crown className="h-4 w-4 text-[#d93d87]" />
+                Cày Cấp Mở Khóa Dạng 2D Anime & Cửa Sổ Desktop
+              </h2>
+              <span className="rounded-full bg-[#ffe6f3] px-2.5 py-0.5 text-xs font-black text-[#d93d87]">
+                Lv.{bondLevel} / {maxLevel}
               </span>
             </div>
-          </div>
-        </PastelCard>
+
+            <div className="mb-3 h-3 w-full overflow-hidden rounded-full bg-[#f4dfeb]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#ff7eb6] to-[#a78bfa] transition-all duration-300"
+                style={{
+                  width: `${Math.min(100, (bondLevel / maxLevel) * 100)}%`,
+                }}
+              />
+            </div>
+
+            <p className="mb-3 text-xs text-[#6b536e]">
+              Ai cũng mở được miễn phí khi đạt{" "}
+              <strong>Lv.{maxLevel}</strong>: bé biến thành nhân vật Anime 2D
+              tỷ lệ chuẩn đung đưa kiểu Live2D và thả ra cửa sổ nổi trên Desktop!
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {!awakeningUnlocked ? (
+                <>
+                  <SquishyButton
+                    variant="secondary"
+                    sound="boop"
+                    onClick={() =>
+                      setBondLevel((prev) => Math.min(maxLevel, prev + 10))
+                    }
+                    className="px-3.5 py-1.5 text-xs"
+                  >
+                    +10 Cấp (Test cày)
+                  </SquishyButton>
+                  <SquishyButton
+                    variant="primary"
+                    sound="chime"
+                    onClick={() => {
+                      setBondLevel(maxLevel);
+                      setAwakenedForm(true);
+                    }}
+                    className="px-3.5 py-1.5 text-xs"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" /> Test Mở Khóa Lv.{maxLevel} Ngay
+                  </SquishyButton>
+                </>
+              ) : (
+                <>
+                  <SquishyButton
+                    variant={awakenedForm ? "secondary" : "primary"}
+                    sound="chime"
+                    onClick={() => setAwakenedForm((prev) => !prev)}
+                    className="px-3.5 py-1.5 text-xs"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {awakenedForm
+                      ? "Quay về Dạng Chibi"
+                      : "Biến Hình Dạng 2D Anime"}
+                  </SquishyButton>
+
+                  <SquishyButton
+                    variant="primary"
+                    sound="chime"
+                    onClick={() => void handlePopoutDesktop()}
+                    className="px-3.5 py-1.5 text-xs"
+                  >
+                    <Monitor className="h-3.5 w-3.5" /> Thả ra Cửa Sổ Desktop
+                  </SquishyButton>
+                </>
+              )}
+            </div>
+
+            {desktopNotice && (
+              <p className="mt-2.5 rounded-xl bg-white/90 px-3 py-2 text-[11px] font-bold text-[#6b536e]">
+                {desktopNotice}
+              </p>
+            )}
+          </PastelCard>
+        </div>
 
         <div className="flex flex-col gap-4">
           <PastelCard>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-black">
+                <Play className="h-4 w-4 text-[#d93d87]" />
+                Hành Động & Động Tác Độc Quyền (Live2D Sway)
+              </h2>
+              <button
+                type="button"
+                onClick={() => setAutoIdle((prev) => !prev)}
+                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
+                  autoIdle
+                    ? "bg-[#ffe6f3] text-[#d93d87]"
+                    : "bg-[#f3eef7] text-[#7a627d]"
+                }`}
+              >
+                {autoIdle ? "● Tự động diễn: BẬT" : "○ Tự động diễn: TẮT"}
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <p className="mb-1.5 font-extrabold text-[#7a627d]">
+                  Động tác Độc Quyền của Mochi Berry
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {MOCHI_BERRY_PROFILE.exclusiveActions.map((act) => {
+                    const locked =
+                      Boolean(act.unlockedAtAwakening) && !awakeningUnlocked;
+                    return (
+                      <SquishyButton
+                        key={act.id}
+                        variant={
+                          act.unlockedAtAwakening ? "primary" : "secondary"
+                        }
+                        sound="chime"
+                        onClick={() => {
+                          if (locked) {
+                            setDesktopNotice(
+                              `Đạt Lv.${maxLevel} để mở khóa "${act.name}" (bấm nút Test Lv.${maxLevel} bên trái để xem thử ngay!).`
+                            );
+                            return;
+                          }
+                          if (act.unlockedAtAwakening && !awakenedForm) {
+                            setAwakenedForm(true);
+                          }
+                          fireAction(act.id, act.durationSec, act.dialogue);
+                        }}
+                        className={`px-3.5 py-1.5 text-xs ${
+                          locked ? "opacity-60" : ""
+                        }`}
+                      >
+                        <Star className="h-3.5 w-3.5" />
+                        {act.name}
+                        {locked ? ` (Lv.${maxLevel})` : ""}
+                      </SquishyButton>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-1.5 font-extrabold text-[#7a627d]">
+                  Hành động chung (Mọi Chibi)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {UNIVERSAL_ACTIONS.map((act) => (
+                    <SquishyButton
+                      key={act.id}
+                      variant="ghost"
+                      sound="boop"
+                      onClick={() => fireAction(act.id, act.durationSec)}
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      {act.name}
+                    </SquishyButton>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </PastelCard>
+
+          <PastelCard>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
               <Shirt className="h-4 w-4 text-[#d93d87]" />
-              Tủ Đồ Mặc Trang Phục & Phụ Kiện (Bấm là đổi ngay!)
+              Tủ Đồ Mặc Trang Phục & Phụ Kiện
             </h2>
 
             <div className="space-y-3 text-xs">
               <div>
                 <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Bộ trang phục chính
+                  Bộ trang phục chính {awakenedForm ? "(Đang ở dạng 2D)" : ""}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {MOCHI_BERRY_PROFILE.outfits.map((outfit) => (
@@ -122,9 +350,13 @@ export default function MochiBerryPage() {
                         wardrobe.outfitId === outfit.id ? "primary" : "secondary"
                       }
                       sound="chime"
-                      onClick={() =>
-                        setWardrobe((prev) => ({ ...prev, outfitId: outfit.id }))
-                      }
+                      onClick={() => {
+                        if (awakenedForm) setAwakenedForm(false);
+                        setWardrobe((prev) => ({
+                          ...prev,
+                          outfitId: outfit.id,
+                        }));
+                      }}
                       className="px-3.5 py-1.5 text-xs"
                     >
                       {outfit.name} ({outfit.rarity})
@@ -135,7 +367,7 @@ export default function MochiBerryPage() {
 
               <div>
                 <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Phụ kiện mắt (Kính)
+                  Phụ kiện mắt & Cầm tay
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <SquishyButton
@@ -146,7 +378,7 @@ export default function MochiBerryPage() {
                     }
                     className="px-3 py-1.5 text-xs"
                   >
-                    Không đeo
+                    Bỏ kính
                   </SquishyButton>
                   {eyewearItems.map((item) => (
                     <SquishyButton
@@ -155,22 +387,18 @@ export default function MochiBerryPage() {
                         wardrobe.eyewearId === item.id ? "primary" : "secondary"
                       }
                       sound="boop"
-                      onClick={() =>
-                        setWardrobe((prev) => ({ ...prev, eyewearId: item.id }))
-                      }
+                      onClick={() => {
+                        if (awakenedForm) setAwakenedForm(false);
+                        setWardrobe((prev) => ({
+                          ...prev,
+                          eyewearId: item.id,
+                        }));
+                      }}
                       className="px-3 py-1.5 text-xs"
                     >
                       {item.name}
                     </SquishyButton>
                   ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Đồ cầm tay
-                </p>
-                <div className="flex flex-wrap gap-2">
                   <SquishyButton
                     variant={wardrobe.handheldId === null ? "primary" : "ghost"}
                     sound="pop"
@@ -185,15 +413,18 @@ export default function MochiBerryPage() {
                     <SquishyButton
                       key={item.id}
                       variant={
-                        wardrobe.handheldId === item.id ? "primary" : "secondary"
+                        wardrobe.handheldId === item.id
+                          ? "primary"
+                          : "secondary"
                       }
                       sound="boop"
-                      onClick={() =>
+                      onClick={() => {
+                        if (awakenedForm) setAwakenedForm(false);
                         setWardrobe((prev) => ({
                           ...prev,
                           handheldId: item.id,
-                        }))
-                      }
+                        }));
+                      }}
                       className="px-3 py-1.5 text-xs"
                     >
                       {item.name}
@@ -207,36 +438,29 @@ export default function MochiBerryPage() {
           <PastelCard>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
               <Sparkles className="h-4 w-4 text-[#d93d87]" />
-              Biểu Cảm Vẽ Tay Truyện Tranh (Khớp cả 2 bộ đồ!)
+              Biểu Cảm Vẽ Tay & Tương Tác Nhanh
             </h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="mb-3 flex flex-wrap gap-2">
               {EMOTIONS.map((item) => (
                 <SquishyButton
                   key={item.id}
                   variant={forcedEmotion === item.id ? "primary" : "secondary"}
                   sound="boop"
                   onClick={() => setForcedEmotion(item.id)}
-                  className="px-3.5 py-1.5 text-xs"
+                  className="px-3 py-1.5 text-xs"
                 >
                   {item.label}
                 </SquishyButton>
               ))}
             </div>
-          </PastelCard>
-
-          <PastelCard>
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
-              <Heart className="h-4 w-4 text-[#d93d87]" />
-              Thử Tương Tác Nhanh
-            </h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 border-t border-[#f4dfeb] pt-3">
               <SquishyButton
                 variant="primary"
                 sound="chime"
                 onClick={() => fireInteraction("pet_head")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Xoa đầu
+                <Heart className="h-3.5 w-3.5" /> Xoa đầu
               </SquishyButton>
               <SquishyButton
                 variant="secondary"
@@ -244,7 +468,7 @@ export default function MochiBerryPage() {
                 onClick={() => fireInteraction("pinch_cheek")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Véo má (hoặc chọc má phồng)
+                Véo / Chọc má
               </SquishyButton>
               <SquishyButton
                 variant="secondary"

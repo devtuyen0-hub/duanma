@@ -103,6 +103,30 @@ export interface EquippedWardrobe {
   handheldId: string | null;
 }
 
+export type UniversalActionId =
+  | "wave_hello"
+  | "joy_dance"
+  | "spin_sparkle"
+  | "peekaboo"
+  | "chill_sway";
+
+export interface ExclusiveActionDef {
+  id: string;
+  name: string;
+  description: string;
+  durationSec: number;
+  unlockedAtAwakening?: boolean;
+  dialogue: string;
+}
+
+export interface ChibiAwakeningConfig {
+  maxBondLevel: number;
+  title2D: string;
+  sprite2D: string;
+  exclusive2DActionId: string;
+  bio2D: string;
+}
+
 export interface ChibiCharacterProfile {
   id: string;
   name: string;
@@ -115,7 +139,21 @@ export interface ChibiCharacterProfile {
   bio: string;
   outfits: OutfitPreset[];
   accessories: AccessoryPreset[];
+  exclusiveActions: ExclusiveActionDef[];
+  awakening: ChibiAwakeningConfig;
 }
+
+export const UNIVERSAL_ACTIONS: readonly {
+  id: UniversalActionId;
+  name: string;
+  durationSec: number;
+}[] = [
+  { id: "wave_hello", name: "Vẫy tay chào", durationSec: 2.0 },
+  { id: "joy_dance", name: "Nhún nhảy vui vẻ", durationSec: 2.8 },
+  { id: "spin_sparkle", name: "Xoay vòng lấp lánh", durationSec: 1.6 },
+  { id: "peekaboo", name: "Ngó nghiêng tinh nghịch", durationSec: 2.1 },
+  { id: "chill_sway", name: "Đung đưa thư giãn", durationSec: 3.0 },
+] as const;
 
 export interface SeriesMetadata {
   slug: SeriesSlug;

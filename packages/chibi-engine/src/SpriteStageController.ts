@@ -6,6 +6,7 @@ import type {
 } from "@mochimate/shared";
 import { Application } from "pixi.js";
 import { SpriteChibiRig } from "./SpriteChibiRig.js";
+import type { ChibiActionId } from "./choreography/ActionChoreographer.js";
 import type { EmotionSnapshot } from "./emotion/EmotionManager.js";
 import type { PointerZone } from "./emotion/InteractionDetector.js";
 
@@ -13,6 +14,7 @@ export interface SpriteStageMountOptions {
   host: HTMLElement;
   profile: ChibiCharacterProfile;
   initialWardrobe?: EquippedWardrobe;
+  initialAwakened?: boolean;
   signal?: AbortSignal;
   onSnapshot?: (snapshot: EmotionSnapshot) => void;
   onZoneChange?: (zone: PointerZone) => void;
@@ -22,18 +24,22 @@ export interface SpriteStageMountOptions {
 
 export interface SpriteChibiStageHandle {
   setWardrobe: (wardrobe: EquippedWardrobe, playSparkle?: boolean) => void;
+  setAwakenedForm: (enabled: boolean, playEffect?: boolean) => void;
+  playAction: (actionId: ChibiActionId, durationSec?: number, dialogue?: string) => void;
+  setAutoIdle: (enabled: boolean) => void;
   forceEmotion: (emotion: ChibiEmotion) => void;
   triggerInteraction: (interaction: InteractionType) => void;
   destroy: () => void;
 }
 
 /**
- * Mounts an artist-sprite PixiJS v8 WebGL stage for a pre-crafted Chibi character.
+ * Mounts a Live2D-style deformable PixiJS v8 WebGL stage for a pre-crafted Chibi
+ * and its Max-Level Awakened 2D anime heroine form.
  */
 export async function mountSpriteChibiStage(
   options: SpriteStageMountOptions
 ): Promise<SpriteChibiStageHandle> {
-  const { host, profile, initialWardrobe, signal } = options;
+  const { host, profile, initialWardrobe, initialAwakened = false, signal } = options;
   const width = host.clientWidth || 440;
   const height = host.clientHeight || 390;
 
@@ -51,13 +57,16 @@ export async function mountSpriteChibiStage(
     app.destroy(true, { children: true });
     return {
       setWardrobe: () => {},
+      setAwakenedForm: () => {},
+      playAction: () => {},
+      setAutoIdle: () => {},
       forceEmotion: () => {},
       triggerInteraction: () => {},
       destroy: () => {},
     };
   }
 
-  const rig = new SpriteChibiRig(profile, initialWardrobe);
+  const rig = new SpriteChibiRig(profile, initialWardrobe, initialAwakened);
   await rig.preloadAllTextures();
 
   if (signal?.aborted) {
@@ -65,19 +74,23 @@ export async function mountSpriteChibiStage(
     app.destroy(true, { children: true });
     return {
       setWardrobe: () => {},
+      setAwakenedForm: () => {},
+      playAction: () => {},
+      setAutoIdle: () => {},
       forceEmotion: () => {},
       triggerInteraction: () => {},
       destroy: () => {},
     };
   }
 
+  app.canvas.setAttribute("aria-label", `Sân khấu tương tác ${profile.name}`);
   app.canvas.style.width = "100%";
   app.canvas.style.height = "100%";
   app.canvas.style.display = "block";
   app.canvas.style.touchAction = "none";
   host.appendChild(app.canvas);
 
-  rig.setPosition(width / 2, height * 0.9, Math.min(325, height * 0.84));
+  rig.setPosition(width / 2, height * 0.91, Math.min(340, height * 0.86));
   app.stage.addChild(rig.container);
 
   let frameCounter = 0;
@@ -132,6 +145,7 @@ export async function mountSpriteChibiStage(
   };
 
   const onPointerLeave = () => {
+    rig.resetPointerLook();
     options.onZoneChange?.("none");
   };
 
@@ -145,6 +159,19 @@ export async function mountSpriteChibiStage(
       const line = rig.setWardrobe(wardrobe, playSparkle);
       if (line) options.onDialogue?.(line);
       options.onInteractionSound?.("chime");
+    },
+    setAwakenedForm: (enabled, playEffect = true) => {
+      const line = rig.setAwakenedForm(enabled, playEffect);
+      options.onDialogue?.(line);
+      options.onInteractionSound?.("chime");
+    },
+    playAction: (actionId, durationSec = 2.4, dialogue) => {
+      rig.playAction(actionId, durationSec);
+      if (dialogue) options.onDialogue?.(dialogue);
+      options.onInteractionSound?.("chime");
+    },
+    setAutoIdle: (enabled) => {
+      rig.setAutoIdle(enabled);
     },
     forceEmotion: (emotion) => {
       rig.forceEmotion(emotion);

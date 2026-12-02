@@ -15,11 +15,21 @@ import type {
 import { useEffect, useRef, useState } from "react";
 import { playCuteBoop } from "@/features/design-system/sound";
 
+export interface PendingActionPayload {
+  id: string;
+  durationSec: number;
+  dialogue?: string;
+  nonce: number;
+}
+
 interface ArtistChibiStageProps {
   profile: ChibiCharacterProfile;
   wardrobe: EquippedWardrobe;
+  awakenedForm?: boolean;
+  autoIdle?: boolean;
   forcedEmotion?: ChibiEmotion | null;
   pendingInteraction?: { type: InteractionType; nonce: number } | null;
+  pendingAction?: PendingActionPayload | null;
   onSnapshot?: (snapshot: EmotionSnapshot) => void;
   compact?: boolean;
 }
@@ -27,8 +37,11 @@ interface ArtistChibiStageProps {
 export function ArtistChibiStage({
   profile,
   wardrobe,
+  awakenedForm = false,
+  autoIdle = true,
   forcedEmotion,
   pendingInteraction,
+  pendingAction,
   onSnapshot,
   compact = false,
 }: ArtistChibiStageProps) {
@@ -36,6 +49,7 @@ export function ArtistChibiStage({
   const handleRef = useRef<SpriteChibiStageHandle | null>(null);
   const onSnapshotRef = useRef(onSnapshot);
   const lastAppliedWardrobeRef = useRef<string>(JSON.stringify(wardrobe));
+  const lastAwakenedRef = useRef<boolean>(awakenedForm);
 
   const [ready, setReady] = useState(false);
   const [cursorZone, setCursorZone] = useState<PointerZone>("none");
@@ -59,6 +73,7 @@ export function ArtistChibiStage({
       host,
       profile,
       initialWardrobe: wardrobe,
+      initialAwakened: awakenedForm,
       signal: controller.signal,
       onSnapshot: (snap) => onSnapshotRef.current?.(snap),
       onZoneChange: (zone) => setCursorZone(zone),
@@ -72,6 +87,8 @@ export function ArtistChibiStage({
       mountedHandle = handle;
       handleRef.current = handle;
       lastAppliedWardrobeRef.current = JSON.stringify(wardrobe);
+      lastAwakenedRef.current = awakenedForm;
+      handle.setAutoIdle(autoIdle);
       setReady(true);
     });
 
@@ -80,7 +97,7 @@ export function ArtistChibiStage({
       handleRef.current = null;
       mountedHandle?.destroy();
     };
-    // Mount once per character profile ID; wardrobe & emotion updates use imperative handle
+    // Mount once per character profile ID; subsequent updates flow via handleRef
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.id]);
 
@@ -93,6 +110,17 @@ export function ArtistChibiStage({
   }, [wardrobe, ready]);
 
   useEffect(() => {
+    if (!ready || awakenedForm === lastAwakenedRef.current) return;
+    lastAwakenedRef.current = awakenedForm;
+    handleRef.current?.setAwakenedForm(awakenedForm, true);
+  }, [awakenedForm, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    handleRef.current?.setAutoIdle(autoIdle);
+  }, [autoIdle, ready]);
+
+  useEffect(() => {
     if (ready && forcedEmotion) {
       handleRef.current?.forceEmotion(forcedEmotion);
     }
@@ -103,6 +131,16 @@ export function ArtistChibiStage({
       handleRef.current?.triggerInteraction(pendingInteraction.type);
     }
   }, [pendingInteraction, ready]);
+
+  useEffect(() => {
+    if (ready && pendingAction) {
+      handleRef.current?.playAction(
+        pendingAction.id,
+        pendingAction.durationSec,
+        pendingAction.dialogue
+      );
+    }
+  }, [pendingAction, ready]);
 
   const cursorClass =
     cursorZone === "head"
@@ -121,7 +159,7 @@ export function ArtistChibiStage({
 
       <div
         className={`relative w-full overflow-hidden rounded-3xl border-2 border-white/90 bg-gradient-to-b from-[#fff5fa] via-[#fdf2ff] to-[#f2ecff] shadow-inner ${
-          compact ? "h-[330px] max-w-[360px]" : "h-[395px] max-w-[440px]"
+          compact ? "h-[330px] max-w-[360px]" : "h-[410px] max-w-[440px]"
         } ${cursorClass}`}
       >
         {/* Dedicated empty container owned exclusively by PixiJS (no React children!) */}
