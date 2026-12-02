@@ -1,0 +1,143 @@
+import type {
+  ChibiCharacterProfile,
+  ChibiEmotion,
+  EquippedWardrobe,
+  InteractionType,
+} from "@mochimate/shared";
+import { Application } from "pixi.js";
+import { SpriteChibiRig } from "./SpriteChibiRig.js";
+import type { EmotionSnapshot } from "./emotion/EmotionManager.js";
+import type { PointerZone } from "./emotion/InteractionDetector.js";
+
+export interface SpriteStageMountOptions {
+  host: HTMLElement;
+  profile: ChibiCharacterProfile;
+  initialWardrobe?: EquippedWardrobe;
+  onSnapshot?: (snapshot: EmotionSnapshot) => void;
+  onZoneChange?: (zone: PointerZone) => void;
+  onInteractionSound?: (kind: "boop" | "chime" | "pop") => void;
+  onDialogue?: (dialogue: string) => void;
+}
+
+export interface SpriteChibiStageHandle {
+  setWardrobe: (wardrobe: EquippedWardrobe, playSparkle?: boolean) => void;
+  forceEmotion: (emotion: ChibiEmotion) => void;
+  triggerInteraction: (interaction: InteractionType) => void;
+  destroy: () => void;
+}
+
+/**
+ * Mounts an artist-sprite PixiJS v8 WebGL stage for a pre-crafted Chibi character.
+ */
+export async function mountSpriteChibiStage(
+  options: SpriteStageMountOptions
+): Promise<SpriteChibiStageHandle> {
+  const { host, profile, initialWardrobe } = options;
+  const width = host.clientWidth || 440;
+  const height = host.clientHeight || 390;
+
+  const app = new Application();
+  await app.init({
+    width,
+    height,
+    backgroundAlpha: 0,
+    antialias: true,
+    resolution: Math.min(window.devicePixelRatio || 1, 2),
+    autoDensity: true,
+  });
+
+  host.innerHTML = "";
+  app.canvas.style.width = "100%";
+  app.canvas.style.height = "100%";
+  app.canvas.style.touchAction = "none";
+  host.appendChild(app.canvas);
+
+  const rig = new SpriteChibiRig(profile, initialWardrobe);
+  await rig.preloadAllTextures();
+  rig.setPosition(width / 2, height * 0.9, Math.min(325, height * 0.84));
+  app.stage.addChild(rig.container);
+
+  let frameCounter = 0;
+  app.ticker.add((ticker) => {
+    const snap = rig.step(ticker.deltaMS / 1000);
+    frameCounter++;
+    if (frameCounter % 6 === 0) {
+      options.onSnapshot?.(snap);
+    }
+  });
+
+  const toStageCoords = (clientX: number, clientY: number) => {
+    const rect = app.canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / Math.max(1, rect.width)) * width,
+      y: ((clientY - rect.top) / Math.max(1, rect.height)) * height,
+    };
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    const pos = toStageCoords(e.clientX, e.clientY);
+    const res = rig.handlePointerMove(pos.x, pos.y, performance.now());
+    options.onZoneChange?.(res.zone);
+    if (res.triggeredPet) {
+      options.onInteractionSound?.("chime");
+      options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
+    }
+  };
+
+  const onPointerDown = (e: PointerEvent) => {
+    app.canvas.setPointerCapture(e.pointerId);
+    const pos = toStageCoords(e.clientX, e.clientY);
+    const zone = rig.handlePointerDown(pos.x, pos.y, performance.now());
+    if (zone === "head") {
+      options.onInteractionSound?.("chime");
+      options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
+    } else if (zone === "body") {
+      options.onInteractionSound?.("pop");
+      options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
+    }
+  };
+
+  const onPointerUp = (e: PointerEvent) => {
+    if (app.canvas.hasPointerCapture(e.pointerId)) {
+      app.canvas.releasePointerCapture(e.pointerId);
+    }
+    const action = rig.handlePointerUp(performance.now());
+    if (action) {
+      options.onInteractionSound?.(action === "pinch_cheek" ? "pop" : "boop");
+      options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
+    }
+  };
+
+  const onPointerLeave = () => {
+    options.onZoneChange?.("none");
+  };
+
+  app.canvas.addEventListener("pointermove", onPointerMove);
+  app.canvas.addEventListener("pointerdown", onPointerDown);
+  app.canvas.addEventListener("pointerup", onPointerUp);
+  app.canvas.addEventListener("pointerleave", onPointerLeave);
+
+  return {
+    setWardrobe: (wardrobe, playSparkle = true) => {
+      const line = rig.setWardrobe(wardrobe, playSparkle);
+      if (line) options.onDialogue?.(line);
+      options.onInteractionSound?.("chime");
+    },
+    forceEmotion: (emotion) => {
+      rig.forceEmotion(emotion);
+      options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
+    },
+    triggerInteraction: (interaction) => {
+      const rule = rig.triggerInteraction(interaction);
+      options.onDialogue?.(rule.dialogueHint);
+    },
+    destroy: () => {
+      app.canvas.removeEventListener("pointermove", onPointerMove);
+      app.canvas.removeEventListener("pointerdown", onPointerDown);
+      app.canvas.removeEventListener("pointerup", onPointerUp);
+      app.canvas.removeEventListener("pointerleave", onPointerLeave);
+      rig.destroy();
+      app.destroy(true);
+    },
+  };
+}

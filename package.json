@@ -12,6 +12,7 @@
     "check:docs": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "turbo": "^2.5.4",
     "typescript": "^5.8.3"
   }

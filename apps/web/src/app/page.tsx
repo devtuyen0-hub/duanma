@@ -1,9 +1,11 @@
 "use client";
 
 import { APP_NAME, STARTER_SERIES } from "@mochimate/shared";
-import { Pause, Play, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, Shirt, Sparkles, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { MOCHI_BERRY_PROFILE } from "@/features/chibi-catalog/mochiBerry";
+import { ArtistChibiStage } from "@/features/chibi-stage/components/ArtistChibiStage";
 import { CuteModal } from "@/features/design-system/components/CuteModal";
 import { PastelCard } from "@/features/design-system/components/PastelCard";
 import { SquishyButton } from "@/features/design-system/components/SquishyButton";
@@ -35,7 +37,7 @@ export default function HomePage() {
           </span>
           <div>
             <p className="text-xs font-extrabold uppercase tracking-widest text-[#d93d87]">
-              Phase 0 • Khung Nền & Design System
+              Phase 2 • Bé #1 Mochi Berry Đã Ra Mắt
             </p>
             <h1 className="text-2xl font-black tracking-tight">{APP_NAME}</h1>
           </div>
@@ -76,42 +78,46 @@ export default function HomePage() {
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl space-y-3">
             <span className="inline-block rounded-full bg-[#ffe6f3] px-3 py-1 text-xs font-extrabold text-[#d93d87]">
-              Pastel Anime 2D • Sẵn sàng cho Phase 1 Engine
+              Pastel Anime 2D Chuẩn Họa Sĩ • Chơi Thử Ngay
             </span>
             <h2 className="text-3xl font-black leading-tight md:text-4xl">
               Thế giới bạn đồng hành Chibi độc bản & biểu cảm đốn tim
             </h2>
             <p className="text-sm leading-relaxed text-[#7a627d] md:text-base">
-              Khung dự án Monorepo, Living Documentation và Design System nảy
-              vật lý đã sẵn sàng. Bấm nút bên dưới để thử hiệu ứng nút bấm,
-              âm thanh boop và cửa sổ Pop-up thế hệ mới.
+              Xoa đầu để bé vui bắn tim, véo má xem bé phồng má giận dỗi, hoặc
+              vào tủ đồ phối trang phục & phụ kiện riêng cho từng bé!
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
+              <Link href="/chibi/mochi-berry">
+                <SquishyButton variant="primary" sound="chime">
+                  <Shirt className="h-4 w-4" /> Tủ Đồ & 7 Biểu Cảm Mochi Berry
+                </SquishyButton>
+              </Link>
               <SquishyButton
-                variant="primary"
-                sound="chime"
+                variant="secondary"
+                sound="boop"
                 onClick={() => setModalOpen(true)}
               >
-                <Sparkles className="h-4 w-4" /> Mở thử CuteModal
+                <Sparkles className="h-4 w-4" /> Mở CuteModal
               </SquishyButton>
               <Link href="/dev/engine-lab">
-                <SquishyButton variant="secondary" sound="boop">
-                  Vào Phòng Test Engine (Phase 1)
+                <SquishyButton variant="ghost" sound="pop">
+                  Engine Lab
                 </SquishyButton>
               </Link>
             </div>
           </div>
 
-          <div
-            data-paused={motionPaused}
-            className="ambient-float flex h-44 w-full shrink-0 flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#f4cde0] bg-white/70 p-4 text-center md:w-64"
-          >
-            <p className="text-sm font-extrabold text-[#d93d87]">
-              Sân khấu Chibi WebGL
-            </p>
-            <p className="mt-1 text-xs text-[#7a627d]">
-              Lắp ráp ở Phase 1 & sản xuất từng bé từ Phase 2
-            </p>
+          <div className="w-full shrink-0 md:w-[340px]">
+            <ArtistChibiStage
+              profile={MOCHI_BERRY_PROFILE}
+              wardrobe={{
+                outfitId: "cafe-maid",
+                eyewearId: null,
+                handheldId: null,
+              }}
+              compact
+            />
           </div>
         </div>
       </PastelCard>

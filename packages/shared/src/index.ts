@@ -78,6 +78,45 @@ export interface ChibiBlueprint {
   rig: RigProfile;
 }
 
+export type WardrobeSlot = "outfit" | "eyewear" | "handheld";
+
+export interface OutfitPreset {
+  id: string;
+  name: string;
+  description: string;
+  rarity: ChibiRarity;
+  sprites: Partial<Record<ChibiEmotion | "blink", string>>;
+  reactionLine: string;
+}
+
+export interface AccessoryPreset {
+  id: string;
+  slot: Exclude<WardrobeSlot, "outfit">;
+  name: string;
+  rarity: ChibiRarity;
+  styleKey: "round-glasses" | "star-sunglasses" | "boba-cup" | "strawberry-wand";
+}
+
+export interface EquippedWardrobe {
+  outfitId: string;
+  eyewearId: string | null;
+  handheldId: string | null;
+}
+
+export interface ChibiCharacterProfile {
+  id: string;
+  name: string;
+  title: string;
+  series: SeriesSlug;
+  rarity: ChibiRarity;
+  trait: PersonalityTrait;
+  particlePreset: ParticlePreset;
+  favoriteFood: string;
+  bio: string;
+  outfits: OutfitPreset[];
+  accessories: AccessoryPreset[];
+}
+
 export interface SeriesMetadata {
   slug: SeriesSlug;
   name: string;

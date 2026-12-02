@@ -15,3 +15,9 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 - Xây dựng hệ thống Mặt Độc Bản & 7 Biểu Cảm (`FaceComposer`, `EyeRig`, `MouthRig`, `CheekDeformer`, `TearAndSweatFX`, `EmotionManager`, `PersonalityMatrix`).
 - Xây dựng sân khấu `ChibiStageCanvas` và trang thử nghiệm `/dev/engine-lab` kèm bộ unit tests cho engine.
 - Nâng cấp hệ thống mặt & nhân vật sang phong cách truyện tranh anime chi tiết (mắt đa tầng có mi cong, mũi anime, miệng có răng/lưỡi/môi, má hồng mềm và tóc cel-shading — thay thế hoàn toàn nét gạch emoticon).
+
+## [0.3.0-phase2-chibi1] - 2026-12-02
+### Added
+- Chuyển chuẩn mỹ thuật nhân vật sang minh họa Anime 2D chuẩn họa sĩ + pipeline tách nền RGBA trong suốt (`scripts/extract-chibi-sprite.mjs`, `scripts/composite-outfit-faces.mjs`).
+- Nâng cấp `@mochimate/chibi-engine` thêm `SpriteChibiRig` & `mountSpriteChibiStage` hỗ trợ 60fps thở, nháy mắt tự nhiên, `SpringBone`, `SquashStretch`, và thay trang phục/phụ kiện rời.
+- Hoàn thiện **Bé #1: Mochi Berry** (Phân hệ Sugar Café) với 2 bộ đồ (`Váy Tiệm Bánh` & `Áo Hoodie Thỏ Kem`) x 8 biểu cảm vẽ tay + 4 phụ kiện mắt/cầm tay tại `/chibi/mochi-berry` và hiển thị trực tiếp trên Trang chủ `/`.

@@ -1,19 +1,22 @@
 # Tên Chức Năng: Sân Khấu Chibi WebGL (`chibi-stage`)
-- **Trạng thái:** `DONE` (100% phạm vi Phase 1)
+- **Trạng thái:** `DONE` (Hỗ trợ cả Artist Sprite Rig lẫn Lab Rig)
 - **Cập nhật lần cuối:** 2026-12-02
 
 ## 1. Chức năng này làm gì?
-Mount sân khấu PixiJS v8 lên React DOM, nối sự kiện chuột/chạm đa vùng (`head` xoa đầu, `cheek` véo/chọc má, `body` kéo nhấc lên) với `@mochimate/chibi-engine` và hiển thị bong bóng thoại cảm xúc.
+Mount sân khấu PixiJS v8 lên React DOM cho cả nhân vật Chibi vẽ tay tách nền (`ArtistChibiStage` + `SpriteChibiRig`) và bản test khung xương (`ChibiStageCanvas`), hỗ trợ xoa đầu, véo má, kéo nhấc lên và thay trang phục/phụ kiện ngay lập tức.
 
 ## 2. Thành phần & File liên quan
+- `apps/web/src/features/chibi-stage/components/ArtistChibiStage.tsx`
 - `apps/web/src/features/chibi-stage/components/ChibiStageCanvas.tsx`
+- `apps/web/src/app/chibi/mochi-berry/page.tsx`
 - `apps/web/src/app/dev/engine-lab/page.tsx`
-- Engine: `packages/chibi-engine/src/ChibiRig.ts`
 
 ## 3. Đang làm tới đâu? (Checklist)
 - [x] Khởi tạo PixiJS v8 Canvas hỗ trợ retina & `touch-action: none`
 - [x] Vùng tương tác phân tầng: Xoa đầu, Véo má, Chọc má phồng giận, Kéo thả thân
-- [x] Trang thử nghiệm `/dev/engine-lab` test 7 biểu cảm & 5 tính cách
+- [x] `ArtistChibiStage` chạy sprite vẽ tay 60fps + thay đồ & phụ kiện rời
+- [x] Gắn trực tiếp Bé #1 Mochi Berry lên Trang chủ (Zero-login) & `/chibi/mochi-berry`
 
 ## 4. Lịch sử thay đổi (Thêm / Sửa / Xóa)
 - `2026-12-02`: Tạo `ChibiStageCanvas` và `/dev/engine-lab` trong Phase 1.
+- `2026-12-02`: Thêm `ArtistChibiStage` hỗ trợ sprite anime họa sĩ & thay trang phục cho Phase 2 Bé #1.

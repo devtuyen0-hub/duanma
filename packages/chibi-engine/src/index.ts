@@ -2,11 +2,17 @@ export const ENGINE_VERSION = "0.2.0-phase1";
 export const ENGINE_TARGET_FPS = 60;
 
 export { ChibiRig } from "./ChibiRig.js";
+export { SpriteChibiRig } from "./SpriteChibiRig.js";
 export {
   mountChibiStage,
   type ChibiStageHandle,
   type StageMountOptions,
 } from "./StageController.js";
+export {
+  mountSpriteChibiStage,
+  type SpriteChibiStageHandle,
+  type SpriteStageMountOptions,
+} from "./SpriteStageController.js";
 export { EmotionManager, type EmotionSnapshot } from "./emotion/EmotionManager.js";
 export { InteractionDetector, type PointerZone } from "./emotion/InteractionDetector.js";
 export { resolvePersonalityReaction, type ReactionRule } from "./emotion/PersonalityMatrix.js";
