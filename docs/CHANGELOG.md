@@ -14,3 +14,4 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 - Xây dựng lõi `@mochimate/chibi-engine` (PixiJS v8): `ChibiRig`, `SpringBone`, `SquashStretch`, `ParticleEmitter`.
 - Xây dựng hệ thống Mặt Độc Bản & 7 Biểu Cảm (`FaceComposer`, `EyeRig`, `MouthRig`, `CheekDeformer`, `TearAndSweatFX`, `EmotionManager`, `PersonalityMatrix`).
 - Xây dựng sân khấu `ChibiStageCanvas` và trang thử nghiệm `/dev/engine-lab` kèm bộ unit tests cho engine.
+- Nâng cấp hệ thống mặt & nhân vật sang phong cách truyện tranh anime chi tiết (mắt đa tầng có mi cong, mũi anime, miệng có răng/lưỡi/môi, má hồng mềm và tóc cel-shading — thay thế hoàn toàn nét gạch emoticon).

@@ -348,65 +348,106 @@ export class ChibiRig {
     this.shadow.clear();
     this.shadow.ellipse(0, 74, 44, 11).fill({ color: 0x3c2a3e, alpha: 0.22 });
 
-    // Back hair
+    // Back hair (soft layered silhouette + cel tips)
     this.hairBack.clear();
     this.hairBack.position.set(0, -52);
-    this.hairBack.ellipse(0, 12, 56, 54).fill({ color: hairShadow });
-    this.hairBack.ellipse(0, 12, 56, 54).stroke({ width: 3.2, color: ink });
+    this.hairBack.ellipse(0, 14, 57, 56).fill({ color: hairShadow });
+    this.hairBack.ellipse(-42, 40, 18, 22).fill({ color: hairShadow });
+    this.hairBack.ellipse(42, 40, 18, 22).fill({ color: hairShadow });
+    this.hairBack.ellipse(0, 14, 57, 56).stroke({ width: 3.1, color: ink });
 
-    // Torso / Chibi dress & collar
+    // Torso / Ruffled Chibi dress, collar, bow, knee socks & Mary Janes
     this.torsoGraphics.clear();
-    this.torsoGraphics.poly([-24, 2, 24, 2, 34, 56, -34, 56]).fill({ color: outfit });
+    // Neck + soft cast shadow from chin
+    this.torsoGraphics.roundRect(-8, -8, 16, 16, 5).fill({ color: skin });
+    this.torsoGraphics.ellipse(0, -2, 8.5, 4).fill({ color: 0xe8b8a2, alpha: 0.75 });
+    // Dress body + skirt flare + cel shadow hem
+    this.torsoGraphics.poly([-22, 4, 22, 4, 36, 54, -36, 54]).fill({ color: outfit });
+    this.torsoGraphics.ellipse(0, 52, 35, 7).fill({ color: 0xffffff, alpha: 0.92 });
     this.torsoGraphics
-      .poly([-24, 2, 24, 2, 34, 56, -34, 56])
-      .stroke({ width: 3.2, color: ink, join: "round" });
-    // Cute collar & ribbon
-    this.torsoGraphics.ellipse(0, 6, 16, 7).fill({ color: 0xffffff });
-    this.torsoGraphics.circle(0, 14, 5).fill({ color: accent });
-    // Tiny legs
-    this.torsoGraphics.roundRect(-17, 54, 12, 16, 6).fill({ color: skin });
-    this.torsoGraphics.roundRect(-17, 54, 12, 16, 6).stroke({ width: 2.8, color: ink });
-    this.torsoGraphics.roundRect(5, 54, 12, 16, 6).fill({ color: skin });
-    this.torsoGraphics.roundRect(5, 54, 12, 16, 6).stroke({ width: 2.8, color: ink });
+      .poly([-22, 4, 22, 4, 36, 54, -36, 54])
+      .stroke({ width: 3, color: ink, join: "round" });
+    // Peter-pan collar & twin-loop ribbon bow
+    this.torsoGraphics.ellipse(-9, 7, 11, 5.5).fill({ color: 0xffffff });
+    this.torsoGraphics.ellipse(9, 7, 11, 5.5).fill({ color: 0xffffff });
+    this.torsoGraphics.poly([0, 12, -10, 8, -9, 17]).fill({ color: accent });
+    this.torsoGraphics.poly([0, 12, 10, 8, 9, 17]).fill({ color: accent });
+    this.torsoGraphics.circle(0, 12, 3.6).fill({ color: 0xffffff });
+    this.torsoGraphics.circle(0, 12, 3.6).stroke({ width: 1.8, color: ink });
+    // Legs, knee socks & Mary Jane shoes
+    for (const lx of [-17, 5]) {
+      this.torsoGraphics.roundRect(lx, 52, 12, 19, 6).fill({ color: skin });
+      this.torsoGraphics.roundRect(lx, 58, 12, 13, 5).fill({ color: 0xffffff });
+      this.torsoGraphics.roundRect(lx - 1, 65, 14, 8, 4).fill({ color: accent });
+      this.torsoGraphics.roundRect(lx, 52, 12, 19, 6).stroke({ width: 2.6, color: ink });
+    }
 
-    // Arms
+    // Arms with puffed sleeves & cute hands
     this.leftArm.clear();
-    this.leftArm.position.set(-24, 10);
-    this.leftArm.roundRect(-11, -3, 14, 28, 7).fill({ color: outfit });
-    this.leftArm.roundRect(-11, -3, 14, 28, 7).stroke({ width: 2.8, color: ink });
-    this.leftArm.circle(-4, 24, 6).fill({ color: skin });
-    this.leftArm.circle(-4, 24, 6).stroke({ width: 2.4, color: ink });
+    this.leftArm.position.set(-23, 10);
+    this.leftArm.ellipse(-5, 4, 9, 10).fill({ color: outfit });
+    this.leftArm.ellipse(-5, 4, 9, 10).stroke({ width: 2.6, color: ink });
+    this.leftArm.roundRect(-9, 10, 10, 14, 5).fill({ color: skin });
+    this.leftArm.circle(-4, 24, 5.8).fill({ color: skin });
+    this.leftArm.circle(-4, 24, 5.8).stroke({ width: 2.4, color: ink });
 
     this.rightArm.clear();
-    this.rightArm.position.set(24, 10);
-    this.rightArm.roundRect(-3, -3, 14, 28, 7).fill({ color: outfit });
-    this.rightArm.roundRect(-3, -3, 14, 28, 7).stroke({ width: 2.8, color: ink });
-    this.rightArm.circle(4, 24, 6).fill({ color: skin });
-    this.rightArm.circle(4, 24, 6).stroke({ width: 2.4, color: ink });
+    this.rightArm.position.set(23, 10);
+    this.rightArm.ellipse(5, 4, 9, 10).fill({ color: outfit });
+    this.rightArm.ellipse(5, 4, 9, 10).stroke({ width: 2.6, color: ink });
+    this.rightArm.roundRect(-1, 10, 10, 14, 5).fill({ color: skin });
+    this.rightArm.circle(4, 24, 5.8).fill({ color: skin });
+    this.rightArm.circle(4, 24, 5.8).stroke({ width: 2.4, color: ink });
 
-    // Head base
+    // Anime Chibi head contour (rounded cheeks tapering softly to cute chin)
     this.headBase.clear();
-    this.headBase.ellipse(0, 0, 50, 44).fill({ color: skin });
-    this.headBase.ellipse(0, 0, 50, 44).stroke({ width: 3.4, color: ink });
+    this.headBase
+      .moveTo(-49, -6)
+      .quadraticCurveTo(-50, -44, 0, -44)
+      .quadraticCurveTo(50, -44, 49, -6)
+      .quadraticCurveTo(48, 34, 0, 42)
+      .quadraticCurveTo(-48, 34, -49, -6)
+      .closePath()
+      .fill({ color: skin });
+    // Soft brow/forehead hair shadow on face
+    this.headBase.ellipse(0, -18, 42, 14).fill({ color: 0xedd0c2, alpha: 0.45 });
+    this.headBase
+      .moveTo(-49, -6)
+      .quadraticCurveTo(-50, -44, 0, -44)
+      .quadraticCurveTo(50, -44, 49, -6)
+      .quadraticCurveTo(48, 34, 0, 42)
+      .quadraticCurveTo(-48, 34, -49, -6)
+      .closePath()
+      .stroke({ width: 3.1, color: ink });
 
-    // Front bangs
+    // Layered anime front bangs + framing side locks + glossy hair highlight halo
     this.hairFront.clear();
-    this.hairFront.position.set(0, -14);
+    this.hairFront.position.set(0, -15);
     this.hairFront
-      .moveTo(-50, 6)
-      .quadraticCurveTo(-48, -36, 0, -36)
-      .quadraticCurveTo(48, -36, 50, 6)
-      .quadraticCurveTo(32, -8, 18, 2)
-      .quadraticCurveTo(8, -10, 0, 4)
-      .quadraticCurveTo(-12, -10, -24, 2)
-      .quadraticCurveTo(-38, -8, -50, 6)
+      .moveTo(-53, 24)
+      .quadraticCurveTo(-55, -36, 0, -37)
+      .quadraticCurveTo(55, -36, 53, 24)
+      .quadraticCurveTo(44, 16, 42, 0)
+      .quadraticCurveTo(32, -10, 22, 5)
+      .quadraticCurveTo(14, -9, 6, 4)
+      .quadraticCurveTo(0, -11, -6, 5)
+      .quadraticCurveTo(-15, -9, -24, 4)
+      .quadraticCurveTo(-34, -10, -42, 0)
+      .quadraticCurveTo(-44, 16, -53, 24)
       .closePath()
       .fill({ color: hair });
+    // Glossy anime hair shine arc
     this.hairFront
-      .moveTo(-50, 6)
-      .quadraticCurveTo(-48, -36, 0, -36)
-      .quadraticCurveTo(48, -36, 50, 6)
-      .stroke({ width: 3.4, color: ink, cap: "round" });
+      .moveTo(-28, -17)
+      .quadraticCurveTo(-14, -23, -4, -17)
+      .moveTo(6, -17)
+      .quadraticCurveTo(18, -23, 29, -16)
+      .stroke({ width: 3.4, color: 0xffffff, alpha: 0.65, cap: "round" });
+    this.hairFront
+      .moveTo(-53, 24)
+      .quadraticCurveTo(-55, -36, 0, -37)
+      .quadraticCurveTo(55, -36, 53, 24)
+      .stroke({ width: 3.1, color: ink, cap: "round" });
 
     // Ears / Hat / Headphones mounted on SpringBone pivots
     this.earLeft.clear();

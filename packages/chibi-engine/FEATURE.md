@@ -22,3 +22,4 @@
 ## 4. Lịch sử thay đổi (Thêm / Sửa / Xóa)
 - `2026-12-02`: Tạo khung package trong Phase 0.
 - `2026-12-02`: Hoàn thiện toàn bộ lõi Engine vật lý, khuôn mặt độc bản, 7 biểu cảm & unit tests trong Phase 1.
+- `2026-12-02`: Nâng cấp `EyeRig`, `MouthRig`, `FaceComposer` và `ChibiRig` sang phong cách truyện tranh anime chi tiết (mắt đa tầng, lông mi cong, mũi & bóng mũi, răng/lưỡi, tóc bóng cel-shading — bỏ kiểu nét gạch emoticon).
