@@ -1,10 +1,10 @@
 import {
   UNIVERSAL_ACCESSORIES,
-  type AccessoryPreset,
   type ChibiCharacterProfile,
   type ChibiEmotion,
   type EquippedWardrobe,
   type InteractionType,
+  type LayeredSpriteAssets,
   type OutfitPreset,
 } from "@mochimate/shared";
 import {
@@ -13,9 +13,16 @@ import {
   Graphics,
   MeshPlane,
   PlaneGeometry,
+  Sprite,
   Text,
   Texture,
 } from "pixi.js";
+import {
+  drawBackWingsGraphic,
+  drawEyewearGraphic,
+  drawHandheldGraphic,
+  drawHeadwearGraphic,
+} from "./accessories/AccessoryDrawer.js";
 import {
   ActionChoreographer,
   type ChibiActionId,
@@ -26,11 +33,20 @@ import { ParticleEmitter } from "./fx/ParticleEmitter.js";
 import { SpringBone } from "./physics/SpringBone.js";
 import { SquashStretch } from "./physics/SquashStretch.js";
 
+interface MeshLayerState {
+  plane: MeshPlane;
+  verticesX: number;
+  verticesY: number;
+  texWidth: number;
+  texHeight: number;
+  restPositions: Float32Array;
+}
+
 /**
- * Animates artist-drawn transparent Chibi and Max-Level Awakened 2D PNGs at 60fps
- * using a deformable PixiJS MeshPlane (Live2D-style hair/skirt/ear sway),
- * ActionChoreographer (universal + exclusive moves), SpringBone, SquashStretch,
- * natural blinking, wearable accessories, and multi-zone pointer interactions.
+ * Multi-layer Live2D-style animator for artist-drawn Chibis & Max-Level 2D forms:
+ * Separates body/skirt breathing, independent neck-pivoted head & expression swaps,
+ * secondary spring-physics bunny ears/berets, levitating magic props, and
+ * head-tracked accessories with soft MeshPlane deformation at 60fps.
  */
 export class SpriteChibiRig {
   public readonly container = new Container();
@@ -40,27 +56,42 @@ export class SpriteChibiRig {
   public readonly particles: ParticleEmitter;
 
   private readonly shadow = new Graphics();
+  private readonly backAuraGraphic = new Graphics();
   private readonly characterGroup = new Container();
-  private meshPlane: MeshPlane;
-  private restPositions: Float32Array = new Float32Array(0);
-  private currentTexWidth = 0;
-  private currentTexHeight = 0;
-
   private readonly backAccessoryLayer = new Container();
   private readonly backWingGraphic = new Graphics();
-  private readonly accessoryLayer = new Container();
+
+  // Anatomical Multi-Layer Hierarchy
+  private readonly bodyLayer: MeshLayerState;
+  private readonly headContainer = new Container();
+  private readonly headLayer: MeshLayerState;
+  private readonly crownContainer = new Container();
+  private readonly crownLayer: MeshLayerState;
+  private readonly headAccessoryOffset = new Container();
   private readonly headwearGraphic = new Graphics();
   private readonly eyewearGraphic = new Graphics();
+  private readonly floatingPropSprite = new Sprite(Texture.EMPTY);
   private readonly handheldGraphic = new Graphics();
   private readonly popupText = new Text({
     text: "",
     style: { fontSize: 30, fontWeight: "800" },
   });
 
+  // Independent Physics Springs per Anatomical Layer
   private readonly swaySpring = new SpringBone({
     stiffness: 140,
     damping: 11,
-    maxAngle: 0.36,
+    maxAngle: 0.32,
+  });
+  private readonly headTiltSpring = new SpringBone({
+    stiffness: 195,
+    damping: 12,
+    maxAngle: 0.16,
+  });
+  private readonly crownSpring = new SpringBone({
+    stiffness: 115,
+    damping: 8,
+    maxAngle: 0.24,
   });
   private readonly squashStretch = new SquashStretch(240, 15);
 
@@ -108,25 +139,26 @@ export class SpriteChibiRig {
     this.emotionManager = new EmotionManager(profile.trait);
     this.particles = new ParticleEmitter(profile.particlePreset, 0xff7eb6);
 
-    this.meshPlane = new MeshPlane({
-      texture: Texture.EMPTY,
-      verticesX: 16,
-      verticesY: 22,
-    });
-    this.meshPlane.autoResize = false;
+    this.bodyLayer = this.createMeshLayer(16, 22);
+    this.headLayer = this.createMeshLayer(12, 12);
+    this.crownLayer = this.createMeshLayer(10, 10);
 
     this.popupText.anchor.set(0.5);
-
     this.backAccessoryLayer.addChild(this.backWingGraphic);
-    this.accessoryLayer.addChild(
-      this.handheldGraphic,
-      this.eyewearGraphic,
-      this.headwearGraphic
+    this.headAccessoryOffset.addChild(this.eyewearGraphic, this.headwearGraphic);
+    this.crownContainer.addChild(this.crownLayer.plane);
+    this.headContainer.addChild(
+      this.headLayer.plane,
+      this.crownContainer,
+      this.headAccessoryOffset
     );
     this.characterGroup.addChild(
+      this.backAuraGraphic,
       this.backAccessoryLayer,
-      this.meshPlane,
-      this.accessoryLayer,
+      this.bodyLayer.plane,
+      this.headContainer,
+      this.floatingPropSprite,
+      this.handheldGraphic,
       this.popupText
     );
     this.container.addChild(
@@ -136,19 +168,53 @@ export class SpriteChibiRig {
     );
 
     this.drawShadow();
+    this.drawAwakenedAura();
+    this.backAccessoryLayer.visible = !initialAwakened;
+    this.handheldGraphic.visible = !initialAwakened;
+    this.headAccessoryOffset.visible = !initialAwakened;
+    this.backAuraGraphic.visible = initialAwakened;
     this.redrawAccessories();
+  }
+
+  private createMeshLayer(verticesX: number, verticesY: number): MeshLayerState {
+    const plane = new MeshPlane({
+      texture: Texture.EMPTY,
+      verticesX,
+      verticesY,
+    });
+    plane.autoResize = false;
+    return {
+      plane,
+      verticesX,
+      verticesY,
+      texWidth: 0,
+      texHeight: 0,
+      restPositions: new Float32Array(0),
+    };
   }
 
   public async preloadAllTextures(): Promise<void> {
     const urls = new Set<string>();
+    const addLayeredUrls = (layered?: LayeredSpriteAssets) => {
+      if (!layered) return;
+      urls.add(layered.bodyUrl);
+      if (layered.crownUrl) urls.add(layered.crownUrl);
+      if (layered.floatingPropUrl) urls.add(layered.floatingPropUrl);
+      for (const u of Object.values(layered.headSprites)) {
+        if (u) urls.add(u);
+      }
+    };
+
     for (const outfit of this.profile.outfits) {
       for (const url of Object.values(outfit.sprites)) {
         if (url) urls.add(url);
       }
+      addLayeredUrls(outfit.layered);
     }
     if (this.profile.awakening.sprite2D) {
       urls.add(this.profile.awakening.sprite2D);
     }
+    addLayeredUrls(this.profile.awakening.layered2D);
 
     await Promise.all(
       Array.from(urls).map(async (url) => {
@@ -157,7 +223,7 @@ export class SpriteChibiRig {
         this.textureCache.set(url, tex);
       })
     );
-    this.syncTexture("neutral", 0);
+    this.syncVisualLayers("neutral", 0);
   }
 
   public setPosition(x: number, y: number, displayHeight = 310) {
@@ -165,7 +231,7 @@ export class SpriteChibiRig {
     this.basePosY = y;
     this.targetDisplayHeight = displayHeight;
     this.container.position.set(x, y);
-    this.syncTexture(this.emotionManager.getSnapshot().emotion, 0);
+    this.syncVisualLayers(this.emotionManager.getSnapshot().emotion, 0);
   }
 
   public isAwakenedForm(): boolean {
@@ -177,13 +243,17 @@ export class SpriteChibiRig {
       return enabled ? this.profile.awakening.bio2D : this.profile.bio;
     }
     this.awakenedForm = enabled;
-    this.accessoryLayer.visible = !enabled;
     this.backAccessoryLayer.visible = !enabled;
-    this.syncTexture(this.emotionManager.getSnapshot().emotion, 0);
+    this.handheldGraphic.visible = !enabled;
+    this.headAccessoryOffset.visible = !enabled;
+    this.backAuraGraphic.visible = enabled;
+    this.syncVisualLayers(this.emotionManager.getSnapshot().emotion, 0);
 
     if (playEffect) {
       this.squashStretch.trigger(-0.26);
       this.swaySpring.applyImpulse(enabled ? 4.2 : -3.2);
+      this.headTiltSpring.applyImpulse(enabled ? -2.8 : 2.5);
+      this.crownSpring.applyImpulse(5.0);
       this.particles.burst("stars", 0, -170, 14);
       if (enabled) {
         this.choreographer.play(this.profile.awakening.exclusive2DActionId, 3.2);
@@ -198,7 +268,9 @@ export class SpriteChibiRig {
   public playAction(actionId: ChibiActionId, durationSec = 2.4) {
     this.choreographer.play(actionId, durationSec);
     this.squashStretch.trigger(0.12);
-    this.swaySpring.applyImpulse(2.4);
+    this.swaySpring.applyImpulse(2.2);
+    this.headTiltSpring.applyImpulse(-2.6);
+    this.crownSpring.applyImpulse(3.8);
   }
 
   public setAutoIdle(enabled: boolean) {
@@ -222,14 +294,17 @@ export class SpriteChibiRig {
       this.emotionManager.triggerInteraction("pinch_cheek");
       this.choreographer.play("dislike_grimace", 1.6);
       this.squashStretch.trigger(-0.18);
-      this.swaySpring.applyImpulse(-3.6);
+      this.swaySpring.applyImpulse(-3.4);
+      this.headTiltSpring.applyImpulse(5.5);
       return;
     }
 
     this.emotionManager.triggerInteraction("give_snack");
     this.choreographer.play("eat_nom", affinity === "favorite" ? 2.2 : 1.8);
     this.squashStretch.trigger(0.22);
-    this.swaySpring.applyImpulse(affinity === "favorite" ? 4.4 : 2.8);
+    this.swaySpring.applyImpulse(affinity === "favorite" ? 4.0 : 2.6);
+    this.headTiltSpring.applyImpulse(-3.2);
+    this.crownSpring.applyImpulse(4.8);
 
     if (affinity === "favorite" || isSpecialSsr) {
       this.particles.burst("hearts", 0, -175, isSpecialSsr ? 16 : 11);
@@ -243,11 +318,12 @@ export class SpriteChibiRig {
     const outfitChanged = next.outfitId !== this.wardrobe.outfitId;
     this.wardrobe = next;
     this.redrawAccessories();
-    this.syncTexture(this.emotionManager.getSnapshot().emotion, 0);
+    this.syncVisualLayers(this.emotionManager.getSnapshot().emotion, 0);
 
     if (playSparkle) {
       this.squashStretch.trigger(-0.22);
       this.swaySpring.applyImpulse(outfitChanged ? 3.8 : 2.2);
+      this.crownSpring.applyImpulse(4.2);
       this.particles.burst("stars", 0, -140, 10);
     }
 
@@ -262,12 +338,15 @@ export class SpriteChibiRig {
     this.emotionManager.forceEmotion(emotion, 6);
     if (emotion === "happy") {
       this.squashStretch.trigger(-0.22);
+      this.crownSpring.applyImpulse(4.0);
       this.particles.burst("hearts", 0, -180, 8);
     } else if (emotion === "surprised") {
       this.squashStretch.trigger(-0.26);
+      this.crownSpring.applyImpulse(5.2);
     } else if (emotion === "pout") {
       this.squashStretch.trigger(0.14);
-      this.swaySpring.applyImpulse(-3.2);
+      this.swaySpring.applyImpulse(-3.0);
+      this.headTiltSpring.applyImpulse(4.0);
     }
   }
 
@@ -276,7 +355,9 @@ export class SpriteChibiRig {
   ): ReturnType<EmotionManager["triggerInteraction"]> {
     const rule = this.emotionManager.triggerInteraction(interaction);
     this.squashStretch.trigger(rule.squashIntensity);
-    this.swaySpring.applyImpulse(rule.earImpulse * 0.45);
+    this.swaySpring.applyImpulse(rule.earImpulse * 0.42);
+    this.headTiltSpring.applyImpulse(rule.earImpulse * 0.55);
+    this.crownSpring.applyImpulse(rule.earImpulse * 0.85);
 
     if (rule.popup === "💕") {
       this.particles.burst("hearts", 0, -180, 7);
@@ -318,7 +399,9 @@ export class SpriteChibiRig {
       const targetY = Math.max(-110, Math.min(28, stageY - this.basePosY));
       this.dragOffsetX += (targetX - this.dragOffsetX) * 0.55;
       this.dragOffsetY += (targetY - this.dragOffsetY) * 0.55;
-      this.swaySpring.applyImpulse(-dx * 0.12);
+      this.swaySpring.applyImpulse(-dx * 0.11);
+      this.headTiltSpring.applyImpulse(-dx * 0.14);
+      this.crownSpring.applyImpulse(-dx * 0.2);
       this.lastPointerX = stageX;
       this.lastPointerY = stageY;
       return { zone: "body", triggeredPet: false };
@@ -367,7 +450,6 @@ export class SpriteChibiRig {
   public handlePointerUp(nowMs: number): InteractionType | null {
     if (this.isDragging) {
       this.isDragging = false;
-      // Keep dragOffsetX/Y intact so step() glides the character back smoothly
       this.triggerInteraction("drag_drop");
       return "drag_drop";
     }
@@ -404,7 +486,6 @@ export class SpriteChibiRig {
 
     const effectiveEmotion = frame.suggestEmotion ?? snapshot.emotion;
 
-    // Frame-rate-independent smoothing for every motion parameter (zero 1-frame snaps)
     this.smoothedPointerLookX +=
       (this.targetPointerLookX - this.smoothedPointerLookX) * blendMed;
     this.smoothedActionOffsetX +=
@@ -421,7 +502,6 @@ export class SpriteChibiRig {
       (frame.skirtFlare - this.smoothedSkirtFlare) * blendMed;
     this.smoothedLeanX += (frame.leanX - this.smoothedLeanX) * blendMed;
 
-    // Subtle organic breathing + smoothed emotion posture
     const breatheY = Math.sin(this.elapsed * 2.5) * 0.014;
     const breatheX = -breatheY * 0.6;
     const targetHop =
@@ -439,17 +519,36 @@ export class SpriteChibiRig {
       this.dragOffsetY += (0 - this.dragOffsetY) * returnBlend;
     }
 
-    const baseTilt =
+    const bodyTilt =
       effectiveEmotion === "shy"
-        ? -0.045
+        ? -0.025
         : effectiveEmotion === "pout"
-          ? 0.05
+          ? 0.03
           : effectiveEmotion === "sleepy"
-            ? Math.sin(this.elapsed * 1.4) * 0.05
-            : Math.sin(this.elapsed * 1.7) * 0.012;
+            ? Math.sin(this.elapsed * 1.4) * 0.035
+            : Math.sin(this.elapsed * 1.7) * 0.008;
 
-    this.swaySpring.setTarget(baseTilt + frame.tiltRad);
-    const rot = this.swaySpring.step(dt);
+    const headTiltTarget =
+      (effectiveEmotion === "shy"
+        ? -0.065
+        : effectiveEmotion === "pout"
+          ? 0.065
+          : effectiveEmotion === "sleepy"
+            ? Math.sin(this.elapsed * 1.3 + 0.5) * 0.04
+            : Math.sin(this.elapsed * 1.9 + 0.4) * 0.02) +
+      this.smoothedPointerLookX * 0.075 +
+      frame.tiltRad * 0.8;
+
+    const crownTarget =
+      Math.sin(this.elapsed * 2.8 - 0.6) * 0.032 - headTiltTarget * 0.35;
+
+    this.swaySpring.setTarget(bodyTilt + frame.tiltRad * 0.45);
+    this.headTiltSpring.setTarget(headTiltTarget);
+    this.crownSpring.setTarget(crownTarget);
+
+    const bodyRot = this.swaySpring.step(dt);
+    const headRot = this.headTiltSpring.step(dt);
+    const crownRot = this.crownSpring.step(dt);
 
     this.characterGroup.position.set(
       this.dragOffsetX + this.smoothedActionOffsetX,
@@ -458,13 +557,56 @@ export class SpriteChibiRig {
         this.smoothedHop +
         this.smoothedSlump
     );
-    this.characterGroup.rotation = rot;
+    this.characterGroup.rotation = bodyRot;
     this.characterGroup.scale.set(
       sqX * this.smoothedActionScaleX * (1 + breatheX),
       sqY * this.smoothedActionScaleY * (1 + breatheY)
     );
 
-    // Shadow shrinks dynamically when jumping or lifted
+    // Sync layered pivots (head tilts smoothly over neck + mouse-look parallax; ears bounce behind)
+    const activeLayered = this.getActiveLayeredAssets();
+    this.syncVisualLayers(effectiveEmotion, snapshot.blinkAmount);
+
+    if (activeLayered) {
+      const neckFromFootPx = (0.94 - activeLayered.neckPivotY) * this.targetDisplayHeight;
+      const crownFromNeckPx =
+        (activeLayered.neckPivotY - activeLayered.crownPivotY) *
+        this.targetDisplayHeight;
+
+      this.headContainer.position.set(
+        this.smoothedPointerLookX * 4.5 + this.smoothedLeanX * 3.0,
+        -neckFromFootPx - breatheY * 140
+      );
+      this.headContainer.rotation = headRot;
+      const cheekScaleX = 1 + snapshot.cheekPuffAmount * 0.035;
+      this.headContainer.scale.set(cheekScaleX, 1);
+
+      this.headAccessoryOffset.position.set(0, neckFromFootPx);
+
+      this.crownContainer.position.set(0, -crownFromNeckPx);
+      this.crownContainer.rotation = crownRot;
+
+      if (this.floatingPropSprite.visible) {
+        this.floatingPropSprite.position.set(
+          Math.cos(this.elapsed * 1.4) * 3.5,
+          -Math.sin(this.elapsed * 2.2) * 7.5
+        );
+        this.floatingPropSprite.rotation = Math.sin(this.elapsed * 1.8) * 0.04;
+      }
+    } else {
+      this.headContainer.visible = false;
+      this.floatingPropSprite.visible = false;
+    }
+
+    if (this.awakenedForm) {
+      this.backAuraGraphic.visible = true;
+      this.backAuraGraphic.rotation = this.elapsed * 0.35;
+      const auraPulse = 1 + Math.sin(this.elapsed * 2.2) * 0.045;
+      this.backAuraGraphic.scale.set(auraPulse);
+    } else {
+      this.backAuraGraphic.visible = false;
+    }
+
     const elevation = Math.max(
       0,
       -(this.dragOffsetY + this.smoothedActionOffsetY + this.smoothedHop)
@@ -473,16 +615,24 @@ export class SpriteChibiRig {
     this.shadow.scale.set(shadowRatio, shadowRatio);
     this.shadow.alpha = 0.22 * shadowRatio;
 
-    // Swap texture & apply Live2D-style MeshPlane soft deformation
-    this.syncTexture(effectiveEmotion, snapshot.blinkAmount);
-    this.deformMesh(
+    // Deform body skirt/arms + head hair tips via MeshPlane
+    this.deformLayerMesh(
+      this.bodyLayer,
       breatheY,
       this.smoothedSwayBoost,
       this.smoothedSkirtFlare,
-      this.smoothedLeanX + this.smoothedPointerLookX * 0.55
+      this.smoothedLeanX + this.smoothedPointerLookX * 0.4,
+      !activeLayered
     );
+    if (activeLayered) {
+      this.deformHeadMesh(
+        this.headLayer,
+        this.smoothedSwayBoost,
+        this.smoothedLeanX + this.smoothedPointerLookX * 0.5
+      );
+      this.deformCrownMesh(this.crownLayer, this.smoothedSwayBoost);
+    }
 
-    // Popup icon
     if (snapshot.activePopup) {
       this.popupText.visible = true;
       this.popupText.text = snapshot.activePopup;
@@ -515,104 +665,162 @@ export class SpriteChibiRig {
     );
   }
 
-  private syncTexture(emotion: ChibiEmotion, blinkAmount: number) {
-    let url: string | undefined;
-
-    if (this.awakenedForm && this.profile.awakening.sprite2D) {
-      url = this.profile.awakening.sprite2D;
-    } else {
-      const outfit = this.getActiveOutfit();
-      if (!outfit) return;
-      const shouldBlink =
-        blinkAmount > 0.58 &&
-        (emotion === "neutral" || emotion === "shy" || emotion === "surprised") &&
-        Boolean(outfit.sprites.blink);
-      const key: ChibiEmotion | "blink" = shouldBlink ? "blink" : emotion;
-      url =
-        outfit.sprites[key] ??
-        outfit.sprites.neutral ??
-        Object.values(outfit.sprites)[0];
+  private getActiveLayeredAssets(): LayeredSpriteAssets | undefined {
+    if (this.awakenedForm) {
+      return this.profile.awakening.layered2D;
     }
+    return this.getActiveOutfit()?.layered;
+  }
 
+  private updateLayerPlane(
+    layer: MeshLayerState,
+    url: string | undefined,
+    pivotNormX: number,
+    pivotNormY: number
+  ) {
     if (!url) return;
     const tex = this.textureCache.get(url);
     if (!tex) return;
 
     const dimsChanged =
-      tex.width !== this.currentTexWidth || tex.height !== this.currentTexHeight;
+      tex.width !== layer.texWidth || tex.height !== layer.texHeight;
 
-    if (this.meshPlane.texture !== tex) {
-      this.meshPlane.texture = tex;
+    if (layer.plane.texture !== tex) {
+      layer.plane.texture = tex;
     }
 
     if (dimsChanged && tex.width > 0 && tex.height > 0) {
-      this.currentTexWidth = tex.width;
-      this.currentTexHeight = tex.height;
-      const geometry = this.meshPlane.geometry as PlaneGeometry;
-      // Assign explicit dimensions before build() because PixiJS PlaneGeometry.build
-      // keeps existing width/height (`0` from Texture.EMPTY) via `??` nullish coalescing.
+      layer.texWidth = tex.width;
+      layer.texHeight = tex.height;
+      const geometry = layer.plane.geometry as PlaneGeometry;
       geometry.width = tex.width;
       geometry.height = tex.height;
-      geometry.verticesX = 16;
-      geometry.verticesY = 22;
+      geometry.verticesX = layer.verticesX;
+      geometry.verticesY = layer.verticesY;
       geometry.build({});
 
-      const { buffer } = this.meshPlane.geometry.getAttribute("aPosition");
-      this.restPositions = new Float32Array(buffer.data);
-      this.meshPlane.pivot.set(tex.width * 0.5, tex.height * 0.94);
+      const { buffer } = layer.plane.geometry.getAttribute("aPosition");
+      layer.restPositions = new Float32Array(buffer.data);
+      layer.plane.pivot.set(tex.width * pivotNormX, tex.height * pivotNormY);
     }
 
     this.baseScale = this.targetDisplayHeight / Math.max(1, tex.height);
-    this.meshPlane.scale.set(this.baseScale);
+    layer.plane.scale.set(this.baseScale);
   }
 
-  /**
-   * Live2D-style vertex deformation on the character's MeshPlane:
-   * - Anchors feet near v >= 0.88 on the shadow
-   * - Sways ears, twin-tails, and upper hair smoothly like fabric in a breeze
-   * - Flares skirt hem during spins/curtsies
-   */
-  private deformMesh(
+  private syncVisualLayers(emotion: ChibiEmotion, blinkAmount: number) {
+    const layered = this.getActiveLayeredAssets();
+    const shouldBlink =
+      blinkAmount > 0.58 &&
+      (emotion === "neutral" || emotion === "shy" || emotion === "surprised");
+
+    if (layered) {
+      this.headContainer.visible = true;
+      const headMap = layered.headSprites;
+      const headKey: ChibiEmotion | "blink" =
+        shouldBlink && headMap.blink ? "blink" : emotion;
+      const headUrl =
+        headMap[headKey] ?? headMap.neutral ?? Object.values(headMap)[0];
+
+      this.updateLayerPlane(this.bodyLayer, layered.bodyUrl, 0.5, 0.94);
+      this.updateLayerPlane(
+        this.headLayer,
+        headUrl,
+        0.5,
+        layered.neckPivotY
+      );
+
+      if (layered.crownUrl) {
+        this.crownContainer.visible = true;
+        this.updateLayerPlane(
+          this.crownLayer,
+          layered.crownUrl,
+          0.5,
+          layered.crownPivotY
+        );
+      } else {
+        this.crownContainer.visible = false;
+      }
+
+      if (layered.floatingPropUrl) {
+        const propTex = this.textureCache.get(layered.floatingPropUrl);
+        if (propTex) {
+          this.floatingPropSprite.visible = true;
+          this.floatingPropSprite.texture = propTex;
+          this.floatingPropSprite.pivot.set(
+            propTex.width * 0.5,
+            propTex.height * 0.94
+          );
+          this.floatingPropSprite.scale.set(
+            this.targetDisplayHeight / Math.max(1, propTex.height)
+          );
+        } else {
+          this.floatingPropSprite.visible = false;
+        }
+      } else {
+        this.floatingPropSprite.visible = false;
+      }
+      return;
+    }
+
+    // Fallback: single-mesh mode when an outfit doesn't have sliced layers
+    this.headContainer.visible = false;
+    this.floatingPropSprite.visible = false;
+    let url: string | undefined;
+    if (this.awakenedForm && this.profile.awakening.sprite2D) {
+      url = this.profile.awakening.sprite2D;
+    } else {
+      const outfit = this.getActiveOutfit();
+      if (!outfit) return;
+      const key: ChibiEmotion | "blink" =
+        shouldBlink && outfit.sprites.blink ? "blink" : emotion;
+      url =
+        outfit.sprites[key] ??
+        outfit.sprites.neutral ??
+        Object.values(outfit.sprites)[0];
+    }
+    this.updateLayerPlane(this.bodyLayer, url, 0.5, 0.94);
+  }
+
+  private deformLayerMesh(
+    layer: MeshLayerState,
     breath: number,
     swayBoost: number,
     skirtFlare: number,
-    leanX: number
+    leanX: number,
+    fullBodySingleMesh: boolean
   ) {
-    if (this.restPositions.length === 0 || this.currentTexWidth === 0) return;
+    if (layer.restPositions.length === 0 || layer.texWidth === 0) return;
 
-    const { buffer } = this.meshPlane.geometry.getAttribute("aPosition");
+    const { buffer } = layer.plane.geometry.getAttribute("aPosition");
     const data = buffer.data;
-    const rest = this.restPositions;
-    const w = this.currentTexWidth;
-    const h = this.currentTexHeight;
+    const rest = layer.restPositions;
+    const w = layer.texWidth;
+    const h = layer.texHeight;
     const swaySpeed = this.awakenedForm ? 2.4 : 2.1;
-    const baseAmp = (this.awakenedForm ? 10 : 7.5) * swayBoost;
+    const baseAmp = (this.awakenedForm ? 8.5 : 6.0) * swayBoost;
 
     for (let i = 0; i < data.length; i += 2) {
       const rx = rest[i];
       const ry = rest[i + 1];
-      const u = rx / w; // 0..1 left-to-right
-      const v = ry / h; // 0..1 top-to-bottom
+      const u = rx / w;
+      const v = ry / h;
 
-      // Keep feet locked smoothly to ground shadow
       const anchorWeight = Math.max(0, 1 - v / 0.88);
       const upperWeight = Math.pow(anchorWeight, 1.35);
 
-      // Traveling wave down hair, bunny ears, and upper torso
       const wave =
         Math.sin(this.elapsed * swaySpeed - v * 3.6 + u * 0.8) *
         baseAmp *
         upperWeight;
-      const pointerPull = leanX * 14 * upperWeight;
+      const pointerPull = fullBodySingleMesh ? leanX * 14 * upperWeight : leanX * 6 * upperWeight;
 
-      // Breathing expansion in chest/skirt region (v ~ 0.45..0.75)
       const chestMask = Math.max(0, 1 - Math.abs(v - 0.58) / 0.2);
       const breathExpand = (u - 0.5) * breath * 220 * chestMask;
-      const breathLift = -breath * 150 * anchorWeight;
+      const breathLift = -breath * 140 * anchorWeight;
 
-      // Flowing skirt flare during spins & curtsies (v ~ 0.52..0.76)
       const skirtMask = Math.max(0, 1 - Math.abs(v - 0.64) / 0.16);
-      const flareOffset = (u - 0.5) * skirtFlare * 46 * skirtMask;
+      const flareOffset = (u - 0.5) * skirtFlare * 48 * skirtMask;
 
       data[i] = rx + wave + pointerPull + breathExpand + flareOffset;
       data[i + 1] = ry + breathLift;
@@ -621,9 +829,75 @@ export class SpriteChibiRig {
     buffer.update();
   }
 
+  private deformHeadMesh(
+    layer: MeshLayerState,
+    swayBoost: number,
+    leanX: number
+  ) {
+    if (layer.restPositions.length === 0 || layer.texWidth === 0) return;
+    const { buffer } = layer.plane.geometry.getAttribute("aPosition");
+    const data = buffer.data;
+    const rest = layer.restPositions;
+    const w = layer.texWidth;
+    const h = layer.texHeight;
+    const amp = 3.2 * swayBoost;
+
+    for (let i = 0; i < data.length; i += 2) {
+      const rx = rest[i];
+      const ry = rest[i + 1];
+      const u = rx / w;
+      const v = ry / h;
+      // Hair side locks sway slightly outward while face center stays crisp
+      const edgeWeight = Math.min(1, Math.abs(u - 0.5) * 2.2);
+      const wave =
+        Math.sin(this.elapsed * 2.4 - v * 4.2 + u * 1.4) * amp * edgeWeight;
+      data[i] = rx + wave + leanX * 3.5;
+      data[i + 1] = ry;
+    }
+    buffer.update();
+  }
+
+  private deformCrownMesh(layer: MeshLayerState, swayBoost: number) {
+    if (layer.restPositions.length === 0 || layer.texWidth === 0) return;
+    const { buffer } = layer.plane.geometry.getAttribute("aPosition");
+    const data = buffer.data;
+    const rest = layer.restPositions;
+    const h = layer.texHeight;
+    const amp = 4.2 * swayBoost;
+
+    for (let i = 0; i < data.length; i += 2) {
+      const rx = rest[i];
+      const ry = rest[i + 1];
+      const v = ry / h;
+      const tipWeight = Math.max(0, 1 - v / 0.25);
+      const wave = Math.sin(this.elapsed * 3.1 - v * 5.0) * amp * tipWeight;
+      data[i] = rx + wave;
+      data[i + 1] = ry;
+    }
+    buffer.update();
+  }
+
   private drawShadow() {
     this.shadow.clear();
     this.shadow.ellipse(0, 0, 58, 12).fill({ color: 0x3c2a3e, alpha: 0.22 });
+  }
+
+  private drawAwakenedAura() {
+    this.backAuraGraphic.clear();
+    this.backAuraGraphic.position.set(0, -175);
+    this.backAuraGraphic
+      .circle(0, 0, 118)
+      .stroke({ width: 2.5, color: 0xf9a8d4, alpha: 0.38 });
+    this.backAuraGraphic
+      .circle(0, 0, 134)
+      .stroke({ width: 1.5, color: 0xc4b5fd, alpha: 0.3 });
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI * 2 * i) / 6;
+      this.backAuraGraphic
+        .circle(Math.cos(a) * 126, Math.sin(a) * 126, 3.5)
+        .fill({ color: 0xfef08a, alpha: 0.72 });
+    }
+    this.backAuraGraphic.visible = false;
   }
 
   private redrawAccessories() {
@@ -638,197 +912,17 @@ export class SpriteChibiRig {
     const handheld = pool.find((a) => a.id === this.wardrobe.handheldId);
 
     if (headwear) {
-      this.drawHeadwear(this.headwearGraphic, headwear);
+      drawHeadwearGraphic(this.headwearGraphic, headwear);
     }
     if (eyewear) {
-      this.drawEyewear(this.eyewearGraphic, eyewear);
+      drawEyewearGraphic(this.eyewearGraphic, eyewear);
     }
     if (handheld) {
       if (handheld.styleKey === "starlight-wings") {
-        this.drawBackWings(this.backWingGraphic);
+        drawBackWingsGraphic(this.backWingGraphic);
       } else {
-        this.drawHandheld(this.handheldGraphic, handheld);
+        drawHandheldGraphic(this.handheldGraphic, handheld);
       }
-    }
-  }
-
-  private drawHeadwear(g: Graphics, item: AccessoryPreset) {
-    const headTopY = -224;
-    if (item.styleKey === "ribbon-beret") {
-      g.ellipse(-10, headTopY + 12, 42, 18)
-        .fill({ color: 0xf9a8d4 })
-        .stroke({ width: 2.5, color: 0x4b344d });
-      g.circle(-16, headTopY - 4, 5)
-        .fill({ color: 0xffe4f0 })
-        .stroke({ width: 2, color: 0x4b344d });
-      g.poly([12, headTopY + 10, 26, headTopY + 2, 22, headTopY + 18])
-        .fill({ color: 0xf43f97 })
-        .stroke({ width: 1.8, color: 0x4b344d, join: "round" });
-    } else if (item.styleKey === "cozy-headphones") {
-      g.arc(0, headTopY + 58, 68, Math.PI * 1.12, Math.PI * 1.88)
-        .stroke({ width: 6, color: 0xa78bfa, cap: "round" });
-      for (const side of [-1, 1]) {
-        g.roundRect(side * 66 - 9, headTopY + 52, 18, 32, 8)
-          .fill({ color: 0xfff5fa })
-          .stroke({ width: 2.4, color: 0x4b344d });
-        g.poly([
-          side * 58,
-          headTopY + 26,
-          side * 48,
-          headTopY + 12,
-          side * 40,
-          headTopY + 30,
-        ])
-          .fill({ color: 0xff8ec4 })
-          .stroke({ width: 2, color: 0x4b344d, join: "round" });
-      }
-    } else if (item.styleKey === "angel-halo") {
-      g.ellipse(0, headTopY - 14, 34, 9).stroke({
-        width: 4.5,
-        color: 0xfde047,
-      });
-      g.ellipse(0, headTopY - 14, 34, 9).stroke({
-        width: 1.5,
-        color: 0xf59e0b,
-      });
-    } else if (item.styleKey === "mini-crown") {
-      g.poly([
-        -22,
-        headTopY + 14,
-        -18,
-        headTopY - 8,
-        -7,
-        headTopY + 4,
-        0,
-        headTopY - 14,
-        7,
-        headTopY + 4,
-        18,
-        headTopY - 8,
-        22,
-        headTopY + 14,
-      ])
-        .fill({ color: 0xfacc15 })
-        .stroke({ width: 2.2, color: 0x92400e, join: "round" });
-      g.circle(0, headTopY - 2, 3).fill({ color: 0xf43f97 });
-    }
-  }
-
-  private drawBackWings(g: Graphics) {
-    const wy = -104;
-    for (const side of [-1, 1]) {
-      g.poly([
-        side * 22,
-        wy,
-        side * 96,
-        wy - 52,
-        side * 86,
-        wy - 10,
-        side * 98,
-        wy + 12,
-        side * 72,
-        wy + 30,
-        side * 26,
-        wy + 18,
-      ])
-        .fill({ color: 0xfef3ff, alpha: 0.92 })
-        .stroke({ width: 2.4, color: 0xc084fc, join: "round" });
-    }
-  }
-
-  private drawEyewear(g: Graphics, item: AccessoryPreset) {
-    const eyeY = -148;
-    if (item.styleKey === "round-glasses") {
-      g.circle(-23, eyeY, 17).fill({ color: 0xffffff, alpha: 0.14 });
-      g.circle(23, eyeY, 17).fill({ color: 0xffffff, alpha: 0.14 });
-      g.circle(-23, eyeY, 17).stroke({ width: 2.6, color: 0xd9779b });
-      g.circle(23, eyeY, 17).stroke({ width: 2.6, color: 0xd9779b });
-      g.moveTo(-6, eyeY)
-        .quadraticCurveTo(0, eyeY - 3, 6, eyeY)
-        .stroke({ width: 2.4, color: 0xd9779b });
-    } else if (item.styleKey === "star-sunglasses") {
-      for (const cx of [-24, 24]) {
-        g.poly([
-          cx, eyeY - 17,
-          cx + 5, eyeY - 5,
-          cx + 17, eyeY - 4,
-          cx + 8, eyeY + 5,
-          cx + 11, eyeY + 17,
-          cx, eyeY + 10,
-          cx - 11, eyeY + 17,
-          cx - 8, eyeY + 5,
-          cx - 17, eyeY - 4,
-          cx - 5, eyeY - 5,
-        ]).fill({ color: 0xff8ec4, alpha: 0.48 });
-        g.poly([
-          cx, eyeY - 17,
-          cx + 5, eyeY - 5,
-          cx + 17, eyeY - 4,
-          cx + 8, eyeY + 5,
-          cx + 11, eyeY + 17,
-          cx, eyeY + 10,
-          cx - 11, eyeY + 17,
-          cx - 8, eyeY + 5,
-          cx - 17, eyeY - 4,
-          cx - 5, eyeY - 5,
-        ]).stroke({ width: 2.2, color: 0xf43f97, join: "round" });
-      }
-      g.moveTo(-6, eyeY - 2)
-        .lineTo(6, eyeY - 2)
-        .stroke({ width: 2.4, color: 0xf43f97 });
-    }
-  }
-
-  private drawHandheld(g: Graphics, item: AccessoryPreset) {
-    const hx = 56;
-    const hy = -72;
-    if (item.styleKey === "boba-cup") {
-      g.poly([hx - 10, hy - 14, hx + 10, hy - 14, hx + 7, hy + 14, hx - 7, hy + 14]).fill({
-        color: 0xffd1e6,
-      });
-      g.poly([hx - 10, hy - 14, hx + 10, hy - 14, hx + 7, hy + 14, hx - 7, hy + 14]).stroke({
-        width: 2.2,
-        color: 0x4b344d,
-        join: "round",
-      });
-      g.ellipse(hx, hy - 14, 11, 3.5).fill({ color: 0xffffff });
-      g.ellipse(hx, hy - 14, 11, 3.5).stroke({ width: 2, color: 0x4b344d });
-      g.rect(hx - 1.5, hy - 26, 3, 12).fill({ color: 0xff63ac });
-      for (const [px, py] of [
-        [-3, 8],
-        [2, 9],
-        [0, 5],
-        [4, 6],
-      ]) {
-        g.circle(hx + px, hy + py, 2).fill({ color: 0x4b344d });
-      }
-    } else if (item.styleKey === "strawberry-wand") {
-      g.rect(hx - 2, hy - 16, 4, 34).fill({ color: 0xfff5fa });
-      g.rect(hx - 2, hy - 16, 4, 34).stroke({ width: 2, color: 0x4b344d });
-      g.poly([
-        hx, hy - 32,
-        hx + 4, hy - 22,
-        hx + 14, hy - 22,
-        hx + 6, hy - 16,
-        hx + 9, hy - 6,
-        hx, hy - 12,
-        hx - 9, hy - 6,
-        hx - 6, hy - 16,
-        hx - 14, hy - 22,
-        hx - 4, hy - 22,
-      ]).fill({ color: 0xff7eb6 });
-      g.poly([
-        hx, hy - 32,
-        hx + 4, hy - 22,
-        hx + 14, hy - 22,
-        hx + 6, hy - 16,
-        hx + 9, hy - 6,
-        hx, hy - 12,
-        hx - 9, hy - 6,
-        hx - 6, hy - 16,
-        hx - 14, hy - 22,
-        hx - 4, hy - 22,
-      ]).stroke({ width: 2, color: 0x4b344d, join: "round" });
     }
   }
 }

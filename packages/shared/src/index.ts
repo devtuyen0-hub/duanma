@@ -91,12 +91,28 @@ export type AccessoryStyleKey =
   | "mini-crown"
   | "starlight-wings";
 
+export interface LayeredSpriteAssets {
+  /** Neck pivot Y normalized 0..1 from top of source canvas */
+  neckPivotY: number;
+  /** Crown/ear pivot Y normalized 0..1 from top of source canvas */
+  crownPivotY: number;
+  /** Torso, outfit, arms & feet PNG */
+  bodyUrl: string;
+  /** Bunny ears / beret / crown top layer PNG */
+  crownUrl?: string;
+  /** Disconnected floating magic/prop PNG */
+  floatingPropUrl?: string;
+  /** Head + expression PNGs */
+  headSprites: Partial<Record<ChibiEmotion | "blink", string>>;
+}
+
 export interface OutfitPreset {
   id: string;
   name: string;
   description: string;
   rarity: ChibiRarity;
   sprites: Partial<Record<ChibiEmotion | "blink", string>>;
+  layered?: LayeredSpriteAssets;
   reactionLine: string;
 }
 
@@ -183,6 +199,7 @@ export interface ChibiAwakeningConfig {
   maxBondLevel: number;
   title2D: string;
   sprite2D: string;
+  layered2D?: LayeredSpriteAssets;
   exclusive2DActionId: string;
   bio2D: string;
 }

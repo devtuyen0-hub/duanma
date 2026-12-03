@@ -19,3 +19,4 @@ Cho phép người chơi khi cày Hảo Cảm đạt cấp tối đa (Lv.50 — 
 ## 4. Lịch sử thay đổi (Thêm / Sửa / Xóa)
 - `2026-12-02`: Tạo module `desktop-window` và route `/desktop-window/mochi-berry` trong Phase 2.
 - `2026-12-03`: Tham số hóa thành `DesktopCompanionView` + route động `/desktop-window/[id]`, hỗ trợ Luna Noctis và mọi bé Chibi trong catalog.
+- `2026-12-03`: Sửa triệt để lỗi cửa sổ đen ở `Document Picture-in-Picture`: render Canvas 2D nhiều lớp trực tiếp trong `pipWin` bằng URL tuyệt đối (loại bỏ `<iframe src="...">` trên `about:blank`), kèm nút chuyển popup rời.

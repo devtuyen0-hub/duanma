@@ -254,7 +254,14 @@ export default function LofiRoomPage() {
                 sound="chime"
                 onClick={() =>
                   void openFloatingDesktopWindow(
-                    `/desktop-window/${activeProfile.id}`
+                    `/desktop-window/${activeProfile.id}`,
+                    {
+                      profile: activeProfile,
+                      wardrobe,
+                      awakenedForm:
+                        awakenedForm ||
+                        bondProgress.level >= activeProfile.awakening.maxBondLevel,
+                    }
                   )
                 }
                 className="px-3 py-1.5 text-xs"

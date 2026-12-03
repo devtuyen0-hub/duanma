@@ -1,5 +1,9 @@
 import type { ChibiCharacterProfile } from "@mochimate/shared";
-import { buildOutfitSprites } from "./utils";
+import {
+  buildLayeredAwakenedAssets,
+  buildLayeredOutfitAssets,
+  buildOutfitSprites,
+} from "./utils";
 
 export const LUNA_NOCTIS_PROFILE: ChibiCharacterProfile = {
   id: "luna-noctis",
@@ -19,6 +23,12 @@ export const LUNA_NOCTIS_PROFILE: ChibiCharacterProfile = {
         "Áo khoác trắng ngà viền vàng gold thanh lịch phối nơ tím nhạt và tất cao cổ.",
       rarity: "SSR",
       sprites: buildOutfitSprites("/chibis/luna-noctis/academy"),
+      layered: buildLayeredOutfitAssets(
+        "/chibis/luna-noctis/academy",
+        260 / 512,
+        88 / 512,
+        true
+      ),
       reactionLine:
         "Hừm, nhìn gì mà nhìn dữ vậy... Bộ đồng phục học viện này hợp với ta lắm sao?",
     },
@@ -29,6 +39,12 @@ export const LUNA_NOCTIS_PROFILE: ChibiCharacterProfile = {
         "Áo len cardigan tím pastel ấm áp phối váy xếp ly cho giờ đọc sách khuya.",
       rarity: "SSR",
       sprites: buildOutfitSprites("/chibis/luna-noctis/lounge"),
+      layered: buildLayeredOutfitAssets(
+        "/chibis/luna-noctis/lounge",
+        260 / 512,
+        88 / 512,
+        true
+      ),
       reactionLine:
         "Chỉ là mặc cho thoải mái nghiên cứu chiêm tinh thôi, đừng có hiểu lầm đấy!",
     },
@@ -103,6 +119,12 @@ export const LUNA_NOCTIS_PROFILE: ChibiCharacterProfile = {
     maxBondLevel: 50,
     title2D: "Nữ Thần Tinh Tú Ánh Trăng (2D Manhwa)",
     sprite2D: "/chibis/luna-noctis/awakened-2d.png",
+    layered2D: buildLayeredAwakenedAssets(
+      "/chibis/luna-noctis/awakened-layers",
+      200 / 768,
+      88 / 768,
+      true
+    ),
     exclusive2DActionId: "awakened_eclipse_waltz",
     bio2D:
       "Khi đạt cấp Hảo Cảm tối đa Lv.50, Luna Noctis thức tỉnh thành hình dạng 2D Manhwa rạng rỡ thanh thoát và sẵn sàng xuất hiện trên cửa sổ nổi Desktop!",

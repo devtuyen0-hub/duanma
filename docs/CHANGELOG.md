@@ -51,3 +51,11 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
   - 10 vật phẩm thiết kế bằng SVG pastel (`GiftVectorIcon`), hỗ trợ kéo thả trực tiếp lên sân khấu PixiJS (`onFeedDrop` + `setFeedHover`) hoặc bấm đút, đánh giá Món Tủ `x2 EXP` / Không thích `x0.5 EXP`, Sổ Nhật Ký Kỷ Niệm, Cửa Hàng Xu và Túi Quà Ngày.
 - **Phòng Lofi 2.5D (`/room`) & Máy Hộp Mù (`/gacha`):**
   - Đổi qua lại các bé Chibi đã có trong phòng, 4 chủ đề ngày/đêm/mưa, đồng hồ Pomodoro thưởng Xu + EXP, trình trộn âm thanh Web Audio và Gacha Blind Box thử nghiệm.
+
+## [0.5.1-multilayer-and-2d-fix] - 2026-12-03
+### Added & Fixed
+- **Nâng cấp Animation Nhiều Lớp (`Multi-Layer Rigging`):**
+  - Thêm `scripts/build-character-layers.mjs` tách lớp mềm RGBA (`body.png`, `crown.png`, `floating_prop.png` và `heads/*.png`) cho cả Chibi lẫn Dạng 2D Thức Tỉnh của Mochi Berry & Luna Noctis.
+  - Nâng cấp `SpriteChibiRig` (kèm `AccessoryDrawer`) với 3 lò xo vật lý độc lập (`swaySpring`, `headTiltSpring`, `crownSpring`), cổ nghiêng đầu theo chuột, tai/mũ nảy trễ và vật thể phép thuật bay lơ lửng độc lập.
+- **Sửa lỗi cửa sổ đen 2D / Desktop PiP:**
+  - Cập nhật `openFloatingDesktopWindow` render trực tiếp Canvas 2D đa lớp trong `Document Picture-in-Picture` (thay cho `<iframe src>` trên `about:blank` hay bị đen khung trên Chrome Windows), giữ nút mở Popup WebGL rời và sửa ẩn/hiện phụ kiện Chibi khi mở thẳng Dạng 2D.

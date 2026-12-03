@@ -1,5 +1,9 @@
 import type { ChibiCharacterProfile } from "@mochimate/shared";
-import { buildOutfitSprites } from "./utils";
+import {
+  buildLayeredAwakenedAssets,
+  buildLayeredOutfitAssets,
+  buildOutfitSprites,
+} from "./utils";
 
 export const MOCHI_BERRY_PROFILE: ChibiCharacterProfile = {
   id: "mochi-berry",
@@ -18,6 +22,11 @@ export const MOCHI_BERRY_PROFILE: ChibiCharacterProfile = {
       description: "Đồng phục bèo dâu tây cùng nơ cổ đỏ hồng và tất cao cổ.",
       rarity: "SR",
       sprites: buildOutfitSprites("/chibis/mochi-berry/cafe"),
+      layered: buildLayeredOutfitAssets(
+        "/chibis/mochi-berry/cafe",
+        262 / 512,
+        102 / 512
+      ),
       reactionLine: "Sẵn sàng phục vụ cậu trà sữa dâu ngọt ngào rồi nè~",
     },
     {
@@ -26,6 +35,11 @@ export const MOCHI_BERRY_PROFILE: ChibiCharacterProfile = {
       description: "Hoodie kem dâu dây rút trái tim kèm dép bông tai thỏ siêu ấm.",
       rarity: "SSR",
       sprites: buildOutfitSprites("/chibis/mochi-berry/hoodie"),
+      layered: buildLayeredOutfitAssets(
+        "/chibis/mochi-berry/hoodie",
+        262 / 512,
+        102 / 512
+      ),
       reactionLine: "Bộ hoodie này mềm như kẹo bông gòn luôn á! Cậu thấy hợp không?",
     },
   ],
@@ -94,6 +108,11 @@ export const MOCHI_BERRY_PROFILE: ChibiCharacterProfile = {
     maxBondLevel: 50,
     title2D: "Nàng Thơ Trà Sữa Dâu (2D Anime)",
     sprite2D: "/chibis/mochi-berry/awakened-2d.png",
+    layered2D: buildLayeredAwakenedAssets(
+      "/chibis/mochi-berry/awakened-layers",
+      222 / 768,
+      96 / 768
+    ),
     exclusive2DActionId: "awakened_starlight_grace",
     bio2D:
       "Khi đạt cấp Hảo Cảm tối đa Lv.50, Mochi Berry thức tỉnh thành hình dạng Anime 2D trưởng thành đầy lấp lánh và có thể thả ra cửa sổ nổi trên màn hình Desktop!",

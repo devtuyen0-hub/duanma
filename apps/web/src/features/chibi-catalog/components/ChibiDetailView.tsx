@@ -132,7 +132,11 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
   };
 
   const handlePopoutDesktop = async () => {
-    const mode = await openFloatingDesktopWindow(desktopRoute);
+    const mode = await openFloatingDesktopWindow(desktopRoute, {
+      profile,
+      wardrobe,
+      awakenedForm: awakenedForm || awakeningUnlocked,
+    });
     if (mode === "document-pip") {
       setDesktopNotice(
         "Đã thả cửa sổ nổi Always-on-Top ra màn hình Desktop! Bạn có thể thu nhỏ tab này và làm việc khác."
