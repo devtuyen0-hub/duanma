@@ -2,6 +2,8 @@
 
 import { APP_NAME, STARTER_SERIES } from "@mochimate/shared";
 import {
+  Coffee,
+  Gift,
   Grid,
   Pause,
   Play,
@@ -111,7 +113,22 @@ export default function HomePage() {
               </Link>
               <Link href={`/chibi/${featuredProfile.id}`}>
                 <SquishyButton variant="secondary" sound="chime">
-                  <Shirt className="h-4 w-4" /> Vào Tủ Đồ {featuredProfile.name}
+                  <Shirt className="h-4 w-4" /> Vào Tủ Đồ & Đút Quà
+                </SquishyButton>
+              </Link>
+              <Link href="/room">
+                <SquishyButton variant="secondary" sound="chime">
+                  <Coffee className="h-4 w-4" /> Phòng Lofi & Pomodoro
+                </SquishyButton>
+              </Link>
+              <Link href="/gacha">
+                <SquishyButton variant="ghost" sound="boop">
+                  <Gift className="h-4 w-4" /> Hộp Mù Gacha
+                </SquishyButton>
+              </Link>
+              <Link href="/dev/engine-lab">
+                <SquishyButton variant="ghost" sound="pop">
+                  Engine Lab
                 </SquishyButton>
               </Link>
               <SquishyButton
@@ -121,11 +138,6 @@ export default function HomePage() {
               >
                 <Sparkles className="h-4 w-4" /> CuteModal
               </SquishyButton>
-              <Link href="/dev/engine-lab">
-                <SquishyButton variant="ghost" sound="pop">
-                  Engine Lab
-                </SquishyButton>
-              </Link>
             </div>
           </div>
 
@@ -150,6 +162,7 @@ export default function HomePage() {
               profile={featuredProfile}
               wardrobe={{
                 outfitId: featuredProfile.outfits[0].id,
+                headwearId: null,
                 eyewearId: null,
                 handheldId: null,
               }}

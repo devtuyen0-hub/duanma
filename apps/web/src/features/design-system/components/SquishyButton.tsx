@@ -10,6 +10,7 @@ interface SquishyButtonProps {
   sound?: "boop" | "chime" | "pop" | "none";
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
+  disabled?: boolean;
   className?: string;
   ariaLabel?: string;
 }
@@ -29,6 +30,7 @@ export function SquishyButton({
   sound = "boop",
   onClick,
   type = "button",
+  disabled = false,
   className = "",
   ariaLabel,
 }: SquishyButtonProps) {
@@ -37,17 +39,25 @@ export function SquishyButton({
   return (
     <motion.button
       type={type}
+      disabled={disabled}
       aria-label={ariaLabel}
-      whileHover={prefersReducedMotion ? undefined : { scale: 1.03, y: -1 }}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.94, y: 3 }}
+      whileHover={
+        prefersReducedMotion || disabled ? undefined : { scale: 1.03, y: -1 }
+      }
+      whileTap={
+        prefersReducedMotion || disabled ? undefined : { scale: 0.94, y: 3 }
+      }
       transition={{ type: "spring", stiffness: 520, damping: 20 }}
       onClick={() => {
+        if (disabled) return;
         if (sound !== "none") {
           playCuteBoop(sound);
         }
         onClick?.();
       }}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold tracking-tight transition-colors cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a78bfa] ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold tracking-tight transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a78bfa] ${
+        disabled ? "cursor-not-allowed opacity-55" : "cursor-pointer"
+      } ${VARIANT_CLASSES[variant]} ${className}`}
     >
       {children}
     </motion.button>

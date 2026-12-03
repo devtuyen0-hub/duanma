@@ -41,3 +41,13 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
   - Dạng Thức Tỉnh 2D Manhwa (`awakened-2d.png`) và 4 động tác độc quyền (`starlight_cast`, `astrolabe_spin`, `tsun_hmph`, `awakened_eclipse_waltz`) trong `ActionChoreographer`.
 - Xây dựng hệ thống duyệt **Bộ Sưu Tập Tách Riêng Phân Hệ** (`/collections` & `/collections/[series]`) không nhồi nhét nhiều nhân vật chung một màn hình.
 - Tái cấu trúc trang chi tiết & cửa sổ Desktop nổi sang route động dùng chung (`/chibi/[id]` & `/desktop-window/[id]`, `ChibiDetailView`, `DesktopCompanionView`), loại bỏ lặp code.
+
+## [0.5.0-phase3-4-framework] - 2026-12-03
+### Added
+- **Khung Animation & Phụ Kiện Dùng Chung (`@mochimate/shared` & `@mochimate/chibi-engine`):**
+  - Thêm 6 động tác chung mới cho mọi Chibi (`stretch_yawn`, `shy_fidget`, `cheer_jump`, `study_focus`, `eat_nom`, `dislike_grimace`) trong `ActionChoreographer`.
+  - Mở rộng `WardrobePanel` & `SpriteChibiRig` lên 4 khe mặc đồ rời (`outfit`, `headwear`, `eyewear`, `handheld/wings`) kèm kho `UNIVERSAL_ACCESSORIES` mở khóa theo mốc Lv.10/20/30.
+- **Hệ Thống Quà Tặng Vector, Kéo–Đút–Nhai & Hảo Cảm (`gifts-and-bond`, `companion-state`):**
+  - 10 vật phẩm thiết kế bằng SVG pastel (`GiftVectorIcon`), hỗ trợ kéo thả trực tiếp lên sân khấu PixiJS (`onFeedDrop` + `setFeedHover`) hoặc bấm đút, đánh giá Món Tủ `x2 EXP` / Không thích `x0.5 EXP`, Sổ Nhật Ký Kỷ Niệm, Cửa Hàng Xu và Túi Quà Ngày.
+- **Phòng Lofi 2.5D (`/room`) & Máy Hộp Mù (`/gacha`):**
+  - Đổi qua lại các bé Chibi đã có trong phòng, 4 chủ đề ngày/đêm/mưa, đồng hồ Pomodoro thưởng Xu + EXP, trình trộn âm thanh Web Audio và Gacha Blind Box thử nghiệm.

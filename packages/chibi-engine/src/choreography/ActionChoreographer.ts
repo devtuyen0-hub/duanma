@@ -75,6 +75,8 @@ export class ActionChoreographer {
             "chill_sway",
             "peekaboo",
             "joy_dance",
+            "stretch_yawn",
+            "shy_fidget",
           ];
           const chosen = pool[Math.floor(Math.random() * pool.length)];
           this.play(chosen, chosen === "chill_sway" ? 2.8 : 2.0);
@@ -175,6 +177,73 @@ export class ActionChoreographer {
         frame.offsetY = Math.sin(t * Math.PI * 4) * 5 * env;
         frame.swayBoost = 2.2;
         frame.suggestEmotion = "shy";
+        break;
+      }
+      case "stretch_yawn": {
+        const env = Math.sin(t * Math.PI);
+        frame.scaleY = 1 + 0.085 * env;
+        frame.scaleX = 1 - 0.05 * env;
+        frame.offsetY = -10 * env;
+        frame.tiltRad = Math.sin(t * Math.PI * 2) * 0.06 * env;
+        frame.swayBoost = 1.4;
+        frame.suggestEmotion = "sleepy";
+        break;
+      }
+      case "shy_fidget": {
+        const fidget = Math.sin(t * Math.PI * 6);
+        const env = Math.sin(t * Math.PI);
+        frame.leanX = fidget * 0.65 * env;
+        frame.tiltRad = fidget * 0.05 * env;
+        frame.offsetX = fidget * 5 * env;
+        frame.scaleY = 1 - 0.03 * env;
+        frame.swayBoost = 1.9;
+        frame.suggestEmotion = "shy";
+        frame.burstKind = t > 0.45 ? "hearts" : null;
+        break;
+      }
+      case "cheer_jump": {
+        const bounce = Math.abs(Math.sin(t * Math.PI * 2));
+        const env = Math.sin(t * Math.PI);
+        frame.offsetY = -42 * bounce;
+        frame.scaleX = 1 - 0.08 * bounce + 0.08 * (1 - bounce) * env;
+        frame.scaleY = 1 + 0.1 * bounce - 0.08 * (1 - bounce) * env;
+        frame.skirtFlare = 0.95 * bounce;
+        frame.swayBoost = 2.8;
+        frame.suggestEmotion = "happy";
+        frame.burstKind = "stars";
+        break;
+      }
+      case "study_focus": {
+        const nod = Math.sin(t * Math.PI * 4);
+        const env = Math.sin(t * Math.PI);
+        frame.offsetY = Math.max(0, nod) * 6 * env;
+        frame.tiltRad = Math.sin(t * Math.PI * 2) * 0.035 * env;
+        frame.leanX = Math.sin(t * Math.PI * 2) * 0.45 * env;
+        frame.swayBoost = 1.5;
+        frame.suggestEmotion = "neutral";
+        frame.burstKind = t > 0.3 ? "notes" : null;
+        break;
+      }
+      case "eat_nom": {
+        const chew = Math.abs(Math.sin(t * Math.PI * 8));
+        const env = Math.sin(t * Math.PI);
+        frame.scaleX = 1 + chew * 0.07 * env;
+        frame.scaleY = 1 - chew * 0.06 * env;
+        frame.offsetY = -chew * 8 * env;
+        frame.tiltRad = Math.sin(t * Math.PI * 4) * 0.055 * env;
+        frame.swayBoost = 2.3;
+        frame.suggestEmotion = "happy";
+        frame.burstKind = "hearts";
+        break;
+      }
+      case "dislike_grimace": {
+        const shake = Math.sin(t * Math.PI * 8);
+        const env = Math.sin(t * Math.PI);
+        frame.offsetX = shake * 10 * env;
+        frame.tiltRad = shake * 0.1 * env;
+        frame.leanX = -0.8 * env;
+        frame.swayBoost = 1.8;
+        frame.suggestEmotion = "pout";
         break;
       }
       // Exclusive Signature Moves (Mochi Berry & Awakened 2D ultimate)

@@ -22,6 +22,13 @@ export interface PendingActionPayload {
   nonce: number;
 }
 
+export interface PendingGiftReactionPayload {
+  affinity: "favorite" | "normal" | "disliked";
+  dialogue: string;
+  isSpecialSsr?: boolean;
+  nonce: number;
+}
+
 interface ArtistChibiStageProps {
   profile: ChibiCharacterProfile;
   wardrobe: EquippedWardrobe;
@@ -30,8 +37,11 @@ interface ArtistChibiStageProps {
   forcedEmotion?: ChibiEmotion | null;
   pendingInteraction?: { type: InteractionType; nonce: number } | null;
   pendingAction?: PendingActionPayload | null;
+  pendingGiftReaction?: PendingGiftReactionPayload | null;
+  onFeedDrop?: (giftId: string) => void;
   onSnapshot?: (snapshot: EmotionSnapshot) => void;
   compact?: boolean;
+  transparentStage?: boolean;
 }
 
 export function ArtistChibiStage({
@@ -42,8 +52,11 @@ export function ArtistChibiStage({
   forcedEmotion,
   pendingInteraction,
   pendingAction,
+  pendingGiftReaction,
+  onFeedDrop,
   onSnapshot,
   compact = false,
+  transparentStage = false,
 }: ArtistChibiStageProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<SpriteChibiStageHandle | null>(null);
@@ -53,8 +66,9 @@ export function ArtistChibiStage({
 
   const [ready, setReady] = useState(false);
   const [cursorZone, setCursorZone] = useState<PointerZone>("none");
+  const [feedDragOver, setFeedDragOver] = useState(false);
   const [dialogue, setDialogue] = useState(
-    `Chào cậu! Tớ là ${profile.name}~ Xoa đầu hoặc véo má tớ thử đi!`
+    `Chào cậu! Tớ là ${profile.name}~ Xoa đầu, véo má hoặc kéo đồ ăn cho tớ nè!`
   );
 
   useEffect(() => {
@@ -142,6 +156,44 @@ export function ArtistChibiStage({
     }
   }, [pendingAction, ready]);
 
+  useEffect(() => {
+    if (ready && pendingGiftReaction) {
+      handleRef.current?.playGiftReaction(
+        pendingGiftReaction.affinity,
+        pendingGiftReaction.dialogue,
+        pendingGiftReaction.isSpecialSsr
+      );
+    }
+  }, [pendingGiftReaction, ready]);
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!onFeedDrop) return;
+    if (!e.dataTransfer.types.includes("text/mochimate-gift")) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    const rect = e.currentTarget.getBoundingClientRect();
+    const normX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    if (!feedDragOver) setFeedDragOver(true);
+    handleRef.current?.setFeedHover(true, normX);
+  };
+
+  const handleDragLeave = () => {
+    if (!feedDragOver) return;
+    setFeedDragOver(false);
+    handleRef.current?.setFeedHover(false, 0);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    if (!onFeedDrop) return;
+    const giftId = e.dataTransfer.getData("text/mochimate-gift");
+    setFeedDragOver(false);
+    handleRef.current?.setFeedHover(false, 0);
+    if (giftId) {
+      e.preventDefault();
+      onFeedDrop(giftId);
+    }
+  };
+
   const cursorClass =
     cursorZone === "head"
       ? "cursor-grab"
@@ -158,12 +210,27 @@ export function ArtistChibiStage({
       </div>
 
       <div
-        className={`relative w-full overflow-hidden rounded-3xl border-2 border-white/90 bg-gradient-to-b from-[#fff5fa] via-[#fdf2ff] to-[#f2ecff] shadow-inner ${
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`relative w-full overflow-hidden rounded-3xl border-2 transition ${
+          feedDragOver
+            ? "border-dashed border-[#ff63ac] ring-4 ring-[#ffd6eb]"
+            : transparentStage
+              ? "border-white/50"
+              : "border-white/90 bg-gradient-to-b from-[#fff5fa] via-[#fdf2ff] to-[#f2ecff] shadow-inner"
+        } ${
           compact ? "h-[330px] max-w-[360px]" : "h-[410px] max-w-[440px]"
         } ${cursorClass}`}
       >
         {/* Dedicated empty container owned exclusively by PixiJS (no React children!) */}
         <div ref={hostRef} className="h-full w-full" />
+
+        {feedDragOver && (
+          <div className="pointer-events-none absolute inset-x-4 bottom-3 rounded-full bg-[#ffecf6]/95 py-1.5 text-center text-[11px] font-black text-[#d93d87] shadow-xs">
+            Thả ra để đút cho {profile.name} ăn nào~!
+          </div>
+        )}
 
         {!ready && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-extrabold text-[#d93d87]">

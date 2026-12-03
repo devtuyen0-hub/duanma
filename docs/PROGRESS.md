@@ -9,9 +9,9 @@
 | :--- | :--- | :--- | :---: | :--- |
 | **Phase 0** | Monorepo, Living Docs, CI & Design System | `DONE` | 100% | Pass `check:docs`, `typecheck`, `build` & HTTP smoke test |
 | **Phase 1** | Core Engine Mặt Độc Bản, Biểu Cảm & Vật Lý (`chibi-engine`) | `DONE` | 100% | Pass `check:docs`, `typecheck`, 5/5 engine tests, `build` & `/dev/engine-lab` smoke test |
-| **Phase 2** | Sản Xuất Từng Bé Chibi, Khe Trang Phục & 3 Phân Hệ Đầu Tiên | `IN_PROGRESS` | 67% | Đã xong Bé #1 (Mochi Berry), Bé #2 (Luna Noctis — Arcana Club) và giao diện tách phân hệ `/collections`, chuẩn bị sang Bé #3 |
-| **Phase 3** | Tủ Đồ Mặc Trang Phục (`Wardrobe`), Vật Phẩm & Hảo Cảm | `PLANNED` | 0% | 4 khe phối đồ rời + vật phẩm vector nhiều lớp (không emoji) |
-| **Phase 4** | Phòng Lofi, Khám Phá Phân Hệ, Hộp Mù & Mini-Pet | `PLANNED` | 0% | Bao gồm Zero-Login Playground & Picture-in-Picture |
+| **Phase 2** | Sản Xuất Từng Bé Chibi, Khe Trang Phục & 3 Phân Hệ Đầu Tiên | `IN_PROGRESS` | 67% | Đã xong Bé #1 (Mochi Berry), Bé #2 (Luna Noctis — Arcana Club) và giao diện tách phân hệ `/collections`; tạm dừng làm bé mới để hoàn thiện khung tính năng chung trước |
+| **Phase 3** | Tủ Đồ Mặc Trang Phục (`Wardrobe`), Vật Phẩm & Hảo Cảm | `DONE` | 100% | Khung Tủ Đồ 4 khe chung + 10 quà vector + Kéo-Đút-Nhai + Món Tủ x2 / Không thích x0.5 + Cày Hảo Cảm Lv.1–50 & Nhật Ký + Cửa hàng Xu |
+| **Phase 4** | Phòng Lofi, Khám Phá Phân Hệ, Hộp Mù & Mini-Pet | `DONE` | 100% | Đã hoàn thiện Phòng Lofi `/room` (Pomodoro + Web Audio mixer + Đổi bé), Bộ sưu tập `/collections`, Hộp Mù `/gacha` & Cửa sổ nổi Desktop |
 | **Phase 5** | Supabase DB, Auth, Chống Hack & Hòm Thư (`Mailbox`) | `PLANNED` | 0% | Transaction chống bấm đúp & Farm Pomodoro giả |
 | **Phase 6** | PayOS/VietQR, Đối Soát Đơn Hàng, Support Ticket & `/admin` | `PLANNED` | 0% | Hỗ trợ gửi bù quà vào Hòm thư + Audit Log |
 | **Phase 7** | Viral 9:16 Export, Tối ưu Mobile/TikTok Browser & Deploy | `PLANNED` | 0% | Hạ tầng 0đ |
@@ -25,6 +25,10 @@
 | Chibi Stage WebGL | `apps/web/src/features/chibi-stage/FEATURE.md` | `DONE` | 100% |
 | Chibi Catalog (Từng Bé Một) | `apps/web/src/features/chibi-catalog/FEATURE.md` | `IN_PROGRESS` | 67% |
 | Bộ Sưu Tập Phân Hệ | `apps/web/src/features/collections/FEATURE.md` | `DONE` | 100% |
+| Trạng Thái Đồng Hành (`companion-state`) | `apps/web/src/features/companion-state/FEATURE.md` | `DONE` | 100% |
+| Quà Vector & Hảo Cảm (`gifts-and-bond`) | `apps/web/src/features/gifts-and-bond/FEATURE.md` | `DONE` | 100% |
+| Tủ Đồ 4 Khe (`wardrobe`) | `apps/web/src/features/wardrobe/FEATURE.md` | `DONE` | 100% |
+| Phòng Lofi & Hộp Mù (`lofi-room`) | `apps/web/src/features/lofi-room/FEATURE.md` | `DONE` | 100% |
 | Cửa Sổ Desktop & Thức Tỉnh 2D | `apps/web/src/features/desktop-window/FEATURE.md` | `DONE` | 100% |
 
 ## 3. Danh Sách Chibi Đã Sản Xuất (Quy tắc: Xong 1 bé mới làm bé tiếp theo)

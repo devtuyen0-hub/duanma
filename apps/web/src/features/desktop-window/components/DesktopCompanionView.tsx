@@ -1,12 +1,13 @@
 "use client";
 
-import type { ChibiCharacterProfile } from "@mochimate/shared";
+import type { ChibiCharacterProfile, EquippedWardrobe } from "@mochimate/shared";
 import { Sparkles, Star } from "lucide-react";
 import { useState } from "react";
 import {
   ArtistChibiStage,
   type PendingActionPayload,
 } from "@/features/chibi-stage/components/ArtistChibiStage";
+import { useCompanionStore } from "@/features/companion-state/useCompanionStore";
 import { SquishyButton } from "@/features/design-system/components/SquishyButton";
 
 export interface DesktopCompanionViewProps {
@@ -14,6 +15,14 @@ export interface DesktopCompanionViewProps {
 }
 
 export function DesktopCompanionView({ profile }: DesktopCompanionViewProps) {
+  const store = useCompanionStore();
+  const savedWardrobe: EquippedWardrobe = store.perChibi[profile.id]?.wardrobe ?? {
+    outfitId: profile.outfits[0].id,
+    headwearId: null,
+    eyewearId: null,
+    handheldId: null,
+  };
+
   const [awakenedForm, setAwakenedForm] = useState(true);
   const [autoIdle, setAutoIdle] = useState(true);
   const [pendingAction, setPendingAction] =
@@ -48,11 +57,7 @@ export function DesktopCompanionView({ profile }: DesktopCompanionViewProps) {
       <div className="my-2 w-full">
         <ArtistChibiStage
           profile={profile}
-          wardrobe={{
-            outfitId: profile.outfits[0].id,
-            eyewearId: null,
-            handheldId: null,
-          }}
+          wardrobe={savedWardrobe}
           awakenedForm={awakenedForm}
           autoIdle={autoIdle}
           pendingAction={pendingAction}

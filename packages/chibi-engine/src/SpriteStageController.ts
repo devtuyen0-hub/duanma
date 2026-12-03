@@ -27,6 +27,12 @@ export interface SpriteChibiStageHandle {
   setAwakenedForm: (enabled: boolean, playEffect?: boolean) => void;
   playAction: (actionId: ChibiActionId, durationSec?: number, dialogue?: string) => void;
   setAutoIdle: (enabled: boolean) => void;
+  setFeedHover: (active: boolean, normX?: number) => void;
+  playGiftReaction: (
+    affinity: "favorite" | "normal" | "disliked",
+    dialogue: string,
+    isSpecialSsr?: boolean
+  ) => void;
   forceEmotion: (emotion: ChibiEmotion) => void;
   triggerInteraction: (interaction: InteractionType) => void;
   destroy: () => void;
@@ -60,6 +66,8 @@ export async function mountSpriteChibiStage(
       setAwakenedForm: () => {},
       playAction: () => {},
       setAutoIdle: () => {},
+      setFeedHover: () => {},
+      playGiftReaction: () => {},
       forceEmotion: () => {},
       triggerInteraction: () => {},
       destroy: () => {},
@@ -77,6 +85,8 @@ export async function mountSpriteChibiStage(
       setAwakenedForm: () => {},
       playAction: () => {},
       setAutoIdle: () => {},
+      setFeedHover: () => {},
+      playGiftReaction: () => {},
       forceEmotion: () => {},
       triggerInteraction: () => {},
       destroy: () => {},
@@ -176,6 +186,14 @@ export async function mountSpriteChibiStage(
     },
     setAutoIdle: (enabled) => {
       rig.setAutoIdle(enabled);
+    },
+    setFeedHover: (active, normX = 0) => {
+      rig.setFeedHover(active, normX);
+    },
+    playGiftReaction: (affinity, dialogue, isSpecialSsr = false) => {
+      rig.playGiftReaction(affinity, isSpecialSsr);
+      options.onDialogue?.(dialogue);
+      options.onInteractionSound?.(affinity === "disliked" ? "pop" : "chime");
     },
     forceEmotion: (emotion) => {
       rig.forceEmotion(emotion);

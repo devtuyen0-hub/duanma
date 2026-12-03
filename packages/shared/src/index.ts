@@ -78,7 +78,18 @@ export interface ChibiBlueprint {
   rig: RigProfile;
 }
 
-export type WardrobeSlot = "outfit" | "eyewear" | "handheld";
+export type WardrobeSlot = "outfit" | "headwear" | "eyewear" | "handheld";
+
+export type AccessoryStyleKey =
+  | "round-glasses"
+  | "star-sunglasses"
+  | "boba-cup"
+  | "strawberry-wand"
+  | "ribbon-beret"
+  | "angel-halo"
+  | "cozy-headphones"
+  | "mini-crown"
+  | "starlight-wings";
 
 export interface OutfitPreset {
   id: string;
@@ -94,21 +105,70 @@ export interface AccessoryPreset {
   slot: Exclude<WardrobeSlot, "outfit">;
   name: string;
   rarity: ChibiRarity;
-  styleKey: "round-glasses" | "star-sunglasses" | "boba-cup" | "strawberry-wand";
+  styleKey: AccessoryStyleKey;
+  unlockLevel?: number;
 }
 
 export interface EquippedWardrobe {
   outfitId: string;
+  headwearId: string | null;
   eyewearId: string | null;
   handheldId: string | null;
 }
+
+export const UNIVERSAL_ACCESSORIES: readonly AccessoryPreset[] = [
+  {
+    id: "ribbon-beret",
+    slot: "headwear",
+    name: "Mũ Nồi Ruy Băng Pastel",
+    rarity: "R",
+    styleKey: "ribbon-beret",
+  },
+  {
+    id: "cozy-headphones",
+    slot: "headwear",
+    name: "Tai Nghe Lofi Mèo",
+    rarity: "SR",
+    styleKey: "cozy-headphones",
+  },
+  {
+    id: "angel-halo",
+    slot: "headwear",
+    name: "Vòng Hào Quang Tinh Tú",
+    rarity: "SSR",
+    styleKey: "angel-halo",
+    unlockLevel: 10,
+  },
+  {
+    id: "mini-crown",
+    slot: "headwear",
+    name: "Vương Miện Nhỏ Hảo Cảm",
+    rarity: "SSR",
+    styleKey: "mini-crown",
+    unlockLevel: 20,
+  },
+  {
+    id: "starlight-wings",
+    slot: "handheld",
+    name: "Cánh Sao Thiên Thần",
+    rarity: "LIMITED",
+    styleKey: "starlight-wings",
+    unlockLevel: 30,
+  },
+] as const;
 
 export type UniversalActionId =
   | "wave_hello"
   | "joy_dance"
   | "spin_sparkle"
   | "peekaboo"
-  | "chill_sway";
+  | "chill_sway"
+  | "stretch_yawn"
+  | "shy_fidget"
+  | "cheer_jump"
+  | "study_focus"
+  | "eat_nom"
+  | "dislike_grimace";
 
 export interface ExclusiveActionDef {
   id: string;
@@ -147,13 +207,22 @@ export const UNIVERSAL_ACTIONS: readonly {
   id: UniversalActionId;
   name: string;
   durationSec: number;
+  hiddenFromActionBar?: boolean;
 }[] = [
   { id: "wave_hello", name: "Vẫy tay chào", durationSec: 2.0 },
   { id: "joy_dance", name: "Nhún nhảy vui vẻ", durationSec: 2.8 },
   { id: "spin_sparkle", name: "Xoay vòng lấp lánh", durationSec: 1.6 },
   { id: "peekaboo", name: "Ngó nghiêng tinh nghịch", durationSec: 2.1 },
   { id: "chill_sway", name: "Đung đưa thư giãn", durationSec: 3.0 },
+  { id: "stretch_yawn", name: "Vươn vai ngáp ngủ", durationSec: 2.4 },
+  { id: "shy_fidget", name: "Ngượng ngùng lắc nhẹ", durationSec: 2.0 },
+  { id: "cheer_jump", name: "Nhảy cổ vũ", durationSec: 1.8 },
+  { id: "study_focus", name: "Gật gù tập trung", durationSec: 3.0 },
+  { id: "eat_nom", name: "Nhai ngon lành", durationSec: 2.0, hiddenFromActionBar: true },
+  { id: "dislike_grimace", name: "Lắc đầu hờn nhẹ", durationSec: 1.6, hiddenFromActionBar: true },
 ] as const;
+
+export * from "./gifts.js";
 
 export interface SeriesMetadata {
   slug: SeriesSlug;

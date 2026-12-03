@@ -30,3 +30,4 @@
 - `2026-12-02`: Nâng cấp `SpriteChibiRig` dùng lưới biến dạng mềm `MeshPlane` (Live2D sway), thêm `ActionChoreographer` (5 hành động chung + động tác độc quyền từng bé + tự động diễn), và hỗ trợ Dạng Thức Tỉnh 2D Max Level.
 - `2026-12-02`: Tối ưu hóa chống khựng: bỏ snap vị trí khi thả kéo (`handlePointerUp`), nội suy mượt mọi trục animation/nhìn theo chuột theo exponential damping, làm mượt `dt` jitter và giảm tần suất đẩy state lên React xuống 2Hz/on-change.
 - `2026-12-03`: Bổ sung 4 động tác độc quyền cho Bé #2 Luna Noctis (`starlight_cast`, `astrolabe_spin`, `tsun_hmph`, `awakened_eclipse_waltz`) trong `ActionChoreographer` kèm unit test.
+- `2026-12-03`: Mở rộng khung dùng chung cho mọi bé Chibi: 6 động tác chung mới (`stretch_yawn`, `shy_fidget`, `cheer_jump`, `study_focus`, `eat_nom`, `dislike_grimace`), 4 khe phụ kiện gồm `headwear` & cánh sau lưng (`starlight-wings`), cùng `setFeedHover`/`playGiftReaction`.

@@ -1,10 +1,11 @@
-import type {
-  AccessoryPreset,
-  ChibiCharacterProfile,
-  ChibiEmotion,
-  EquippedWardrobe,
-  InteractionType,
-  OutfitPreset,
+import {
+  UNIVERSAL_ACCESSORIES,
+  type AccessoryPreset,
+  type ChibiCharacterProfile,
+  type ChibiEmotion,
+  type EquippedWardrobe,
+  type InteractionType,
+  type OutfitPreset,
 } from "@mochimate/shared";
 import {
   Assets,
@@ -45,7 +46,10 @@ export class SpriteChibiRig {
   private currentTexWidth = 0;
   private currentTexHeight = 0;
 
+  private readonly backAccessoryLayer = new Container();
+  private readonly backWingGraphic = new Graphics();
   private readonly accessoryLayer = new Container();
+  private readonly headwearGraphic = new Graphics();
   private readonly eyewearGraphic = new Graphics();
   private readonly handheldGraphic = new Graphics();
   private readonly popupText = new Text({
@@ -97,6 +101,7 @@ export class SpriteChibiRig {
     this.awakenedForm = initialAwakened;
     this.wardrobe = initialWardrobe ?? {
       outfitId: profile.outfits[0]?.id ?? "",
+      headwearId: null,
       eyewearId: null,
       handheldId: null,
     };
@@ -112,8 +117,14 @@ export class SpriteChibiRig {
 
     this.popupText.anchor.set(0.5);
 
-    this.accessoryLayer.addChild(this.handheldGraphic, this.eyewearGraphic);
+    this.backAccessoryLayer.addChild(this.backWingGraphic);
+    this.accessoryLayer.addChild(
+      this.handheldGraphic,
+      this.eyewearGraphic,
+      this.headwearGraphic
+    );
     this.characterGroup.addChild(
+      this.backAccessoryLayer,
       this.meshPlane,
       this.accessoryLayer,
       this.popupText
@@ -167,6 +178,7 @@ export class SpriteChibiRig {
     }
     this.awakenedForm = enabled;
     this.accessoryLayer.visible = !enabled;
+    this.backAccessoryLayer.visible = !enabled;
     this.syncTexture(this.emotionManager.getSnapshot().emotion, 0);
 
     if (playEffect) {
@@ -191,6 +203,40 @@ export class SpriteChibiRig {
 
   public setAutoIdle(enabled: boolean) {
     this.choreographer.setAutoIdle(enabled);
+  }
+
+  public setFeedHover(active: boolean, normX = 0) {
+    this.emotionManager.setMouthOpenForSnack(active ? 1 : 0);
+    if (active) {
+      this.targetPointerLookX = Math.max(-1, Math.min(1, normX));
+      this.emotionManager.forceEmotion("surprised", 0.55);
+    }
+  }
+
+  public playGiftReaction(
+    affinity: "favorite" | "normal" | "disliked",
+    isSpecialSsr = false
+  ) {
+    this.emotionManager.setMouthOpenForSnack(0);
+    if (affinity === "disliked") {
+      this.emotionManager.triggerInteraction("pinch_cheek");
+      this.choreographer.play("dislike_grimace", 1.6);
+      this.squashStretch.trigger(-0.18);
+      this.swaySpring.applyImpulse(-3.6);
+      return;
+    }
+
+    this.emotionManager.triggerInteraction("give_snack");
+    this.choreographer.play("eat_nom", affinity === "favorite" ? 2.2 : 1.8);
+    this.squashStretch.trigger(0.22);
+    this.swaySpring.applyImpulse(affinity === "favorite" ? 4.4 : 2.8);
+
+    if (affinity === "favorite" || isSpecialSsr) {
+      this.particles.burst("hearts", 0, -175, isSpecialSsr ? 16 : 11);
+    }
+    if (isSpecialSsr) {
+      this.particles.burst("stars", 0, -195, 16);
+    }
   }
 
   public setWardrobe(next: EquippedWardrobe, playSparkle = true): string | null {
@@ -580,21 +626,112 @@ export class SpriteChibiRig {
   }
 
   private redrawAccessories() {
+    this.headwearGraphic.clear();
     this.eyewearGraphic.clear();
     this.handheldGraphic.clear();
+    this.backWingGraphic.clear();
 
-    const eyewear = this.profile.accessories.find(
-      (a) => a.id === this.wardrobe.eyewearId
-    );
-    const handheld = this.profile.accessories.find(
-      (a) => a.id === this.wardrobe.handheldId
-    );
+    const pool = [...this.profile.accessories, ...UNIVERSAL_ACCESSORIES];
+    const headwear = pool.find((a) => a.id === this.wardrobe.headwearId);
+    const eyewear = pool.find((a) => a.id === this.wardrobe.eyewearId);
+    const handheld = pool.find((a) => a.id === this.wardrobe.handheldId);
 
+    if (headwear) {
+      this.drawHeadwear(this.headwearGraphic, headwear);
+    }
     if (eyewear) {
       this.drawEyewear(this.eyewearGraphic, eyewear);
     }
     if (handheld) {
-      this.drawHandheld(this.handheldGraphic, handheld);
+      if (handheld.styleKey === "starlight-wings") {
+        this.drawBackWings(this.backWingGraphic);
+      } else {
+        this.drawHandheld(this.handheldGraphic, handheld);
+      }
+    }
+  }
+
+  private drawHeadwear(g: Graphics, item: AccessoryPreset) {
+    const headTopY = -224;
+    if (item.styleKey === "ribbon-beret") {
+      g.ellipse(-10, headTopY + 12, 42, 18)
+        .fill({ color: 0xf9a8d4 })
+        .stroke({ width: 2.5, color: 0x4b344d });
+      g.circle(-16, headTopY - 4, 5)
+        .fill({ color: 0xffe4f0 })
+        .stroke({ width: 2, color: 0x4b344d });
+      g.poly([12, headTopY + 10, 26, headTopY + 2, 22, headTopY + 18])
+        .fill({ color: 0xf43f97 })
+        .stroke({ width: 1.8, color: 0x4b344d, join: "round" });
+    } else if (item.styleKey === "cozy-headphones") {
+      g.arc(0, headTopY + 58, 68, Math.PI * 1.12, Math.PI * 1.88)
+        .stroke({ width: 6, color: 0xa78bfa, cap: "round" });
+      for (const side of [-1, 1]) {
+        g.roundRect(side * 66 - 9, headTopY + 52, 18, 32, 8)
+          .fill({ color: 0xfff5fa })
+          .stroke({ width: 2.4, color: 0x4b344d });
+        g.poly([
+          side * 58,
+          headTopY + 26,
+          side * 48,
+          headTopY + 12,
+          side * 40,
+          headTopY + 30,
+        ])
+          .fill({ color: 0xff8ec4 })
+          .stroke({ width: 2, color: 0x4b344d, join: "round" });
+      }
+    } else if (item.styleKey === "angel-halo") {
+      g.ellipse(0, headTopY - 14, 34, 9).stroke({
+        width: 4.5,
+        color: 0xfde047,
+      });
+      g.ellipse(0, headTopY - 14, 34, 9).stroke({
+        width: 1.5,
+        color: 0xf59e0b,
+      });
+    } else if (item.styleKey === "mini-crown") {
+      g.poly([
+        -22,
+        headTopY + 14,
+        -18,
+        headTopY - 8,
+        -7,
+        headTopY + 4,
+        0,
+        headTopY - 14,
+        7,
+        headTopY + 4,
+        18,
+        headTopY - 8,
+        22,
+        headTopY + 14,
+      ])
+        .fill({ color: 0xfacc15 })
+        .stroke({ width: 2.2, color: 0x92400e, join: "round" });
+      g.circle(0, headTopY - 2, 3).fill({ color: 0xf43f97 });
+    }
+  }
+
+  private drawBackWings(g: Graphics) {
+    const wy = -104;
+    for (const side of [-1, 1]) {
+      g.poly([
+        side * 22,
+        wy,
+        side * 96,
+        wy - 52,
+        side * 86,
+        wy - 10,
+        side * 98,
+        wy + 12,
+        side * 72,
+        wy + 30,
+        side * 26,
+        wy + 18,
+      ])
+        .fill({ color: 0xfef3ff, alpha: 0.92 })
+        .stroke({ width: 2.4, color: 0xc084fc, join: "round" });
     }
   }
 

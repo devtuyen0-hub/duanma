@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  computeBondProgress,
+  evaluateGiftForChibi,
+  getGiftById,
+  totalXpForLevel,
+} from "@mochimate/shared";
+import {
   ActionChoreographer,
   EmotionManager,
   InteractionDetector,
@@ -118,4 +124,54 @@ test("ActionChoreographer executes Luna Noctis exclusive starlight_cast & tsun_h
   }
   assert.equal(sawPout, true);
   assert.equal(sawShyEnding, true);
+});
+
+test("ActionChoreographer handles shared eat_nom, dislike_grimace, and study_focus actions", () => {
+  const choreo = new ActionChoreographer();
+
+  choreo.play("eat_nom", 1.2);
+  let eatHearts = false;
+  for (let i = 0; i < 70; i++) {
+    const res = choreo.step(0.02, false);
+    if (res.frame.burstKind === "hearts") eatHearts = true;
+  }
+  assert.equal(eatHearts, true);
+
+  choreo.play("dislike_grimace", 1.0);
+  let sawDislikePout = false;
+  for (let i = 0; i < 60; i++) {
+    const res = choreo.step(0.02, false);
+    if (res.frame.suggestEmotion === "pout") sawDislikePout = true;
+  }
+  assert.equal(sawDislikePout, true);
+
+  choreo.play("study_focus", 1.0);
+  let sawNotes = false;
+  for (let i = 0; i < 60; i++) {
+    const res = choreo.step(0.02, false);
+    if (res.frame.burstKind === "notes") sawNotes = true;
+  }
+  assert.equal(sawNotes, true);
+});
+
+test("Shared Gift affinity & Bond level math computes x2 favorite, x0.5 disliked, and Lv.50 cap", () => {
+  const boba = getGiftById("boba_tea");
+  const tart = getGiftById("blueberry_tart");
+  const espresso = getGiftById("dark_espresso");
+  assert.ok(boba && tart && espresso);
+
+  const mochiLikesBoba = evaluateGiftForChibi(boba, "mochi-berry");
+  const lunaNeutralBoba = evaluateGiftForChibi(boba, "luna-noctis");
+  const mochiDislikesEspresso = evaluateGiftForChibi(espresso, "mochi-berry");
+
+  assert.equal(mochiLikesBoba.affinity, "favorite");
+  assert.equal(mochiLikesBoba.xp, boba.baseBondXp * 2);
+  assert.equal(lunaNeutralBoba.affinity, "normal");
+  assert.equal(mochiDislikesEspresso.affinity, "disliked");
+  assert.ok(mochiDislikesEspresso.xp < espresso.baseBondXp);
+
+  const lv50Xp = totalXpForLevel(50);
+  const prog = computeBondProgress(lv50Xp + 500, 50);
+  assert.equal(prog.level, 50);
+  assert.equal(prog.progressPct, 100);
 });

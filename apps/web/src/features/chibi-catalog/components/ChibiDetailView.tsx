@@ -3,6 +3,7 @@
 import type { EmotionSnapshot } from "@mochimate/chibi-engine";
 import {
   UNIVERSAL_ACTIONS,
+  computeBondProgress,
   type ChibiCharacterProfile,
   type ChibiEmotion,
   type EquippedWardrobe,
@@ -10,11 +11,10 @@ import {
 } from "@mochimate/shared";
 import {
   ArrowLeft,
-  Crown,
+  Coffee,
+  Gift,
   Heart,
-  Monitor,
   Play,
-  Shirt,
   Sparkles,
   Star,
 } from "lucide-react";
@@ -27,10 +27,20 @@ import {
 import {
   ArtistChibiStage,
   type PendingActionPayload,
+  type PendingGiftReactionPayload,
 } from "@/features/chibi-stage/components/ArtistChibiStage";
+import {
+  feedGiftToChibi,
+  jumpChibiBondLevel,
+  updateChibiWardrobe,
+  useCompanionStore,
+} from "@/features/companion-state/useCompanionStore";
 import { PastelCard } from "@/features/design-system/components/PastelCard";
 import { SquishyButton } from "@/features/design-system/components/SquishyButton";
 import { openFloatingDesktopWindow } from "@/features/desktop-window/openDesktopWindow";
+import { GiftFeedTray } from "@/features/gifts-and-bond/components/GiftFeedTray";
+import { MemoryDiaryCard } from "@/features/gifts-and-bond/components/MemoryDiaryCard";
+import { WardrobePanel } from "@/features/wardrobe/components/WardrobePanel";
 
 const EMOTIONS: { id: ChibiEmotion; label: string }[] = [
   { id: "neutral", label: "Bình thường" },
@@ -47,12 +57,20 @@ export interface ChibiDetailViewProps {
 }
 
 export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
-  const [wardrobe, setWardrobe] = useState<EquippedWardrobe>({
+  const store = useCompanionStore();
+  const savedChibi = store.perChibi[profile.id];
+  const wardrobe: EquippedWardrobe = savedChibi?.wardrobe ?? {
     outfitId: profile.outfits[0].id,
+    headwearId: null,
     eyewearId: null,
     handheldId: null,
-  });
-  const [bondLevel, setBondLevel] = useState(5);
+  };
+  const bondProgress = computeBondProgress(
+    savedChibi?.bondXp ?? 0,
+    profile.awakening.maxBondLevel
+  );
+  const diary = savedChibi?.diary ?? [];
+
   const [awakenedForm, setAwakenedForm] = useState(false);
   const [autoIdle, setAutoIdle] = useState(true);
   const [desktopNotice, setDesktopNotice] = useState<string | null>(null);
@@ -64,12 +82,14 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
   } | null>(null);
   const [pendingAction, setPendingAction] =
     useState<PendingActionPayload | null>(null);
+  const [pendingGiftReaction, setPendingGiftReaction] =
+    useState<PendingGiftReactionPayload | null>(null);
   const [snapshot, setSnapshot] = useState<EmotionSnapshot | null>(null);
 
   const seriesMeta = getSeriesMetadata(profile.series);
   const orderNumber = getChibiCatalogNumber(profile.id);
   const maxLevel = profile.awakening.maxBondLevel;
-  const awakeningUnlocked = bondLevel >= maxLevel;
+  const awakeningUnlocked = bondProgress.level >= maxLevel;
   const desktopRoute = `/desktop-window/${profile.id}`;
 
   const fireInteraction = (type: InteractionType) => {
@@ -90,6 +110,27 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
     }));
   };
 
+  const handleFeedGift = (giftId: string) => {
+    setForcedEmotion(null);
+    const outcome = feedGiftToChibi(profile, giftId);
+    if (!outcome.ok) {
+      setDesktopNotice(outcome.dialogue);
+      return;
+    }
+    setPendingGiftReaction((prev) => ({
+      affinity: outcome.affinity,
+      dialogue: outcome.dialogue,
+      isSpecialSsr: outcome.isSpecialSsr,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+    if (outcome.awakenedNow) {
+      setAwakenedForm(true);
+      setDesktopNotice(
+        `Chúc mừng! ${profile.name} vừa đạt Lv.${maxLevel} và mở khóa Dạng Thức Tỉnh 2D!`
+      );
+    }
+  };
+
   const handlePopoutDesktop = async () => {
     const mode = await openFloatingDesktopWindow(desktopRoute);
     if (mode === "document-pip") {
@@ -105,8 +146,9 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
     }
   };
 
-  const eyewearItems = profile.accessories.filter((a) => a.slot === "eyewear");
-  const handheldItems = profile.accessories.filter((a) => a.slot === "handheld");
+  const visibleUniversalActions = UNIVERSAL_ACTIONS.filter(
+    (a) => !a.hiddenFromActionBar
+  );
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-5 py-8">
@@ -136,6 +178,19 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
             </h1>
           </div>
         </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Link href="/room">
+            <SquishyButton variant="secondary" sound="chime" className="text-xs">
+              <Coffee className="h-3.5 w-3.5" /> Phòng Lofi & Pomodoro
+            </SquishyButton>
+          </Link>
+          <Link href="/gacha">
+            <SquishyButton variant="ghost" sound="pop" className="text-xs">
+              <Gift className="h-3.5 w-3.5" /> Mở Hộp Mù
+            </SquishyButton>
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
@@ -149,6 +204,8 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
               forcedEmotion={forcedEmotion}
               pendingInteraction={interactionNonce}
               pendingAction={pendingAction}
+              pendingGiftReaction={pendingGiftReaction}
+              onFeedDrop={handleFeedGift}
               onSnapshot={setSnapshot}
             />
 
@@ -164,7 +221,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                   </strong>
                 </span>
                 <span>
-                  Món tủ:{" "}
+                  Món tủ (x2 EXP):{" "}
                   <strong className="text-[#d93d87]">
                     {profile.favoriteFood}
                   </strong>
@@ -173,97 +230,43 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
             </div>
           </PastelCard>
 
-          <PastelCard className="border-[#f7c8e0] bg-gradient-to-br from-white/90 to-[#fff1f8]">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-black text-[#3c2a3e]">
-                <Crown className="h-4 w-4 text-[#d93d87]" />
-                Cày Cấp Mở Khóa Dạng 2D Anime & Cửa Sổ Desktop
-              </h2>
-              <span className="rounded-full bg-[#ffe6f3] px-2.5 py-0.5 text-xs font-black text-[#d93d87]">
-                Lv.{bondLevel} / {maxLevel}
-              </span>
-            </div>
-
-            <div className="mb-3 h-3 w-full overflow-hidden rounded-full bg-[#f4dfeb]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#ff7eb6] to-[#a78bfa] transition-all duration-300"
-                style={{
-                  width: `${Math.min(100, (bondLevel / maxLevel) * 100)}%`,
-                }}
-              />
-            </div>
-
-            <p className="mb-3 text-xs text-[#6b536e]">
-              Ai cũng mở được miễn phí khi đạt{" "}
-              <strong>Lv.{maxLevel}</strong>: bé biến thành nhân vật Anime 2D
-              tỷ lệ chuẩn đung đưa kiểu Live2D và thả ra cửa sổ nổi trên Desktop!
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {!awakeningUnlocked ? (
-                <>
-                  <SquishyButton
-                    variant="secondary"
-                    sound="boop"
-                    onClick={() =>
-                      setBondLevel((prev) => Math.min(maxLevel, prev + 10))
-                    }
-                    className="px-3.5 py-1.5 text-xs"
-                  >
-                    +10 Cấp (Test cày)
-                  </SquishyButton>
-                  <SquishyButton
-                    variant="primary"
-                    sound="chime"
-                    onClick={() => {
-                      setBondLevel(maxLevel);
-                      setAwakenedForm(true);
-                    }}
-                    className="px-3.5 py-1.5 text-xs"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" /> Test Mở Khóa Lv.{maxLevel} Ngay
-                  </SquishyButton>
-                </>
-              ) : (
-                <>
-                  <SquishyButton
-                    variant={awakenedForm ? "secondary" : "primary"}
-                    sound="chime"
-                    onClick={() => setAwakenedForm((prev) => !prev)}
-                    className="px-3.5 py-1.5 text-xs"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {awakenedForm
-                      ? "Quay về Dạng Chibi"
-                      : "Biến Hình Dạng 2D Anime"}
-                  </SquishyButton>
-
-                  <SquishyButton
-                    variant="primary"
-                    sound="chime"
-                    onClick={() => void handlePopoutDesktop()}
-                    className="px-3.5 py-1.5 text-xs"
-                  >
-                    <Monitor className="h-3.5 w-3.5" /> Thả ra Cửa Sổ Desktop
-                  </SquishyButton>
-                </>
-              )}
-            </div>
-
-            {desktopNotice && (
-              <p className="mt-2.5 rounded-xl bg-white/90 px-3 py-2 text-[11px] font-bold text-[#6b536e]">
-                {desktopNotice}
-              </p>
-            )}
-          </PastelCard>
+          <MemoryDiaryCard
+            profile={profile}
+            progress={bondProgress}
+            diary={diary}
+            awakenedForm={awakenedForm}
+            desktopNotice={desktopNotice}
+            onToggleAwakened={() => setAwakenedForm((prev) => !prev)}
+            onJumpLevel={(target) => {
+              jumpChibiBondLevel(profile, target);
+              if (target >= maxLevel) {
+                setAwakenedForm(true);
+              }
+            }}
+            onPopoutDesktop={() => void handlePopoutDesktop()}
+          />
         </div>
 
         <div className="flex flex-col gap-4">
+          <GiftFeedTray profile={profile} onFeedGift={handleFeedGift} />
+
+          <WardrobePanel
+            profile={profile}
+            wardrobe={wardrobe}
+            bondLevel={bondProgress.level}
+            awakenedForm={awakenedForm}
+            onChangeWardrobe={(next) => {
+              if (awakenedForm) setAwakenedForm(false);
+              updateChibiWardrobe(profile, next);
+            }}
+            onLockedNotice={setDesktopNotice}
+          />
+
           <PastelCard>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-black">
                 <Play className="h-4 w-4 text-[#d93d87]" />
-                Hành Động & Động Tác Độc Quyền (Live2D Sway)
+                Kho Hành Động Chung & Động Tác Riêng (Live2D Sway)
               </h2>
               <button
                 type="button"
@@ -297,7 +300,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                         onClick={() => {
                           if (locked) {
                             setDesktopNotice(
-                              `Đạt Lv.${maxLevel} để mở khóa "${act.name}" (bấm nút Test Lv.${maxLevel} bên trái để xem thử ngay!).`
+                              `Đạt Lv.${maxLevel} để mở khóa "${act.name}" (bạn có thể cho ăn quà hoặc bấm Test Lv.${maxLevel} để mở thử!).`
                             );
                             return;
                           }
@@ -321,10 +324,10 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
 
               <div>
                 <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Hành động chung (Mọi Chibi)
+                  Hành động chung (Tự động có cho mọi Chibi)
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {UNIVERSAL_ACTIONS.map((act) => (
+                  {visibleUniversalActions.map((act) => (
                     <SquishyButton
                       key={act.id}
                       variant="ghost"
@@ -333,110 +336,6 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                       className="px-3 py-1.5 text-xs"
                     >
                       {act.name}
-                    </SquishyButton>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </PastelCard>
-
-          <PastelCard>
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
-              <Shirt className="h-4 w-4 text-[#d93d87]" />
-              Tủ Đồ Mặc Trang Phục & Phụ Kiện
-            </h2>
-
-            <div className="space-y-3 text-xs">
-              <div>
-                <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Bộ trang phục chính {awakenedForm ? "(Đang ở dạng 2D)" : ""}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {profile.outfits.map((outfit) => (
-                    <SquishyButton
-                      key={outfit.id}
-                      variant={
-                        wardrobe.outfitId === outfit.id ? "primary" : "secondary"
-                      }
-                      sound="chime"
-                      onClick={() => {
-                        if (awakenedForm) setAwakenedForm(false);
-                        setWardrobe((prev) => ({
-                          ...prev,
-                          outfitId: outfit.id,
-                        }));
-                      }}
-                      className="px-3.5 py-1.5 text-xs"
-                    >
-                      {outfit.name} ({outfit.rarity})
-                    </SquishyButton>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Phụ kiện mắt & Cầm tay
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <SquishyButton
-                    variant={wardrobe.eyewearId === null ? "primary" : "ghost"}
-                    sound="pop"
-                    onClick={() =>
-                      setWardrobe((prev) => ({ ...prev, eyewearId: null }))
-                    }
-                    className="px-3 py-1.5 text-xs"
-                  >
-                    Bỏ kính
-                  </SquishyButton>
-                  {eyewearItems.map((item) => (
-                    <SquishyButton
-                      key={item.id}
-                      variant={
-                        wardrobe.eyewearId === item.id ? "primary" : "secondary"
-                      }
-                      sound="boop"
-                      onClick={() => {
-                        if (awakenedForm) setAwakenedForm(false);
-                        setWardrobe((prev) => ({
-                          ...prev,
-                          eyewearId: item.id,
-                        }));
-                      }}
-                      className="px-3 py-1.5 text-xs"
-                    >
-                      {item.name}
-                    </SquishyButton>
-                  ))}
-                  <SquishyButton
-                    variant={wardrobe.handheldId === null ? "primary" : "ghost"}
-                    sound="pop"
-                    onClick={() =>
-                      setWardrobe((prev) => ({ ...prev, handheldId: null }))
-                    }
-                    className="px-3 py-1.5 text-xs"
-                  >
-                    Tay không
-                  </SquishyButton>
-                  {handheldItems.map((item) => (
-                    <SquishyButton
-                      key={item.id}
-                      variant={
-                        wardrobe.handheldId === item.id
-                          ? "primary"
-                          : "secondary"
-                      }
-                      sound="boop"
-                      onClick={() => {
-                        if (awakenedForm) setAwakenedForm(false);
-                        setWardrobe((prev) => ({
-                          ...prev,
-                          handheldId: item.id,
-                        }));
-                      }}
-                      className="px-3 py-1.5 text-xs"
-                    >
-                      {item.name}
                     </SquishyButton>
                   ))}
                 </div>
@@ -482,10 +381,10 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
               <SquishyButton
                 variant="secondary"
                 sound="chime"
-                onClick={() => fireInteraction("give_snack")}
+                onClick={() => fireInteraction("praise")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Tặng {profile.favoriteFood}
+                Khen ngợi
               </SquishyButton>
               <SquishyButton
                 variant="ghost"
