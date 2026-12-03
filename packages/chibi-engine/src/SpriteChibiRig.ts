@@ -549,12 +549,13 @@ export class SpriteChibiRig {
       this.currentTexWidth = tex.width;
       this.currentTexHeight = tex.height;
       const geometry = this.meshPlane.geometry as PlaneGeometry;
-      geometry.build({
-        width: tex.width,
-        height: tex.height,
-        verticesX: 16,
-        verticesY: 22,
-      });
+      // Assign explicit dimensions before build() because PixiJS PlaneGeometry.build
+      // keeps existing width/height (`0` from Texture.EMPTY) via `??` nullish coalescing.
+      geometry.width = tex.width;
+      geometry.height = tex.height;
+      geometry.verticesX = 16;
+      geometry.verticesY = 22;
+      geometry.build({});
 
       const { buffer } = this.meshPlane.geometry.getAttribute("aPosition");
       this.restPositions = new Float32Array(buffer.data);

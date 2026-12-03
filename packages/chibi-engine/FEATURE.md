@@ -31,3 +31,4 @@
 - `2026-12-02`: Tối ưu hóa chống khựng: bỏ snap vị trí khi thả kéo (`handlePointerUp`), nội suy mượt mọi trục animation/nhìn theo chuột theo exponential damping, làm mượt `dt` jitter và giảm tần suất đẩy state lên React xuống 2Hz/on-change.
 - `2026-12-03`: Bổ sung 4 động tác độc quyền cho Bé #2 Luna Noctis (`starlight_cast`, `astrolabe_spin`, `tsun_hmph`, `awakened_eclipse_waltz`) trong `ActionChoreographer` kèm unit test.
 - `2026-12-03`: Mở rộng khung dùng chung cho mọi bé Chibi: 6 động tác chung mới (`stretch_yawn`, `shy_fidget`, `cheer_jump`, `study_focus`, `eat_nom`, `dislike_grimace`), 4 khe phụ kiện gồm `headwear` & cánh sau lưng (`starlight-wings`), cùng `setFeedHover`/`playGiftReaction`.
+- `2026-12-03`: Sửa lỗi hiển thị `MeshPlane` trong `SpriteChibiRig.syncTexture`: gán rõ `geometry.width` và `geometry.height` trước khi gọi `geometry.build({})` (tránh bị giữ kích thước `0x0` từ `Texture.EMPTY`).

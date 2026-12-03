@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { MeshPlane, Texture } from "pixi.js";
 import {
   computeBondProgress,
   evaluateGiftForChibi,
@@ -174,4 +175,26 @@ test("Shared Gift affinity & Bond level math computes x2 favorite, x0.5 disliked
   const prog = computeBondProgress(lv50Xp + 500, 50);
   assert.equal(prog.level, 50);
   assert.equal(prog.progressPct, 100);
+});
+
+test("MeshPlane initialized with Texture.EMPTY expands vertices cleanly after explicit dimension resize", () => {
+  const plane = new MeshPlane({
+    texture: Texture.EMPTY,
+    verticesX: 16,
+    verticesY: 22,
+  });
+  plane.autoResize = false;
+
+  const geometry = plane.geometry;
+  geometry.width = 512;
+  geometry.height = 512;
+  geometry.verticesX = 16;
+  geometry.verticesY = 22;
+  geometry.build({});
+
+  const data = geometry.getAttribute("aPosition").buffer.data;
+  const maxX = Math.max(...Array.from(data).filter((_, idx) => idx % 2 === 0));
+  const maxY = Math.max(...Array.from(data).filter((_, idx) => idx % 2 === 1));
+  assert.equal(maxX, 512);
+  assert.equal(maxY, 512);
 });
