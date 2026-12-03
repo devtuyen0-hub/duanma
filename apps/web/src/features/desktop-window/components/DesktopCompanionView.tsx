@@ -1,15 +1,19 @@
 "use client";
 
+import type { ChibiCharacterProfile } from "@mochimate/shared";
 import { Sparkles, Star } from "lucide-react";
 import { useState } from "react";
-import { MOCHI_BERRY_PROFILE } from "@/features/chibi-catalog/mochiBerry";
 import {
   ArtistChibiStage,
   type PendingActionPayload,
 } from "@/features/chibi-stage/components/ArtistChibiStage";
 import { SquishyButton } from "@/features/design-system/components/SquishyButton";
 
-export default function MochiBerryDesktopWindowPage() {
+export interface DesktopCompanionViewProps {
+  profile: ChibiCharacterProfile;
+}
+
+export function DesktopCompanionView({ profile }: DesktopCompanionViewProps) {
   const [awakenedForm, setAwakenedForm] = useState(true);
   const [autoIdle, setAutoIdle] = useState(true);
   const [pendingAction, setPendingAction] =
@@ -29,7 +33,7 @@ export default function MochiBerryDesktopWindowPage() {
       <div className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white/85 px-3 py-2 text-xs font-extrabold shadow-xs">
         <span className="flex items-center gap-1.5 text-[#d93d87]">
           <Sparkles className="h-3.5 w-3.5" />
-          {awakenedForm ? "Dạng 2D Thức Tỉnh" : "Dạng Chibi"}
+          {profile.name} • {awakenedForm ? "Dạng 2D Thức Tỉnh" : "Dạng Chibi"}
         </span>
 
         <button
@@ -43,9 +47,9 @@ export default function MochiBerryDesktopWindowPage() {
 
       <div className="my-2 w-full">
         <ArtistChibiStage
-          profile={MOCHI_BERRY_PROFILE}
+          profile={profile}
           wardrobe={{
-            outfitId: MOCHI_BERRY_PROFILE.outfits[0].id,
+            outfitId: profile.outfits[0].id,
             eyewearId: null,
             handheldId: null,
           }}
@@ -58,7 +62,7 @@ export default function MochiBerryDesktopWindowPage() {
 
       <div className="flex w-full flex-col gap-2 rounded-2xl bg-white/85 p-2.5 shadow-xs">
         <div className="flex flex-wrap justify-center gap-1.5">
-          {MOCHI_BERRY_PROFILE.exclusiveActions.map((act) => (
+          {profile.exclusiveActions.map((act) => (
             <SquishyButton
               key={act.id}
               variant={act.unlockedAtAwakening ? "primary" : "secondary"}

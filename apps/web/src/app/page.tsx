@@ -1,10 +1,22 @@
 "use client";
 
 import { APP_NAME, STARTER_SERIES } from "@mochimate/shared";
-import { Pause, Play, Shirt, Sparkles, Volume2, VolumeX } from "lucide-react";
+import {
+  Grid,
+  Pause,
+  Play,
+  Shirt,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { MOCHI_BERRY_PROFILE } from "@/features/chibi-catalog/mochiBerry";
+import {
+  CHIBI_CATALOG,
+  getChibisBySeries,
+  LUNA_NOCTIS_PROFILE,
+} from "@/features/chibi-catalog";
 import { ArtistChibiStage } from "@/features/chibi-stage/components/ArtistChibiStage";
 import { CuteModal } from "@/features/design-system/components/CuteModal";
 import { PastelCard } from "@/features/design-system/components/PastelCard";
@@ -15,6 +27,10 @@ export default function HomePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
+  const [featuredId, setFeaturedId] = useState(LUNA_NOCTIS_PROFILE.id);
+
+  const featuredProfile =
+    CHIBI_CATALOG.find((c) => c.id === featuredId) ?? LUNA_NOCTIS_PROFILE;
 
   const toggleSound = () => {
     const next = !muted;
@@ -37,7 +53,7 @@ export default function HomePage() {
           </span>
           <div>
             <p className="text-xs font-extrabold uppercase tracking-widest text-[#d93d87]">
-              Phase 2 • Bé #1 Mochi Berry Đã Ra Mắt
+              Phase 2 • Bé #2 Luna Noctis & Mochi Berry Đã Ra Mắt
             </p>
             <h1 className="text-2xl font-black tracking-tight">{APP_NAME}</h1>
           </div>
@@ -78,27 +94,32 @@ export default function HomePage() {
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl space-y-3">
             <span className="inline-block rounded-full bg-[#ffe6f3] px-3 py-1 text-xs font-extrabold text-[#d93d87]">
-              Pastel Anime 2D Chuẩn Họa Sĩ • Chơi Thử Ngay
+              Chibi Cel-Shaded & Manhwa 2D Thức Tỉnh • Đung Đưa Mượt Live2D
             </span>
             <h2 className="text-3xl font-black leading-tight md:text-4xl">
               Thế giới bạn đồng hành Chibi độc bản & biểu cảm đốn tim
             </h2>
             <p className="text-sm leading-relaxed text-[#7a627d] md:text-base">
-              Xoa đầu để bé vui bắn tim, véo má xem bé phồng má giận dỗi, hoặc
-              vào tủ đồ phối trang phục & phụ kiện riêng cho từng bé!
+              Xoa đầu để bé vui bắn tim, véo má xem phản ứng tsundere phồng má,
+              đổi trang phục & cày cấp mở khóa dạng 2D thả ra Desktop!
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/chibi/mochi-berry">
+            <div className="flex flex-wrap gap-2.5 pt-2">
+              <Link href="/collections">
                 <SquishyButton variant="primary" sound="chime">
-                  <Shirt className="h-4 w-4" /> Tủ Đồ & 7 Biểu Cảm Mochi Berry
+                  <Grid className="h-4 w-4" /> Bộ Sưu Tập Theo Phân Hệ
+                </SquishyButton>
+              </Link>
+              <Link href={`/chibi/${featuredProfile.id}`}>
+                <SquishyButton variant="secondary" sound="chime">
+                  <Shirt className="h-4 w-4" /> Vào Tủ Đồ {featuredProfile.name}
                 </SquishyButton>
               </Link>
               <SquishyButton
-                variant="secondary"
+                variant="ghost"
                 sound="boop"
                 onClick={() => setModalOpen(true)}
               >
-                <Sparkles className="h-4 w-4" /> Mở CuteModal
+                <Sparkles className="h-4 w-4" /> CuteModal
               </SquishyButton>
               <Link href="/dev/engine-lab">
                 <SquishyButton variant="ghost" sound="pop">
@@ -108,11 +129,27 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="w-full shrink-0 md:w-[340px]">
+          <div className="flex w-full shrink-0 flex-col gap-2 md:w-[340px]">
+            <div className="flex justify-center gap-1.5">
+              {CHIBI_CATALOG.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setFeaturedId(item.id)}
+                  className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
+                    featuredProfile.id === item.id
+                      ? "bg-[#d93d87] text-white shadow-xs"
+                      : "bg-[#f8eff9] text-[#6b536e] hover:bg-[#ffe6f3]"
+                  }`}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
             <ArtistChibiStage
-              profile={MOCHI_BERRY_PROFILE}
+              profile={featuredProfile}
               wardrobe={{
-                outfitId: "cafe-maid",
+                outfitId: featuredProfile.outfits[0].id,
                 eyewearId: null,
                 handheldId: null,
               }}
@@ -123,18 +160,36 @@ export default function HomePage() {
       </PastelCard>
 
       <section className="space-y-4">
-        <h3 className="text-lg font-extrabold">3 Phân Hệ Khởi Đầu Đã Chốt</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-extrabold">3 Phân Hệ Khởi Đầu Đã Chốt</h3>
+          <Link
+            href="/collections"
+            className="text-xs font-extrabold text-[#d93d87] hover:underline"
+          >
+            Xem toàn bộ phòng phân hệ →
+          </Link>
+        </div>
         <div className="grid gap-4 md:grid-cols-3">
-          {STARTER_SERIES.map((series) => (
-            <PastelCard key={series.slug} interactive>
-              <div
-                className="mb-3 h-2 w-12 rounded-full"
-                style={{ backgroundColor: series.accentColor }}
-              />
-              <h4 className="text-lg font-black">{series.name}</h4>
-              <p className="mt-1 text-sm text-[#7a627d]">{series.tagline}</p>
-            </PastelCard>
-          ))}
+          {STARTER_SERIES.map((series) => {
+            const count = getChibisBySeries(series.slug).length;
+            return (
+              <Link key={series.slug} href={`/collections/${series.slug}`}>
+                <PastelCard interactive className="h-full">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div
+                      className="h-2 w-12 rounded-full"
+                      style={{ backgroundColor: series.accentColor }}
+                    />
+                    <span className="rounded-full bg-[#fff4fa] px-2.5 py-0.5 text-[10px] font-extrabold text-[#d93d87]">
+                      {count > 0 ? `${count} bé` : "Sắp ra mắt"}
+                    </span>
+                  </div>
+                  <h4 className="text-lg font-black">{series.name}</h4>
+                  <p className="mt-1 text-sm text-[#7a627d]">{series.tagline}</p>
+                </PastelCard>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

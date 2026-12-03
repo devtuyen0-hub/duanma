@@ -1,17 +1,5 @@
-import type { ChibiCharacterProfile, ChibiEmotion } from "@mochimate/shared";
-
-function buildOutfitSprites(basePath: string): Record<ChibiEmotion | "blink", string> {
-  return {
-    neutral: `${basePath}/neutral.png`,
-    happy: `${basePath}/happy.png`,
-    shy: `${basePath}/shy.png`,
-    teary: `${basePath}/teary.png`,
-    pout: `${basePath}/pout.png`,
-    surprised: `${basePath}/surprised.png`,
-    sleepy: `${basePath}/sleepy.png`,
-    blink: `${basePath}/blink.png`,
-  };
-}
+import type { ChibiCharacterProfile } from "@mochimate/shared";
+import { buildOutfitSprites } from "./utils";
 
 export const MOCHI_BERRY_PROFILE: ChibiCharacterProfile = {
   id: "mochi-berry",

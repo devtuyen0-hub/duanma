@@ -90,3 +90,32 @@ test("ActionChoreographer plays exclusive and universal actions and completes cl
   assert.equal(completed, "bunny_high_hop");
   assert.equal(choreo.getActiveAction(), null);
 });
+
+test("ActionChoreographer executes Luna Noctis exclusive starlight_cast & tsun_hmph moves", () => {
+  const choreo = new ActionChoreographer();
+
+  choreo.play("starlight_cast", 1.0);
+  let sawStars = false;
+  let sawHappy = false;
+  for (let i = 0; i < 60; i++) {
+    const res = choreo.step(0.02, false);
+    if (res.frame.burstKind === "stars") sawStars = true;
+    if (res.frame.suggestEmotion === "happy") sawHappy = true;
+  }
+  assert.equal(sawStars, true);
+  assert.equal(sawHappy, true);
+  assert.equal(choreo.getActiveAction(), null);
+
+  choreo.play("tsun_hmph", 1.0);
+  let sawPout = false;
+  let sawShyEnding = false;
+  for (let i = 0; i < 60; i++) {
+    const res = choreo.step(0.02, false);
+    if (res.frame.suggestEmotion === "pout") sawPout = true;
+    if (res.frame.suggestEmotion === "shy" && res.frame.burstKind === "hearts") {
+      sawShyEnding = true;
+    }
+  }
+  assert.equal(sawPout, true);
+  assert.equal(sawShyEnding, true);
+});

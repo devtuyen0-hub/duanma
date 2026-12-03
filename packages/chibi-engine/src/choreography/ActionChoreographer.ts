@@ -87,9 +87,9 @@ export class ActionChoreographer {
     const t = Math.min(1, this.elapsed / this.duration);
     const frame = this.sampleAction(this.activeAction, t);
 
-    if (!this.burstFired && t >= 0.25) {
+    if (!this.burstFired && t >= 0.25 && frame.burstKind !== null) {
       this.burstFired = true;
-    } else if (this.burstFired) {
+    } else {
       frame.burstKind = null;
     }
 
@@ -238,6 +238,53 @@ export class ActionChoreographer {
         frame.skirtFlare = 1.1 * env;
         frame.swayBoost = 3.0;
         frame.suggestEmotion = "happy";
+        frame.burstKind = "stars";
+        break;
+      }
+      // Luna Noctis Exclusive Signature Moves (Arcana Club)
+      case "starlight_cast": {
+        const env = Math.sin(t * Math.PI);
+        const pulse = Math.sin(t * Math.PI * 3);
+        frame.offsetY = -26 * env;
+        frame.leanX = -1.1 * Math.sin(t * Math.PI * 2);
+        frame.tiltRad = -0.09 * env + pulse * 0.04;
+        frame.skirtFlare = 0.85 * env;
+        frame.swayBoost = 2.8;
+        frame.suggestEmotion = "happy";
+        frame.burstKind = "stars";
+        break;
+      }
+      case "astrolabe_spin": {
+        const spin = Math.cos(t * Math.PI * 2);
+        const env = Math.sin(t * Math.PI);
+        frame.scaleX = Math.sign(spin || 1) * Math.max(0.16, Math.abs(spin));
+        frame.offsetY = -32 * env;
+        frame.skirtFlare = 1.25 * env;
+        frame.swayBoost = 2.9;
+        frame.suggestEmotion = "surprised";
+        frame.burstKind = "stars";
+        break;
+      }
+      case "tsun_hmph": {
+        const env = Math.sin(t * Math.PI);
+        frame.leanX = 1.3 * env;
+        frame.tiltRad = 0.14 * env;
+        frame.offsetX = 12 * env;
+        frame.scaleY = 1 - 0.04 * env;
+        frame.swayBoost = 1.6;
+        frame.suggestEmotion = t > 0.6 ? "shy" : "pout";
+        frame.burstKind = t > 0.6 ? "hearts" : null;
+        break;
+      }
+      case "awakened_eclipse_waltz": {
+        const wave = Math.sin(t * Math.PI * 2);
+        const env = Math.sin(t * Math.PI);
+        frame.leanX = wave * 1.25 * env;
+        frame.tiltRad = wave * 0.065 * env;
+        frame.offsetY = -18 * env - Math.sin(t * Math.PI * 4) * 5 * env;
+        frame.skirtFlare = 1.15 * env;
+        frame.swayBoost = 3.2;
+        frame.suggestEmotion = "shy";
         frame.burstKind = "stars";
         break;
       }

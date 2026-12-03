@@ -33,3 +33,11 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 
 ### Fixed & Optimized
 - Tối ưu hóa chuyển động chống khựng (`SpriteChibiRig`, `SquashStretch`, `SpriteStageController`): bỏ reset vị trí tức thời khi thả kéo, thêm exponential blending cho `ActionPoseFrame`/con trỏ chuột, làm mượt `dt` jitter và giảm re-render React khi PixiJS chạy 60fps.
+
+## [0.4.0-phase2-chibi2] - 2026-12-03
+### Added
+- Hoàn thiện **Bé #2: Luna Noctis** (Phân hệ Arcana Club, tính cách `tsundere`, rarity `SSR`) theo chuẩn Manhwa 2D & Chibi cel-shaded da trắng hồng Hàn Quốc đã được duyệt:
+  - 2 bộ trang phục rời (`academy` Pearl Ivory/Gold & `lounge` Lilac Cardigan) x 8 biểu cảm tách nền RGBA trong suốt.
+  - Dạng Thức Tỉnh 2D Manhwa (`awakened-2d.png`) và 4 động tác độc quyền (`starlight_cast`, `astrolabe_spin`, `tsun_hmph`, `awakened_eclipse_waltz`) trong `ActionChoreographer`.
+- Xây dựng hệ thống duyệt **Bộ Sưu Tập Tách Riêng Phân Hệ** (`/collections` & `/collections/[series]`) không nhồi nhét nhiều nhân vật chung một màn hình.
+- Tái cấu trúc trang chi tiết & cửa sổ Desktop nổi sang route động dùng chung (`/chibi/[id]` & `/desktop-window/[id]`, `ChibiDetailView`, `DesktopCompanionView`), loại bỏ lặp code.

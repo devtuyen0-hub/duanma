@@ -3,6 +3,7 @@
 import type { EmotionSnapshot } from "@mochimate/chibi-engine";
 import {
   UNIVERSAL_ACTIONS,
+  type ChibiCharacterProfile,
   type ChibiEmotion,
   type EquippedWardrobe,
   type InteractionType,
@@ -19,7 +20,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { MOCHI_BERRY_PROFILE } from "@/features/chibi-catalog/mochiBerry";
+import {
+  getChibiCatalogNumber,
+  getSeriesMetadata,
+} from "@/features/chibi-catalog";
 import {
   ArtistChibiStage,
   type PendingActionPayload,
@@ -38,9 +42,13 @@ const EMOTIONS: { id: ChibiEmotion; label: string }[] = [
   { id: "sleepy", label: "Ngái ngủ 😴" },
 ];
 
-export default function MochiBerryPage() {
+export interface ChibiDetailViewProps {
+  profile: ChibiCharacterProfile;
+}
+
+export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
   const [wardrobe, setWardrobe] = useState<EquippedWardrobe>({
-    outfitId: MOCHI_BERRY_PROFILE.outfits[0].id,
+    outfitId: profile.outfits[0].id,
     eyewearId: null,
     handheldId: null,
   });
@@ -58,8 +66,11 @@ export default function MochiBerryPage() {
     useState<PendingActionPayload | null>(null);
   const [snapshot, setSnapshot] = useState<EmotionSnapshot | null>(null);
 
-  const maxLevel = MOCHI_BERRY_PROFILE.awakening.maxBondLevel;
+  const seriesMeta = getSeriesMetadata(profile.series);
+  const orderNumber = getChibiCatalogNumber(profile.id);
+  const maxLevel = profile.awakening.maxBondLevel;
   const awakeningUnlocked = bondLevel >= maxLevel;
+  const desktopRoute = `/desktop-window/${profile.id}`;
 
   const fireInteraction = (type: InteractionType) => {
     setForcedEmotion(null);
@@ -80,15 +91,13 @@ export default function MochiBerryPage() {
   };
 
   const handlePopoutDesktop = async () => {
-    const mode = await openFloatingDesktopWindow("/desktop-window/mochi-berry");
+    const mode = await openFloatingDesktopWindow(desktopRoute);
     if (mode === "document-pip") {
       setDesktopNotice(
         "Đã thả cửa sổ nổi Always-on-Top ra màn hình Desktop! Bạn có thể thu nhỏ tab này và làm việc khác."
       );
     } else if (mode === "popup") {
-      setDesktopNotice(
-        "Đã mở cửa sổ nổi dạng Popup (/desktop-window/mochi-berry)."
-      );
+      setDesktopNotice(`Đã mở cửa sổ nổi dạng Popup (${desktopRoute}).`);
     } else {
       setDesktopNotice(
         "Trình duyệt đang chặn cửa sổ bật lên. Hãy cho phép Popup hoặc dùng Chrome/Edge để thả ra Desktop."
@@ -96,32 +105,34 @@ export default function MochiBerryPage() {
     }
   };
 
-  const eyewearItems = MOCHI_BERRY_PROFILE.accessories.filter(
-    (a) => a.slot === "eyewear"
-  );
-  const handheldItems = MOCHI_BERRY_PROFILE.accessories.filter(
-    (a) => a.slot === "handheld"
-  );
+  const eyewearItems = profile.accessories.filter((a) => a.slot === "eyewear");
+  const handheldItems = profile.accessories.filter((a) => a.slot === "handheld");
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-5 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href="/"
+            href={`/collections/${profile.series}`}
             className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-4 w-4" /> Trang chủ
+            <ArrowLeft className="h-4 w-4" />{" "}
+            {seriesMeta?.name ?? "Bộ Sưu Tập"}
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-2 text-xs font-bold text-[#7a627d] hover:bg-white"
+          >
+            Trang chủ
           </Link>
           <div>
             <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Bé #1 • Sugar Café • {MOCHI_BERRY_PROFILE.rarity}
+              Bé #{orderNumber} • {seriesMeta?.name ?? profile.series} •{" "}
+              {profile.rarity}
             </p>
             <h1 className="text-2xl font-black">
-              {MOCHI_BERRY_PROFILE.name} —{" "}
-              {awakenedForm
-                ? MOCHI_BERRY_PROFILE.awakening.title2D
-                : MOCHI_BERRY_PROFILE.title}
+              {profile.name} —{" "}
+              {awakenedForm ? profile.awakening.title2D : profile.title}
             </h1>
           </div>
         </div>
@@ -131,7 +142,7 @@ export default function MochiBerryPage() {
         <div className="flex flex-col gap-4">
           <PastelCard className="flex flex-col justify-between gap-4">
             <ArtistChibiStage
-              profile={MOCHI_BERRY_PROFILE}
+              profile={profile}
               wardrobe={wardrobe}
               awakenedForm={awakenedForm}
               autoIdle={autoIdle}
@@ -143,9 +154,7 @@ export default function MochiBerryPage() {
 
             <div className="space-y-2 rounded-2xl bg-[#fff4fa] p-4 text-xs text-[#6b536e]">
               <p className="font-bold text-[#3c2a3e]">
-                {awakenedForm
-                  ? MOCHI_BERRY_PROFILE.awakening.bio2D
-                  : MOCHI_BERRY_PROFILE.bio}
+                {awakenedForm ? profile.awakening.bio2D : profile.bio}
               </p>
               <div className="flex flex-wrap gap-4 pt-1 font-extrabold">
                 <span>
@@ -157,7 +166,7 @@ export default function MochiBerryPage() {
                 <span>
                   Món tủ:{" "}
                   <strong className="text-[#d93d87]">
-                    {MOCHI_BERRY_PROFILE.favoriteFood}
+                    {profile.favoriteFood}
                   </strong>
                 </span>
               </div>
@@ -272,10 +281,10 @@ export default function MochiBerryPage() {
             <div className="space-y-3 text-xs">
               <div>
                 <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Động tác Độc Quyền của Mochi Berry
+                  Động tác Độc Quyền của {profile.name}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {MOCHI_BERRY_PROFILE.exclusiveActions.map((act) => {
+                  {profile.exclusiveActions.map((act) => {
                     const locked =
                       Boolean(act.unlockedAtAwakening) && !awakeningUnlocked;
                     return (
@@ -343,7 +352,7 @@ export default function MochiBerryPage() {
                   Bộ trang phục chính {awakenedForm ? "(Đang ở dạng 2D)" : ""}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {MOCHI_BERRY_PROFILE.outfits.map((outfit) => (
+                  {profile.outfits.map((outfit) => (
                     <SquishyButton
                       key={outfit.id}
                       variant={
@@ -476,7 +485,7 @@ export default function MochiBerryPage() {
                 onClick={() => fireInteraction("give_snack")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Tặng trà sữa
+                Tặng {profile.favoriteFood}
               </SquishyButton>
               <SquishyButton
                 variant="ghost"

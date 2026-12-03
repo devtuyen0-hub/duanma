@@ -1,6 +1,6 @@
 # Tên Chức Năng: Chibi Engine Core (`@mochimate/chibi-engine`)
-- **Trạng thái:** `DONE` (100% phạm vi Phase 1)
-- **Cập nhật lần cuối:** 2026-12-02
+- **Trạng thái:** `DONE` (100% phạm vi Phase 1 + mở rộng Phase 2)
+- **Cập nhật lần cuối:** 2026-12-03
 
 ## 1. Chức năng này làm gì?
 Động cơ WebGL (PixiJS v8) chạy 60fps lắp ráp từng bé Chibi tách lớp, tính vật lý lò xo (`SpringBone`), co giãn (`SquashStretch`), khuôn mặt độc bản (`FaceComposer`, `EyeRig`, `MouthRig`, `CheekDeformer`, `TearAndSweatFX`) và bộ não cảm xúc 7 trạng thái (`EmotionManager`, `PersonalityMatrix`, `InteractionDetector`).
@@ -29,3 +29,4 @@
 - `2026-12-02`: Bổ sung `SpriteChibiRig` & `SpriteStageController` cho pipeline Chibi vẽ tay chuẩn họa sĩ anime + khe mặc đồ rời.
 - `2026-12-02`: Nâng cấp `SpriteChibiRig` dùng lưới biến dạng mềm `MeshPlane` (Live2D sway), thêm `ActionChoreographer` (5 hành động chung + động tác độc quyền từng bé + tự động diễn), và hỗ trợ Dạng Thức Tỉnh 2D Max Level.
 - `2026-12-02`: Tối ưu hóa chống khựng: bỏ snap vị trí khi thả kéo (`handlePointerUp`), nội suy mượt mọi trục animation/nhìn theo chuột theo exponential damping, làm mượt `dt` jitter và giảm tần suất đẩy state lên React xuống 2Hz/on-change.
+- `2026-12-03`: Bổ sung 4 động tác độc quyền cho Bé #2 Luna Noctis (`starlight_cast`, `astrolabe_spin`, `tsun_hmph`, `awakened_eclipse_waltz`) trong `ActionChoreographer` kèm unit test.
