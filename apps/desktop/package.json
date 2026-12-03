@@ -1,0 +1,24 @@
+{
+  "name": "@mochimate/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/main.cjs",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "dev": "node esbuild.config.mjs && electron dist/main.cjs",
+    "start": "electron dist/main.cjs"
+  },
+  "dependencies": {
+    "@mochimate/chibi-engine": "workspace:*",
+    "@mochimate/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.18",
+    "electron": "^35.2.1",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.3"
+  }
+}

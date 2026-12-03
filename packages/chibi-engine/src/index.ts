@@ -29,3 +29,15 @@ export { TearAndSweatFX } from "./face/TearAndSweatFX.js";
 export { ParticleEmitter } from "./fx/ParticleEmitter.js";
 export { SpringBone, type SpringBoneOptions } from "./physics/SpringBone.js";
 export { SquashStretch } from "./physics/SquashStretch.js";
+export {
+  ShimejiPetAgent,
+  type ShimejiBounds,
+  type ShimejiSnapshot,
+  type ShimejiState,
+} from "./shimeji/ShimejiPetAgent.js";
+export {
+  drawLayeredShimejiPet,
+  loadShimejiFormAssets,
+  type DrawShimejiPetOptions,
+  type LoadedShimejiForm,
+} from "./shimeji/CanvasShimejiRenderer.js";

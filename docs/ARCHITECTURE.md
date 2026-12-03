@@ -15,11 +15,12 @@ mochimate/
 ├── docs/                       # Tài liệu tổng thể & bảng tiến độ toàn dự án
 ├── scripts/                    # Công cụ kiểm tra chất lượng & Living Docs
 ├── apps/
-│   └── web/                    # Next.js App Router + Tailwind + Motion + PixiJS
-│       └── src/features/       # Mỗi thư mục chức năng bắt buộc có FEATURE.md
+│   ├── web/                    # Next.js App Router + Tailwind + Motion + PixiJS
+│   │   └── src/features/       # Mỗi thư mục chức năng bắt buộc có FEATURE.md
+│   └── desktop/                # Electron Transparent Always-on-Top Shimeji Overlay
 ├── packages/
-│   ├── chibi-engine/           # Engine PixiJS (Rig, SpringBone, FaceKit, Emotion)
-│   └── shared/                 # Types, constants, catalog schemas dùng chung
+│   ├── chibi-engine/           # Engine PixiJS & Shimeji AI/Physics dùng chung
+│   └── shared/                 # Types, catalog, gifts, constants dùng chung
 └── prisma/                     # Database Schema (Supabase Postgres - Phase 5)
 ```
 

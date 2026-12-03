@@ -59,3 +59,12 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
   - Nâng cấp `SpriteChibiRig` (kèm `AccessoryDrawer`) với 3 lò xo vật lý độc lập (`swaySpring`, `headTiltSpring`, `crownSpring`), cổ nghiêng đầu theo chuột, tai/mũ nảy trễ và vật thể phép thuật bay lơ lửng độc lập.
 - **Sửa lỗi cửa sổ đen 2D / Desktop PiP:**
   - Cập nhật `openFloatingDesktopWindow` render trực tiếp Canvas 2D đa lớp trong `Document Picture-in-Picture` (thay cho `<iframe src>` trên `about:blank` hay bị đen khung trên Chrome Windows), giữ nút mở Popup WebGL rời và sửa ẩn/hiện phụ kiện Chibi khi mở thẳng Dạng 2D.
+
+## [0.6.0-shimeji-desktop] - 2026-12-04
+### Added
+- **Ứng Dụng Desktop Shimeji Thật Trên Windows (`@mochimate/desktop`):**
+  - App Electron (`apps/desktop`) với cửa sổ phủ toàn màn hình làm việc (`workArea`) **trong suốt, không viền, luôn nổi (`screen-saver`) và tự xuyên chuột (`setIgnoreMouseEvents(true, { forward: true })`)** ở vùng trống.
+  - Hỗ trợ thả nhiều bé cùng lúc (`Mochi Berry` & `Luna Noctis`), đi dạo trên thanh Taskbar Windows, leo cạnh màn hình, ngồi nghỉ, ngủ `Zzz`, cầm kéo & quăng nảy theo trọng lực, menu chuột phải trên bé và `System Tray`.
+- **Shimeji AI & Physics Dùng Chung (`@mochimate/chibi-engine`) & Sân Tập Web (`/shimeji`):**
+  - Tạo `ShimejiPetAgent` & `CanvasShimejiRenderer` trong `packages/chibi-engine` (kèm unit test) và trang `/shimeji` kèm cầu nối HTTP cục bộ (`127.0.0.1:47831`) để gọi bé từ Web ra Desktop.
+  - Đưa `CHIBI_CATALOG` dùng chung lên `@mochimate/shared` (`packages/shared/src/catalog.ts`) tránh lặp dữ liệu giữa Web và Desktop.

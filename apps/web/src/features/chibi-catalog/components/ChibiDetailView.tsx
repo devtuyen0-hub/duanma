@@ -14,6 +14,7 @@ import {
   Coffee,
   Gift,
   Heart,
+  Monitor,
   Play,
   Sparkles,
   Star,
@@ -184,6 +185,11 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Link href="/shimeji">
+            <SquishyButton variant="secondary" sound="chime" className="text-xs">
+              <Monitor className="h-3.5 w-3.5" /> Shimeji Desktop
+            </SquishyButton>
+          </Link>
           <Link href="/room">
             <SquishyButton variant="secondary" sound="chime" className="text-xs">
               <Coffee className="h-3.5 w-3.5" /> Phòng Lofi & Pomodoro

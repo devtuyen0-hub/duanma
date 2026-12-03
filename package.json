@@ -5,6 +5,7 @@
   "packageManager": "pnpm@12.4.2",
   "scripts": {
     "dev": "turbo run dev",
+    "desktop": "pnpm --filter @mochimate/desktop dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

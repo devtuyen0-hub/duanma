@@ -11,6 +11,7 @@ import {
   ActionChoreographer,
   EmotionManager,
   InteractionDetector,
+  ShimejiPetAgent,
   SpringBone,
   SquashStretch,
   resolvePersonalityReaction,
@@ -197,4 +198,28 @@ test("MeshPlane initialized with Texture.EMPTY expands vertices cleanly after ex
   const maxY = Math.max(...Array.from(data).filter((_, idx) => idx % 2 === 1));
   assert.equal(maxX, 512);
   assert.equal(maxY, 512);
+});
+
+test("ShimejiPetAgent walks within workArea bounds, supports drag-throw gravity & floor landing", () => {
+  const pet = new ShimejiPetAgent("tsundere", { width: 800, height: 600, floorY: 600 }, 400, 600);
+  pet.commandAction("walk");
+  for (let i = 0; i < 60; i++) {
+    pet.step(0.016);
+  }
+  assert.ok(pet.x >= 60 && pet.x <= 740);
+
+  // Pick up and throw across screen
+  pet.startDrag(400, 560);
+  assert.equal(pet.state, "drag");
+  pet.moveDrag(460, 220, 0.016);
+  pet.moveDrag(520, 180, 0.016);
+  pet.releaseDrag();
+  assert.equal(pet.state, "fall");
+
+  // Step until gravity lands her smoothly back onto taskbar floor
+  for (let i = 0; i < 240; i++) {
+    pet.step(0.016);
+  }
+  assert.ok(Math.abs(pet.y - 600) < 2, `Expected floor landing near 600, got ${pet.y}`);
+  assert.notEqual(pet.state, "fall");
 });

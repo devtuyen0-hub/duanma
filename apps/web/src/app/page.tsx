@@ -5,6 +5,7 @@ import {
   Coffee,
   Gift,
   Grid,
+  Monitor,
   Pause,
   Play,
   Shirt,
@@ -119,6 +120,11 @@ export default function HomePage() {
               <Link href="/room">
                 <SquishyButton variant="secondary" sound="chime">
                   <Coffee className="h-4 w-4" /> Phòng Lofi & Pomodoro
+                </SquishyButton>
+              </Link>
+              <Link href="/shimeji">
+                <SquishyButton variant="secondary" sound="chime">
+                  <Monitor className="h-4 w-4" /> Shimeji Desktop
                 </SquishyButton>
               </Link>
               <Link href="/gacha">

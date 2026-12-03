@@ -1,6 +1,6 @@
 # Bảng Tiến Độ Tổng Thể — MochiMate
 
-> Cập nhật lần cuối: `2026-12-03`
+> Cập nhật lần cuối: `2026-12-04`
 > Quy trình: `PLANNED` -> `IN_PROGRESS` -> `TESTING` -> `DONE` (hoặc `NEEDS_UPDATE`)
 
 ## 1. Tiến Độ Theo Phase
@@ -29,6 +29,7 @@
 | Quà Vector & Hảo Cảm (`gifts-and-bond`) | `apps/web/src/features/gifts-and-bond/FEATURE.md` | `DONE` | 100% |
 | Tủ Đồ 4 Khe (`wardrobe`) | `apps/web/src/features/wardrobe/FEATURE.md` | `DONE` | 100% |
 | Phòng Lofi & Hộp Mù (`lofi-room`) | `apps/web/src/features/lofi-room/FEATURE.md` | `DONE` | 100% |
+| Shimeji Desktop (`shimeji` + `apps/desktop`) | `apps/web/src/features/shimeji/FEATURE.md` | `DONE` | 100% |
 | Cửa Sổ Desktop & Thức Tỉnh 2D | `apps/web/src/features/desktop-window/FEATURE.md` | `DONE` | 100% |
 
 ## 3. Danh Sách Chibi Đã Sản Xuất (Quy tắc: Xong 1 bé mới làm bé tiếp theo)
