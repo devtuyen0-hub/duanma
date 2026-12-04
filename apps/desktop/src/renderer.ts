@@ -2,12 +2,14 @@ import {
   ShimejiPetAgent,
   drawLayeredShimejiPet,
   loadShimejiFormAssets,
+  resolvePersonalityReaction,
   type LoadedShimejiForm,
 } from "@mochimate/chibi-engine";
 import {
   CHIBI_CATALOG,
   getChibiProfileById,
   type ChibiCharacterProfile,
+  type EquippedWardrobe,
 } from "@mochimate/shared";
 import type { ContextMenuPetInfo, DesktopShimejiCommand } from "./preload.js";
 
@@ -24,7 +26,7 @@ declare global {
 interface DesktopPetInstance {
   instanceId: string;
   profile: ChibiCharacterProfile;
-  outfitId: string;
+  wardrobe: EquippedWardrobe;
   awakenedForm: boolean;
   agent: ShimejiPetAgent;
   chibiForms: Map<string, LoadedShimejiForm>;
@@ -89,7 +91,12 @@ async function spawnPet(
   const instance: DesktopPetInstance = {
     instanceId: `pet-${nextPetSeq++}`,
     profile,
-    outfitId: chosenOutfitId,
+    wardrobe: {
+      outfitId: chosenOutfitId,
+      headwearId: null,
+      eyewearId: null,
+      handheldId: null,
+    },
     awakenedForm,
     agent,
     chibiForms: new Map(),
@@ -176,7 +183,7 @@ window.addEventListener("pointerdown", (e) => {
         chibiId: hit.profile.id,
         chibiName: hit.profile.name,
         awakenedForm: hit.awakenedForm,
-        outfitId: hit.outfitId,
+        outfitId: hit.wardrobe.outfitId,
         outfits: hit.profile.outfits.map((o) => ({ id: o.id, name: o.name })),
         totalPets: pets.length,
       });
@@ -202,7 +209,11 @@ window.addEventListener("pointerup", (e) => {
   draggingPet = null;
   released.agent.releaseDrag();
   if (!dragMoved) {
-    released.agent.triggerPet();
+    const reaction = resolvePersonalityReaction(
+      released.profile.trait,
+      "pet_head"
+    );
+    released.agent.triggerPet(reaction.dialogueHint);
   }
   const hit = hitTestPet(e.clientX, e.clientY);
   hoveredPetId = hit ? hit.instanceId : null;
@@ -224,7 +235,7 @@ window.mochimateDesktop.onCommand((cmd) => {
     const target = pets.find((p) => p.instanceId === cmd.instanceId);
     if (target) {
       target.awakenedForm = false;
-      target.outfitId = cmd.outfitId;
+      target.wardrobe = { ...target.wardrobe, outfitId: cmd.outfitId };
       target.agent.triggerPet();
     }
   } else if (cmd.type === "pet-action") {
@@ -263,11 +274,14 @@ function loop(now: number) {
 
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
+  const peers = pets.map((p) => ({ agent: p.agent, name: p.profile.name }));
+
   for (const pet of pets) {
+    pet.agent.stepSocialAwareness(peers, dt);
     const snap = pet.agent.step(dt);
     const form = pet.awakenedForm
       ? pet.awakenedFormAssets
-      : pet.chibiForms.get(pet.outfitId);
+      : pet.chibiForms.get(pet.wardrobe.outfitId);
 
     drawLayeredShimejiPet(ctx, form, {
       snapshot: snap,
@@ -275,6 +289,9 @@ function loop(now: number) {
       elapsedSec,
       isHovered: hoveredPetId === pet.instanceId,
       showShadow: true,
+      profile: pet.profile,
+      wardrobe: pet.wardrobe,
+      isAwakened: pet.awakenedForm,
     });
   }
 

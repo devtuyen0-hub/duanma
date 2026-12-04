@@ -1,6 +1,10 @@
-import type {
-  ChibiEmotion,
-  LayeredSpriteAssets,
+import {
+  UNIVERSAL_ACCESSORIES,
+  type AccessoryPreset,
+  type ChibiCharacterProfile,
+  type ChibiEmotion,
+  type EquippedWardrobe,
+  type LayeredSpriteAssets,
 } from "@mochimate/shared";
 import type { ShimejiSnapshot } from "./ShimejiPetAgent.js";
 
@@ -80,6 +84,156 @@ export interface DrawShimejiPetOptions {
   elapsedSec: number;
   isHovered?: boolean;
   showShadow?: boolean;
+  profile?: ChibiCharacterProfile;
+  wardrobe?: EquippedWardrobe;
+  isAwakened?: boolean;
+}
+
+function drawCanvasStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rOuter: number,
+  rInner: number
+) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? rOuter : rInner;
+    const a = -Math.PI / 2 + (Math.PI / 5) * i;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function drawCanvasAccessorySlot(
+  ctx: CanvasRenderingContext2D,
+  item: AccessoryPreset,
+  layer: "back" | "head" | "hand"
+) {
+  ctx.save();
+  if (layer === "back" && item.styleKey === "starlight-wings") {
+    const wy = -104;
+    ctx.fillStyle = "rgba(254, 243, 255, 0.92)";
+    ctx.strokeStyle = "#c084fc";
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = "round";
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(s * 22, wy);
+      ctx.lineTo(s * 96, wy - 52);
+      ctx.lineTo(s * 86, wy - 10);
+      ctx.lineTo(s * 98, wy + 12);
+      ctx.lineTo(s * 72, wy + 30);
+      ctx.lineTo(s * 26, wy + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (layer === "head") {
+    const eyeY = -148;
+    const headTopY = -224;
+    if (item.styleKey === "round-glasses") {
+      ctx.strokeStyle = "#d9779b";
+      ctx.lineWidth = 2.6;
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      for (const cx of [-23, 23]) {
+        ctx.beginPath();
+        ctx.arc(cx, eyeY, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-6, eyeY);
+      ctx.quadraticCurveTo(0, eyeY - 3, 6, eyeY);
+      ctx.stroke();
+    } else if (item.styleKey === "star-sunglasses") {
+      ctx.fillStyle = "rgba(255, 142, 196, 0.48)";
+      ctx.strokeStyle = "#f43f97";
+      ctx.lineWidth = 2.2;
+      for (const cx of [-24, 24]) {
+        drawCanvasStar(ctx, cx, eyeY, 17, 7);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (item.styleKey === "ribbon-beret") {
+      ctx.fillStyle = "#f9a8d4";
+      ctx.strokeStyle = "#4b344d";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(-10, headTopY + 12, 42, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (item.styleKey === "cozy-headphones") {
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, headTopY + 58, 68, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = "#fff5fa";
+        ctx.strokeStyle = "#4b344d";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(s * 66 - 9, headTopY + 52, 18, 32, 8);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (item.styleKey === "angel-halo") {
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.ellipse(0, headTopY - 14, 34, 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (item.styleKey === "mini-crown") {
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-22, headTopY + 14);
+      ctx.lineTo(-18, headTopY - 8);
+      ctx.lineTo(-7, headTopY + 4);
+      ctx.lineTo(0, headTopY - 14);
+      ctx.lineTo(7, headTopY + 4);
+      ctx.lineTo(18, headTopY - 8);
+      ctx.lineTo(22, headTopY + 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (layer === "hand") {
+    const hx = 56;
+    const hy = -72;
+    if (item.styleKey === "boba-cup") {
+      ctx.fillStyle = "#ffd1e6";
+      ctx.strokeStyle = "#4b344d";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(hx - 10, hy - 14);
+      ctx.lineTo(hx + 10, hy - 14);
+      ctx.lineTo(hx + 7, hy + 14);
+      ctx.lineTo(hx - 7, hy + 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ff63ac";
+      ctx.fillRect(hx - 1.5, hy - 26, 3, 12);
+    } else if (item.styleKey === "strawberry-wand") {
+      ctx.fillStyle = "#fff5fa";
+      ctx.strokeStyle = "#4b344d";
+      ctx.lineWidth = 2;
+      ctx.fillRect(hx - 2, hy - 16, 4, 34);
+      ctx.strokeRect(hx - 2, hy - 16, 4, 34);
+      ctx.fillStyle = "#ff7eb6";
+      drawCanvasStar(ctx, hx, hy - 19, 14, 6);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function drawRoundedBubble(
@@ -121,7 +275,29 @@ export function drawLayeredShimejiPet(
   opts: DrawShimejiPetOptions
 ) {
   if (!form) return;
-  const { snapshot, displayHeight, elapsedSec, isHovered = false, showShadow = true } = opts;
+  const {
+    snapshot,
+    displayHeight,
+    elapsedSec,
+    isHovered = false,
+    showShadow = true,
+    profile,
+    wardrobe,
+    isAwakened = false,
+  } = opts;
+  const accScale = displayHeight / 310;
+  const accPool = profile
+    ? [...profile.accessories, ...UNIVERSAL_ACCESSORIES]
+    : [...UNIVERSAL_ACCESSORIES];
+  const headwearAcc = !isAwakened && wardrobe?.headwearId
+    ? accPool.find((a) => a.id === wardrobe.headwearId)
+    : undefined;
+  const eyewearAcc = !isAwakened && wardrobe?.eyewearId
+    ? accPool.find((a) => a.id === wardrobe.eyewearId)
+    : undefined;
+  const handheldAcc = !isAwakened && wardrobe?.handheldId
+    ? accPool.find((a) => a.id === wardrobe.handheldId)
+    : undefined;
   const refImg = form.body ?? form.flatFallback;
   if (!refImg || refImg.naturalHeight <= 0) return;
 
@@ -177,6 +353,13 @@ export function drawLayeredShimejiPet(
   ctx.scale(snapshot.facing * snapshot.scaleX * (1 - breathe * 0.5), snapshot.scaleY * (1 + breathe));
   ctx.rotate(snapshot.tiltRad);
 
+  if (handheldAcc?.styleKey === "starlight-wings") {
+    ctx.save();
+    ctx.scale(accScale, accScale);
+    drawCanvasAccessorySlot(ctx, handheldAcc, "back");
+    ctx.restore();
+  }
+
   if (form.layered && form.body) {
     const originX = -drawW * 0.5;
     const originY = -drawH * 0.94;
@@ -204,6 +387,15 @@ export function drawLayeredShimejiPet(
         ctx.drawImage(form.crown, -drawW * 0.5, -crownPxY, drawW, drawH);
         ctx.restore();
       }
+
+      if (eyewearAcc || headwearAcc) {
+        ctx.save();
+        ctx.translate(0, drawH * 0.94 - neckPxY);
+        ctx.scale(accScale, accScale);
+        if (eyewearAcc) drawCanvasAccessorySlot(ctx, eyewearAcc, "head");
+        if (headwearAcc) drawCanvasAccessorySlot(ctx, headwearAcc, "head");
+        ctx.restore();
+      }
       ctx.restore();
     }
 
@@ -224,6 +416,13 @@ export function drawLayeredShimejiPet(
       drawW,
       drawH
     );
+  }
+
+  if (handheldAcc && handheldAcc.styleKey !== "starlight-wings") {
+    ctx.save();
+    ctx.scale(accScale, accScale);
+    drawCanvasAccessorySlot(ctx, handheldAcc, "hand");
+    ctx.restore();
   }
 
   ctx.restore();

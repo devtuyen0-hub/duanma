@@ -68,3 +68,12 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
 - **Shimeji AI & Physics Dùng Chung (`@mochimate/chibi-engine`) & Sân Tập Web (`/shimeji`):**
   - Tạo `ShimejiPetAgent` & `CanvasShimejiRenderer` trong `packages/chibi-engine` (kèm unit test) và trang `/shimeji` kèm cầu nối HTTP cục bộ (`127.0.0.1:47831`) để gọi bé từ Web ra Desktop.
   - Đưa `CHIBI_CATALOG` dùng chung lên `@mochimate/shared` (`packages/shared/src/catalog.ts`) tránh lặp dữ liệu giữa Web và Desktop.
+
+## [0.7.0-mailbox-quests-viral] - 2026-12-04
+### Added
+- **Nâng cấp Shimeji Tương Tác Xã Hội & Phụ Kiện 4 Khe:**
+  - `ShimejiPetAgent.stepSocialAwareness` giúp Mochi Berry & Luna Noctis gặp nhau trên thanh Taskbar tự quay mặt chào nhau, kèm câu thoại theo tính cách và vẽ đồng bộ phụ kiện 4 khe trong `CanvasShimejiRenderer`.
+- **Hòm Thư, Giftcode, Nhiệm Vụ Ngày & Blueprint DB (`/mailbox`, `prisma/schema.prisma`):**
+  - Hệ thống Hòm Thư chống nhận trùng 2 lần (`claimMailAttachmentsPure`), đổi Giftcode (`MOCHIMATE2026`, `LUNANOCTIS`, `SHIMEJIFREE`), Nhiệm vụ ngày tự động đếm từ thao tác xoa đầu / đút quà / Pomodoro và Sổ cái `CreditLedger`.
+- **Thanh Điều Hướng Toàn Cục (`AppTopNav`) & Xuất Thẻ 9:16 (`/share`):**
+  - Thanh điều hướng thống nhất (tự ẩn ở `/desktop-window/[id]`) và trình tạo ảnh khoe 1080×1920 chuẩn TikTok/Reels.

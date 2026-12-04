@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MeshPlane, Texture } from "pixi.js";
 import {
+  claimDailyQuestPure,
+  claimMailAttachmentsPure,
   computeBondProgress,
+  createStarterMailbox,
   evaluateGiftForChibi,
   getGiftById,
+  redeemGiftCodePure,
   totalXpForLevel,
 } from "@mochimate/shared";
 import {
@@ -222,4 +226,53 @@ test("ShimejiPetAgent walks within workArea bounds, supports drag-throw gravity 
   }
   assert.ok(Math.abs(pet.y - 600) < 2, `Expected floor landing near 600, got ${pet.y}`);
   assert.notEqual(pet.state, "fall");
+});
+
+test("ShimejiPetAgent social awareness triggers mutual greeting when two pets meet", () => {
+  const mochi = new ShimejiPetAgent("sweet", { width: 800, height: 600, floorY: 600 }, 300, 600);
+  const luna = new ShimejiPetAgent("tsundere", { width: 800, height: 600, floorY: 600 }, 350, 600);
+  mochi.commandAction("walk");
+  luna.commandAction("walk");
+  const peers = [
+    { agent: mochi, name: "Mochi Berry" },
+    { agent: luna, name: "Luna Noctis" },
+  ];
+
+  // Step past initial 4s social cooldown
+  for (let i = 0; i < 6; i++) {
+    mochi.stepSocialAwareness(peers, 1.0);
+  }
+  const snapMochi = mochi.step(0.016);
+  const snapLuna = luna.step(0.016);
+  assert.equal(snapMochi.state, "happy");
+  assert.equal(snapLuna.state, "happy");
+  assert.ok(snapMochi.popupText && snapMochi.popupText.includes("Luna"));
+});
+
+test("Giftcode, Mailbox anti-double-claim, and Daily Quest math are idempotent", () => {
+  const r1 = redeemGiftCodePure(" mochimate2026 ", []);
+  assert.equal(r1.ok, true);
+  assert.ok(r1.mail);
+
+  const dup = redeemGiftCodePure("MOCHIMATE2026", ["MOCHIMATE2026"]);
+  assert.equal(dup.ok, false);
+  assert.equal(dup.reason, "already_redeemed");
+
+  const mailbox = [...createStarterMailbox(), r1.mail];
+  const claim1 = claimMailAttachmentsPure(mailbox);
+  assert.equal(claim1.claimedCount, 3);
+  assert.ok(claim1.coinsAdded > 0 && claim1.diamondsAdded > 0);
+
+  // Double-claim attempt on already claimed mailbox yields zero rewards
+  const claim2 = claimMailAttachmentsPure(claim1.nextMailbox);
+  assert.equal(claim2.claimedCount, 0);
+  assert.equal(claim2.coinsAdded, 0);
+  assert.equal(claim2.diamondsAdded, 0);
+
+  const notReady = claimDailyQuestPure("quest_pet_3", { quest_pet_3: 2 }, []);
+  assert.equal(notReady.ok, false);
+  const ready = claimDailyQuestPure("quest_pet_3", { quest_pet_3: 3 }, []);
+  assert.equal(ready.ok, true);
+  const already = claimDailyQuestPure("quest_pet_3", { quest_pet_3: 3 }, ["quest_pet_3"]);
+  assert.equal(already.ok, false);
 });

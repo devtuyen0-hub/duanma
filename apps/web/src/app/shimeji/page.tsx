@@ -4,8 +4,10 @@ import {
   ShimejiPetAgent,
   drawLayeredShimejiPet,
   loadShimejiFormAssets,
+  resolvePersonalityReaction,
   type LoadedShimejiForm,
 } from "@mochimate/chibi-engine";
+import { useCompanionStore } from "@/features/companion-state/useCompanionStore";
 import type { ChibiCharacterProfile } from "@mochimate/shared";
 import {
   ArrowLeft,
@@ -36,6 +38,10 @@ interface WebShimejiPet {
 }
 
 export default function ShimejiPlaygroundPage() {
+  const store = useCompanionStore();
+  const storeRef = useRef(store);
+  storeRef.current = store;
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const petsRef = useRef<WebShimejiPet[]>([]);
   const draggingRef = useRef<{ pet: WebShimejiPet; moved: boolean; lastT: number } | null>(
@@ -143,8 +149,15 @@ export default function ShimejiPlaygroundPage() {
       const h = canvas.clientHeight;
       ctx.clearRect(0, 0, w, h);
 
+      const peers = petsRef.current.map((p) => ({
+        agent: p.agent,
+        name: p.profile.name,
+      }));
+
       for (const pet of petsRef.current) {
+        pet.agent.stepSocialAwareness(peers, dt);
         const snap = pet.agent.step(dt);
+        const savedWardrobe = storeRef.current.perChibi[pet.profile.id]?.wardrobe;
         drawLayeredShimejiPet(
           ctx,
           pet.awakened ? pet.awakenedForm : pet.chibiForm,
@@ -154,6 +167,9 @@ export default function ShimejiPlaygroundPage() {
             elapsedSec: now / 1000,
             isHovered: hoveredIdRef.current === pet.id,
             showShadow: true,
+            profile: pet.profile,
+            wardrobe: savedWardrobe,
+            isAwakened: pet.awakened,
           }
         );
       }
@@ -373,7 +389,13 @@ export default function ShimejiPlaygroundPage() {
               const { pet, moved } = draggingRef.current;
               draggingRef.current = null;
               pet.agent.releaseDrag();
-              if (!moved) pet.agent.triggerPet();
+              if (!moved) {
+                const reaction = resolvePersonalityReaction(
+                  pet.profile.trait,
+                  "pet_head"
+                );
+                pet.agent.triggerPet(reaction.dialogueHint);
+              }
               e.currentTarget.style.cursor = "grab";
             }}
             className="relative z-10 h-full w-full touch-none"

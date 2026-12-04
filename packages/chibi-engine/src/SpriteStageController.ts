@@ -20,6 +20,7 @@ export interface SpriteStageMountOptions {
   onZoneChange?: (zone: PointerZone) => void;
   onInteractionSound?: (kind: "boop" | "chime" | "pop") => void;
   onDialogue?: (dialogue: string) => void;
+  onHeadPet?: () => void;
 }
 
 export interface SpriteChibiStageHandle {
@@ -131,6 +132,7 @@ export async function mountSpriteChibiStage(
     if (res.triggeredPet) {
       options.onInteractionSound?.("chime");
       options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
+      options.onHeadPet?.();
     }
   };
 
@@ -141,6 +143,7 @@ export async function mountSpriteChibiStage(
     if (zone === "head") {
       options.onInteractionSound?.("chime");
       options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
+      options.onHeadPet?.();
     } else if (zone === "body") {
       options.onInteractionSound?.("pop");
       options.onDialogue?.(rig.emotionManager.getSnapshot().lastDialogue);
@@ -202,6 +205,7 @@ export async function mountSpriteChibiStage(
     triggerInteraction: (interaction) => {
       const rule = rig.triggerInteraction(interaction);
       options.onDialogue?.(rule.dialogueHint);
+      if (interaction === "pet_head") options.onHeadPet?.();
     },
     destroy: () => {
       app.canvas.removeEventListener("pointermove", onPointerMove);

@@ -15,6 +15,7 @@ interface MemoryDiaryCardProps {
   onToggleAwakened: () => void;
   onJumpLevel: (targetLevel: number) => void;
   onPopoutDesktop: () => void;
+  onSpawnShimeji?: () => void;
 }
 
 export function MemoryDiaryCard({
@@ -26,6 +27,7 @@ export function MemoryDiaryCard({
   onToggleAwakened,
   onJumpLevel,
   onPopoutDesktop,
+  onSpawnShimeji,
 }: MemoryDiaryCardProps) {
   const awakeningUnlocked = progress.level >= progress.maxLevel;
 
@@ -98,6 +100,17 @@ export function MemoryDiaryCard({
             >
               <Monitor className="h-3.5 w-3.5" /> Thả ra Cửa Sổ Desktop
             </SquishyButton>
+
+            {onSpawnShimeji && (
+              <SquishyButton
+                variant="secondary"
+                sound="chime"
+                onClick={onSpawnShimeji}
+                className="px-3.5 py-1.5 text-xs"
+              >
+                <Sparkles className="h-3.5 w-3.5" /> Thả Shimeji ra Taskbar
+              </SquishyButton>
+            )}
           </>
         )}
       </div>

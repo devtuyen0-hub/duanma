@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppTopNav } from "@/features/design-system/components/AppTopNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <AppTopNav />
+        {children}
+      </body>
     </html>
   );
 }

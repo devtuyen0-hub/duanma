@@ -12,9 +12,9 @@
 | **Phase 2** | Sản Xuất Từng Bé Chibi, Khe Trang Phục & 3 Phân Hệ Đầu Tiên | `IN_PROGRESS` | 67% | Đã xong Bé #1 (Mochi Berry), Bé #2 (Luna Noctis — Arcana Club) và giao diện tách phân hệ `/collections`; tạm dừng làm bé mới để hoàn thiện khung tính năng chung trước |
 | **Phase 3** | Tủ Đồ Mặc Trang Phục (`Wardrobe`), Vật Phẩm & Hảo Cảm | `DONE` | 100% | Khung Tủ Đồ 4 khe chung + 10 quà vector + Kéo-Đút-Nhai + Món Tủ x2 / Không thích x0.5 + Cày Hảo Cảm Lv.1–50 & Nhật Ký + Cửa hàng Xu |
 | **Phase 4** | Phòng Lofi, Khám Phá Phân Hệ, Hộp Mù & Mini-Pet | `DONE` | 100% | Đã hoàn thiện Phòng Lofi `/room` (Pomodoro + Web Audio mixer + Đổi bé), Bộ sưu tập `/collections`, Hộp Mù `/gacha` & Cửa sổ nổi Desktop |
-| **Phase 5** | Supabase DB, Auth, Chống Hack & Hòm Thư (`Mailbox`) | `PLANNED` | 0% | Transaction chống bấm đúp & Farm Pomodoro giả |
+| **Phase 5** | Supabase DB, Auth, Chống Hack & Hòm Thư (`Mailbox`) | `IN_PROGRESS` | 65% | Đã hoàn thiện khung Hòm thư chống bấm đúp `/mailbox`, Giftcode, Nhiệm vụ ngày, `CreditLedger`, và `prisma/schema.prisma`; chờ nối khóa Supabase Auth/Postgres thật |
 | **Phase 6** | PayOS/VietQR, Đối Soát Đơn Hàng, Support Ticket & `/admin` | `PLANNED` | 0% | Hỗ trợ gửi bù quà vào Hòm thư + Audit Log |
-| **Phase 7** | Viral 9:16 Export, Tối ưu Mobile/TikTok Browser & Deploy | `PLANNED` | 0% | Hạ tầng 0đ |
+| **Phase 7** | Viral 9:16 Export, Tối ưu Mobile/TikTok Browser & Deploy | `IN_PROGRESS` | 50% | Đã hoàn thiện công cụ xuất ảnh thẻ 9:16 1080×1920 (`/share`) & thanh điều hướng `AppTopNav`; chờ deploy sản xuất |
 
 ## 2. Trạng Thái Từng Module Chức Năng (`FEATURE.md`)
 
@@ -30,6 +30,8 @@
 | Tủ Đồ 4 Khe (`wardrobe`) | `apps/web/src/features/wardrobe/FEATURE.md` | `DONE` | 100% |
 | Phòng Lofi & Hộp Mù (`lofi-room`) | `apps/web/src/features/lofi-room/FEATURE.md` | `DONE` | 100% |
 | Shimeji Desktop (`shimeji` + `apps/desktop`) | `apps/web/src/features/shimeji/FEATURE.md` | `DONE` | 100% |
+| Hòm Thư, Giftcode & Nhiệm Vụ (`mailbox`) | `apps/web/src/features/mailbox/FEATURE.md` | `DONE` | 100% |
+| Thẻ Khoe Viral 9:16 (`viral-export`) | `apps/web/src/features/viral-export/FEATURE.md` | `DONE` | 100% |
 | Cửa Sổ Desktop & Thức Tỉnh 2D | `apps/web/src/features/desktop-window/FEATURE.md` | `DONE` | 100% |
 
 ## 3. Danh Sách Chibi Đã Sản Xuất (Quy tắc: Xong 1 bé mới làm bé tiếp theo)

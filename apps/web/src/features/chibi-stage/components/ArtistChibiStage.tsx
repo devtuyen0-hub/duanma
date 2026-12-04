@@ -13,6 +13,7 @@ import type {
   InteractionType,
 } from "@mochimate/shared";
 import { useEffect, useRef, useState } from "react";
+import { recordHeadPetQuest } from "@/features/companion-state/useCompanionStore";
 import { playCuteBoop } from "@/features/design-system/sound";
 
 export interface PendingActionPayload {
@@ -93,6 +94,7 @@ export function ArtistChibiStage({
       onZoneChange: (zone) => setCursorZone(zone),
       onInteractionSound: (kind) => playCuteBoop(kind),
       onDialogue: (text) => setDialogue(text),
+      onHeadPet: () => recordHeadPetQuest(),
     }).then((handle) => {
       if (controller.signal.aborted) {
         handle.destroy();

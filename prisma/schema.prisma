@@ -1,0 +1,153 @@
+// MochiMate Database Schema (Phase 5 Supabase Postgres Blueprint)
+// Matches docs/DATABASE.md specifications cleanly.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SENT_TO_MAILBOX
+  CLAIMED
+  FAILED
+}
+
+enum MailSourceType {
+  WELCOME
+  GIFTCODE
+  QUEST
+  ORDER
+  ADMIN_COMPENSATION
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  displayName  String?
+  role         UserRole         @default(USER)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  ledger       CreditLedger[]
+  ownedChibis  UserOwnedChibi[]
+  inventory    UserInventory[]
+  orders       Order[]
+  mailbox      MailMessage[]
+  tickets      SupportTicket[]
+}
+
+model CreditLedger {
+  id             String   @id @default(cuid())
+  userId         String
+  currency       String   // "COIN" | "DIAMOND"
+  delta          Int
+  reason         String
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model UserOwnedChibi {
+  id             String   @id @default(cuid())
+  userId         String
+  chibiId        String
+  affectionXp    Int      @default(0)
+  bondLevel      Int      @default(1)
+  equippedSlots  Json
+  diaryJson      Json     @default("[]")
+  unlockedAt     DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chibiId])
+}
+
+model UserInventory {
+  id       String @id @default(cuid())
+  userId   String
+  itemId   String
+  quantity Int    @default(0)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+}
+
+model Order {
+  id          String        @id @default(cuid())
+  orderCode   String        @unique // MC-YYYYMMDD-XXXX
+  userId      String
+  amountVnd   Int
+  packageId   String
+  status      OrderStatus   @default(PENDING)
+  gatewayRef  String?       @unique
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mails       MailMessage[]
+}
+
+model MailMessage {
+  id          String           @id @default(cuid())
+  userId      String
+  sourceType  MailSourceType
+  orderId     String?
+  title       String
+  body        String
+  read        Boolean          @default(false)
+  claimed     Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order       Order?           @relation(fields: [orderId], references: [id])
+  attachments MailAttachment[]
+
+  @@index([userId, claimed])
+}
+
+model MailAttachment {
+  id        String      @id @default(cuid())
+  mailId    String
+  coins     Int         @default(0)
+  diamonds  Int         @default(0)
+  itemId    String?
+  quantity  Int         @default(0)
+  mail      MailMessage @relation(fields: [mailId], references: [id], onDelete: Cascade)
+}
+
+model GiftCode {
+  code        String   @id
+  maxUses     Int      @default(1000)
+  usedCount   Int      @default(0)
+  active      Boolean  @default(true)
+  rewardJson  Json
+  createdAt   DateTime @default(now())
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  userId    String
+  orderCode String?
+  message   String
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AdminAuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  targetId  String
+  metaJson  Json?
+  createdAt DateTime @default(now())
+}

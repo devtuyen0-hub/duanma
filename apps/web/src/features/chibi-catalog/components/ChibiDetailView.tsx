@@ -41,6 +41,7 @@ import { SquishyButton } from "@/features/design-system/components/SquishyButton
 import { openFloatingDesktopWindow } from "@/features/desktop-window/openDesktopWindow";
 import { GiftFeedTray } from "@/features/gifts-and-bond/components/GiftFeedTray";
 import { MemoryDiaryCard } from "@/features/gifts-and-bond/components/MemoryDiaryCard";
+import { spawnOnDesktopShimeji } from "@/features/shimeji/desktopBridge";
 import { WardrobePanel } from "@/features/wardrobe/components/WardrobePanel";
 
 const EMOTIONS: { id: ChibiEmotion; label: string }[] = [
@@ -254,6 +255,19 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
               }
             }}
             onPopoutDesktop={() => void handlePopoutDesktop()}
+            onSpawnShimeji={() => {
+              void spawnOnDesktopShimeji({
+                chibiId: profile.id,
+                outfitId: wardrobe.outfitId,
+                awakenedForm,
+              }).then((ok) => {
+                setDesktopNotice(
+                  ok
+                    ? `Đã thả ${profile.name} đi dạo trên thanh Taskbar Windows!`
+                    : "Bật app Desktop bằng `pnpm desktop` tại d:\\DuAnMa để thả bé ra ngoài Taskbar nhé (hoặc thử ngay tại /shimeji)."
+                );
+              });
+            }}
           />
         </div>
 

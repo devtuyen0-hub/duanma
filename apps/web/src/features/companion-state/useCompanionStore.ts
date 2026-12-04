@@ -2,13 +2,18 @@
 
 import {
   GIFT_CATALOG,
+  claimDailyQuestPure,
+  claimMailAttachmentsPure,
   computeBondProgress,
+  createStarterMailbox,
   evaluateGiftForChibi,
   getGiftById,
+  redeemGiftCodePure,
   totalXpForLevel,
   type ChibiCharacterProfile,
   type EquippedWardrobe,
   type GiftAffinity,
+  type MailMessage,
 } from "@mochimate/shared";
 import { useSyncExternalStore } from "react";
 import { CHIBI_CATALOG } from "@/features/chibi-catalog";
@@ -28,12 +33,27 @@ export interface ChibiSaveData {
   diary: DiaryEntry[];
 }
 
+export interface LedgerEntry {
+  id: string;
+  timestamp: string;
+  currency: "Xu" | "Kim Cương";
+  delta: number;
+  reason: string;
+}
+
 export interface CompanionSaveState {
   coins: number;
+  diamonds: number;
   giftInventory: Record<string, number>;
   lastDailyClaimDate: string | null;
   activeRoomChibiId: string;
   perChibi: Record<string, ChibiSaveData>;
+  mailbox: MailMessage[];
+  redeemedCodes: string[];
+  dailyQuestDate: string;
+  questProgress: Record<string, number>;
+  claimedQuestIds: string[];
+  ledger: LedgerEntry[];
 }
 
 function createInitialPerChibi(): Record<string, ChibiSaveData> {
@@ -62,6 +82,7 @@ function createInitialPerChibi(): Record<string, ChibiSaveData> {
 
 const DEFAULT_STATE: CompanionSaveState = {
   coins: 420,
+  diamonds: 20,
   giftInventory: {
     butter_cookie: 3,
     strawberry_milk: 2,
@@ -77,6 +98,20 @@ const DEFAULT_STATE: CompanionSaveState = {
   lastDailyClaimDate: null,
   activeRoomChibiId: "luna-noctis",
   perChibi: createInitialPerChibi(),
+  mailbox: createStarterMailbox(),
+  redeemedCodes: [],
+  dailyQuestDate: "2026-12-04",
+  questProgress: {},
+  claimedQuestIds: [],
+  ledger: [
+    {
+      id: "ledger-init",
+      timestamp: "Ban đầu",
+      currency: "Xu",
+      delta: 420,
+      reason: "Quà khởi tạo tài khoản MochiMate",
+    },
+  ],
 };
 
 let currentState: CompanionSaveState = DEFAULT_STATE;
@@ -107,15 +142,37 @@ function ensureHydrated() {
         };
       }
     }
+    const today = new Date().toISOString().slice(0, 10);
+    const sameQuestDay = parsed.dailyQuestDate === today;
+
     currentState = {
       coins: typeof parsed.coins === "number" ? parsed.coins : DEFAULT_STATE.coins,
+      diamonds:
+        typeof parsed.diamonds === "number"
+          ? parsed.diamonds
+          : DEFAULT_STATE.diamonds,
       giftInventory: {
         ...DEFAULT_STATE.giftInventory,
         ...(parsed.giftInventory ?? {}),
       },
       lastDailyClaimDate: parsed.lastDailyClaimDate ?? null,
-      activeRoomChibiId: parsed.activeRoomChibiId ?? DEFAULT_STATE.activeRoomChibiId,
+      activeRoomChibiId:
+        parsed.activeRoomChibiId ?? DEFAULT_STATE.activeRoomChibiId,
       perChibi: mergedPerChibi,
+      mailbox: Array.isArray(parsed.mailbox)
+        ? parsed.mailbox
+        : createStarterMailbox(),
+      redeemedCodes: Array.isArray(parsed.redeemedCodes)
+        ? parsed.redeemedCodes
+        : [],
+      dailyQuestDate: today,
+      questProgress:
+        sameQuestDay && parsed.questProgress ? parsed.questProgress : {},
+      claimedQuestIds:
+        sameQuestDay && Array.isArray(parsed.claimedQuestIds)
+          ? parsed.claimedQuestIds
+          : [],
+      ledger: Array.isArray(parsed.ledger) ? parsed.ledger : DEFAULT_STATE.ledger,
     };
   } catch {
     currentState = DEFAULT_STATE;
@@ -277,13 +334,28 @@ export function feedGiftToChibi(
         ? `Ơ... món ${gift.name} hơi không hợp gu tớ lắm đâu nha... (+${evalResult.xp} EXP)`
         : `Cảm ơn cậu tặng ${gift.name} nhé, ngon lắm luôn~ (+${evalResult.xp} EXP)`;
 
+  const feedBonusCoins = evalResult.affinity === "favorite" ? 15 : 8;
   commitState({
     ...s,
-    coins: s.coins + (evalResult.affinity === "favorite" ? 15 : 8),
+    coins: s.coins + feedBonusCoins,
     giftInventory: {
       ...s.giftInventory,
       [giftId]: count - 1,
     },
+    questProgress: {
+      ...s.questProgress,
+      quest_feed_1: (s.questProgress.quest_feed_1 ?? 0) + 1,
+    },
+    ledger: [
+      {
+        id: `led-feed-${Date.now()}`,
+        timestamp: nowTimeLabel(),
+        currency: "Xu" as const,
+        delta: feedBonusCoins,
+        reason: `Đút ${gift.name} cho ${profile.name}`,
+      },
+      ...s.ledger,
+    ].slice(0, 40),
     perChibi: {
       ...s.perChibi,
       [profile.id]: {
@@ -402,6 +474,20 @@ export function rewardPomodoroSession(
   commitState({
     ...s,
     coins: s.coins + coinsReward,
+    questProgress: {
+      ...s.questProgress,
+      quest_pomo_1: (s.questProgress.quest_pomo_1 ?? 0) + 1,
+    },
+    ledger: [
+      {
+        id: `led-pomo-${Date.now()}`,
+        timestamp: nowTimeLabel(),
+        currency: "Xu" as const,
+        delta: coinsReward,
+        reason: `Hoàn thành Pomodoro cùng ${profile.name}`,
+      },
+      ...s.ledger,
+    ].slice(0, 40),
     perChibi: {
       ...s.perChibi,
       [profile.id]: {
@@ -495,6 +581,173 @@ export function rollBlindBoxGacha(costCoins = 150): BlindBoxRollResult {
     rewardSubtext: chosenGift.description,
     giftId: chosenGift.id,
   };
+}
+
+export function recordHeadPetQuest() {
+  const s = getSnapshot();
+  const nextCount = (s.questProgress.quest_pet_3 ?? 0) + 1;
+  commitState({
+    ...s,
+    questProgress: {
+      ...s.questProgress,
+      quest_pet_3: nextCount,
+    },
+  });
+}
+
+export function claimMailById(mailId: string): {
+  ok: boolean;
+  message: string;
+} {
+  const s = getSnapshot();
+  const res = claimMailAttachmentsPure(s.mailbox, [mailId]);
+  if (res.claimedCount === 0) {
+    return { ok: false, message: "Thư này đã nhận quà trước đó rồi." };
+  }
+  const nextInv = { ...s.giftInventory };
+  for (const [gid, qty] of Object.entries(res.giftsAdded)) {
+    nextInv[gid] = (nextInv[gid] ?? 0) + qty;
+  }
+  const newLedger: LedgerEntry[] = [...s.ledger];
+  if (res.coinsAdded > 0) {
+    newLedger.unshift({
+      id: `led-mail-c-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Xu",
+      delta: res.coinsAdded,
+      reason: "Nhận quà từ Hòm Thư",
+    });
+  }
+  if (res.diamondsAdded > 0) {
+    newLedger.unshift({
+      id: `led-mail-d-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Kim Cương",
+      delta: res.diamondsAdded,
+      reason: "Nhận quà từ Hòm Thư",
+    });
+  }
+  commitState({
+    ...s,
+    coins: s.coins + res.coinsAdded,
+    diamonds: s.diamonds + res.diamondsAdded,
+    giftInventory: nextInv,
+    mailbox: res.nextMailbox,
+    ledger: newLedger.slice(0, 40),
+  });
+  return {
+    ok: true,
+    message: `Đã nhận quà: +${res.coinsAdded} Xu, +${res.diamondsAdded} Kim Cương!`,
+  };
+}
+
+export function claimAllMailbox(): {
+  claimedCount: number;
+  message: string;
+} {
+  const s = getSnapshot();
+  const res = claimMailAttachmentsPure(s.mailbox);
+  if (res.claimedCount === 0) {
+    return { claimedCount: 0, message: "Không còn thư chưa nhận quà nào!" };
+  }
+  const nextInv = { ...s.giftInventory };
+  for (const [gid, qty] of Object.entries(res.giftsAdded)) {
+    nextInv[gid] = (nextInv[gid] ?? 0) + qty;
+  }
+  const newLedger: LedgerEntry[] = [...s.ledger];
+  if (res.coinsAdded > 0) {
+    newLedger.unshift({
+      id: `led-all-c-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Xu",
+      delta: res.coinsAdded,
+      reason: `Nhận tất cả (${res.claimedCount} thư)`,
+    });
+  }
+  if (res.diamondsAdded > 0) {
+    newLedger.unshift({
+      id: `led-all-d-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Kim Cương",
+      delta: res.diamondsAdded,
+      reason: `Nhận tất cả (${res.claimedCount} thư)`,
+    });
+  }
+  commitState({
+    ...s,
+    coins: s.coins + res.coinsAdded,
+    diamonds: s.diamonds + res.diamondsAdded,
+    giftInventory: nextInv,
+    mailbox: res.nextMailbox,
+    ledger: newLedger.slice(0, 40),
+  });
+  return {
+    claimedCount: res.claimedCount,
+    message: `Đã nhận ${res.claimedCount} thư: +${res.coinsAdded} Xu, +${res.diamondsAdded} Kim Cương!`,
+  };
+}
+
+export function redeemGiftCodeToMailbox(rawCode: string): {
+  ok: boolean;
+  message: string;
+} {
+  const s = getSnapshot();
+  const res = redeemGiftCodePure(rawCode, s.redeemedCodes);
+  if (!res.ok || !res.mail || !res.normalizedCode) {
+    return { ok: false, message: res.message };
+  }
+  commitState({
+    ...s,
+    redeemedCodes: [...s.redeemedCodes, res.normalizedCode],
+    mailbox: [res.mail, ...s.mailbox],
+  });
+  return { ok: true, message: res.message };
+}
+
+export function claimDailyQuestReward(questId: string): {
+  ok: boolean;
+  message: string;
+} {
+  const s = getSnapshot();
+  const res = claimDailyQuestPure(questId, s.questProgress, s.claimedQuestIds);
+  if (!res.ok || !res.reward) {
+    return { ok: false, message: res.message };
+  }
+  const addCoins = res.reward.coins ?? 0;
+  const addDiamonds = res.reward.diamonds ?? 0;
+  const nextInv = { ...s.giftInventory };
+  if (res.reward.giftId && (res.reward.giftQty ?? 0) > 0) {
+    nextInv[res.reward.giftId] =
+      (nextInv[res.reward.giftId] ?? 0) + (res.reward.giftQty ?? 1);
+  }
+  const newLedger: LedgerEntry[] = [...s.ledger];
+  if (addCoins > 0) {
+    newLedger.unshift({
+      id: `led-qc-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Xu",
+      delta: addCoins,
+      reason: `Nhiệm vụ ngày (${questId})`,
+    });
+  }
+  if (addDiamonds > 0) {
+    newLedger.unshift({
+      id: `led-qd-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Kim Cương",
+      delta: addDiamonds,
+      reason: `Nhiệm vụ ngày (${questId})`,
+    });
+  }
+  commitState({
+    ...s,
+    coins: s.coins + addCoins,
+    diamonds: s.diamonds + addDiamonds,
+    giftInventory: nextInv,
+    claimedQuestIds: [...s.claimedQuestIds, questId],
+    ledger: newLedger.slice(0, 40),
+  });
+  return { ok: true, message: res.message };
 }
 
 export function useCompanionStore() {

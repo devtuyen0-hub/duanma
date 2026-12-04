@@ -62,6 +62,7 @@ export class ShimejiPetAgent {
   private bobY = 0;
   private popupText: string | null = null;
   private popupTimer = 0;
+  private socialCooldown = 4.0;
 
   private pointerHoldOffsetX = 0;
   private pointerHoldOffsetY = 0;
@@ -157,12 +158,65 @@ export class ShimejiPetAgent {
     }
   }
 
-  public triggerPet() {
+  public showPopup(text: string, durationSec = 2.4) {
+    this.popupText = text;
+    this.popupTimer = durationSec;
+  }
+
+  /**
+   * Lets two walking/idle Shimejis notice each other when crossing paths,
+   * turn to face one another, and exchange a cute greeting or reaction.
+   */
+  public stepSocialAwareness(
+    peers: readonly { agent: ShimejiPetAgent; name: string }[],
+    dtSeconds: number
+  ) {
+    this.socialCooldown = Math.max(0, this.socialCooldown - dtSeconds);
+    if (this.socialCooldown > 0) return;
+    if (this.state !== "walk" && this.state !== "idle") return;
+
+    for (const peer of peers) {
+      if (peer.agent === this) continue;
+      if (peer.agent.state !== "walk" && peer.agent.state !== "idle") continue;
+      const dx = peer.agent.x - this.x;
+      const dy = Math.abs(peer.agent.y - this.y);
+      if (Math.abs(dx) < 86 && dy < 40) {
+        this.socialCooldown = 14 + Math.random() * 6;
+        peer.agent.socialCooldown = 14 + Math.random() * 6;
+
+        this.facing = dx >= 0 ? 1 : -1;
+        peer.agent.facing = dx >= 0 ? -1 : 1;
+
+        this.enterState("happy", 2.1);
+        this.emotion = this.trait === "tsundere" ? "shy" : "happy";
+        this.showPopup(
+          this.trait === "tsundere"
+            ? `Hừm, chào ${peer.name}~`
+            : `Chào ${peer.name}! 💕`,
+          2.6
+        );
+        this.squash.trigger(-0.2);
+
+        peer.agent.enterState("happy", 2.1);
+        peer.agent.emotion =
+          peer.agent.trait === "tsundere" ? "shy" : "happy";
+        peer.agent.showPopup(
+          peer.agent.trait === "tsundere" ? "✨ Đừng cản đường ta~" : "Hi hi~ ✨",
+          2.6
+        );
+        peer.agent.squash.trigger(-0.2);
+        return;
+      }
+    }
+  }
+
+  public triggerPet(customMessage?: string) {
     if (this.state === "drag" || this.state === "fall") return;
-    this.enterState("happy", 2.0);
+    this.enterState("happy", 2.2);
     this.emotion = this.trait === "tsundere" ? "shy" : "happy";
-    this.popupText = this.trait === "tsundere" ? "✨" : "💕";
-    this.popupTimer = 1.8;
+    this.popupText =
+      customMessage ?? (this.trait === "tsundere" ? "✨ Hừm!" : "💕 Thích quá~");
+    this.popupTimer = 2.4;
     this.squash.trigger(-0.24);
   }
 
