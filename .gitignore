@@ -8,3 +8,5 @@ dist
 *.tsbuildinfo
 .DS_Store
 coverage
+.mochimate-local-db.json
+.mochimate-local-db.json.tmp

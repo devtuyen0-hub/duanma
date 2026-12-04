@@ -1,4 +1,4 @@
-import type { GiftVectorKind } from "@mochimate/shared";
+﻿import type { GiftVectorKind } from "@mochimate/shared";
 
 interface GiftVectorIconProps {
   kind: GiftVectorKind;
@@ -84,8 +84,8 @@ export function GiftVectorIcon({
           <rect x="14" y="34" width="36" height="20" rx="5" fill="#ddd6fe" stroke="#4b344d" strokeWidth="2.5" />
           <ellipse cx="32" cy="34" rx="14" ry="4" fill="#c4b5fd" stroke="#4b344d" strokeWidth="2" />
           <circle cx="32" cy="22" r="10" fill="#e0f2fe" fillOpacity="0.8" stroke="#60a5fa" strokeWidth="2.2" />
-          <path d="M30 26 V16 L36 18 V24" fill="none" stroke="#d93d87" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="28" cy="26" r="2.2" fill="#d93d87" />
+          <path d="M30 26 V16 L36 18 V24" fill="none" stroke="#c93b6b" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="28" cy="26" r="2.2" fill="#c93b6b" />
         </svg>
       );
     case "plush-bear":

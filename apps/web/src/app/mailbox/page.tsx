@@ -1,6 +1,11 @@
 "use client";
 
-import { DAILY_QUESTS, GIFT_CODES, getGiftById } from "@mochimate/shared";
+import {
+  DAILY_QUESTS,
+  GIFT_CODES,
+  getGiftById,
+  type ServerMailRecord,
+} from "@mochimate/shared";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -10,16 +15,19 @@ import {
   History,
   Mail,
   MailOpen,
+  RefreshCw,
+  Server,
   Sparkles,
   Ticket,
   Trophy,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   claimAllMailbox,
   claimDailyQuestReward,
   claimMailById,
+  creditServerMailToLedger,
   redeemGiftCodeToMailbox,
   useCompanionStore,
 } from "@/features/companion-state/useCompanionStore";
@@ -32,12 +40,57 @@ export default function MailboxAndQuestsPage() {
   const [tab, setTab] = useState<"mailbox" | "quests" | "giftcode">("mailbox");
   const [codeInput, setCodeInput] = useState("");
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
+  const [serverMails, setServerMails] = useState<ServerMailRecord[]>([]);
+  const [syncing, setSyncing] = useState(false);
+
+  const loadServerMails = useCallback(async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/mailbox/sync", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { mails?: ServerMailRecord[] };
+        setServerMails(data.mails ?? []);
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadServerMails();
+  }, [loadServerMails]);
 
   const unclaimedCount = store.mailbox.filter((m) => !m.claimed).length;
+  const unclaimedServerCount = serverMails.filter((m) => !m.claimed).length;
 
   const handleClaimMail = (id: string) => {
     const res = claimMailById(id);
     setBannerMsg(res.message);
+  };
+
+  const handleClaimServerMail = async (mail: ServerMailRecord) => {
+    const res = await fetch("/api/mailbox/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mailId: mail.id }),
+    });
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok || !data.ok) {
+      setBannerMsg(data.error ?? "Không thể nhận thư server.");
+      return;
+    }
+    creditServerMailToLedger({
+      mailId: mail.id,
+      title: mail.title,
+      coins: mail.attachment.coins,
+      diamonds: mail.attachment.diamonds,
+      giftId: mail.attachment.giftId,
+      giftQty: mail.attachment.giftQty,
+    });
+    setBannerMsg(
+      `Đã đồng bộ & nhận quà server "${mail.title}": +${mail.attachment.coins ?? 0} Xu, +${mail.attachment.diamonds ?? 0} KC!`
+    );
+    await loadServerMails();
   };
 
   const handleClaimAll = () => {
@@ -66,26 +119,26 @@ export default function MailboxAndQuestsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#e4ddd4] bg-white px-4 py-2 text-xs font-extrabold text-[#2a2529] shadow-[0_2px_0_#e4ddd4] hover:bg-[#faf7f2]"
           >
             <ArrowLeft className="h-4 w-4" /> Trang chủ
           </Link>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Phase 5 Framework • Chống Bấm Đúp & Sổ Cái CreditLedger
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#635c64]">
+              Phase 5 • Server Mailbox Sync & CreditLedger
             </p>
-            <h1 className="text-2xl font-black">
+            <h1 className="text-2xl font-black text-[#2a2529]">
               Hòm Thư Quà Tặng, Nhiệm Vụ Ngày & Giftcode
             </h1>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#fff5d6] px-3.5 py-1.5 text-xs font-black text-[#92400e]">
-            <Coins className="h-3.5 w-3.5 text-[#d97706]" /> {store.coins} Xu
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#edd9b1] bg-[#fef5e4] px-3.5 py-1.5 text-xs font-black text-[#9e5808]">
+            <Coins className="h-3.5 w-3.5 text-[#b86b11]" /> {store.coins} Xu
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#ede9fe] px-3.5 py-1.5 text-xs font-black text-[#5b21b6]">
-            <Gem className="h-3.5 w-3.5 text-[#7c3aed]" /> {store.diamonds} Kim
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#dbd4fa] bg-[#f1eeff] px-3.5 py-1.5 text-xs font-black text-[#5946b2]">
+            <Gem className="h-3.5 w-3.5 text-[#5946b2]" /> {store.diamonds} Kim
             Cương
           </span>
         </div>
@@ -99,7 +152,10 @@ export default function MailboxAndQuestsPage() {
           className="px-4 py-2 text-xs"
         >
           <Mail className="h-3.5 w-3.5" />
-          Hòm Thư {unclaimedCount > 0 ? `(${unclaimedCount} mới)` : ""}
+          Hòm Thư{" "}
+          {unclaimedCount + unclaimedServerCount > 0
+            ? `(${unclaimedCount + unclaimedServerCount} mới)`
+            : ""}
         </SquishyButton>
         <SquishyButton
           variant={tab === "quests" ? "primary" : "secondary"}
@@ -120,26 +176,144 @@ export default function MailboxAndQuestsPage() {
       </div>
 
       {bannerMsg && (
-        <div className="rounded-2xl border border-[#f4cde0] bg-white/95 px-4 py-3 text-xs font-extrabold text-[#d93d87] shadow-xs">
+        <div className="rounded-2xl border border-[#b7e2d5] bg-[#eaf7f2] px-4 py-3 text-xs font-extrabold text-[#257a63]">
           {bannerMsg}
         </div>
       )}
 
       {tab === "mailbox" && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-[#7a627d]">
-              Mọi quà tân thủ, Giftcode và quà sự kiện được phát an toàn qua Hòm
-              Thư (chống nhận trùng 2 lần).
+        <section className="space-y-6">
+          {/* Server-Authoritative PayOS & Admin Mailboxes */}
+          <PastelCard stampLabel="Server-Authoritative Inbox" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Server className="h-4 w-4 text-[#257a63]" />
+                <h2 className="text-sm font-black text-[#2a2529]">
+                  Thư từ Hệ Thống Nạp PayOS & Admin CSKH ({serverMails.length})
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <SquishyButton
+                  variant="secondary"
+                  sound="pop"
+                  disabled={syncing}
+                  onClick={() => void loadServerMails()}
+                  className="px-3 py-1.5 text-xs"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
+                  />{" "}
+                  Đồng bộ Quà Server
+                </SquishyButton>
+                <Link href="/support">
+                  <SquishyButton
+                    variant="ghost"
+                    sound="boop"
+                    className="px-3 py-1.5 text-xs"
+                  >
+                    Tới trang Nạp Xu →
+                  </SquishyButton>
+                </Link>
+              </div>
+            </div>
+
+            {serverMails.length === 0 ? (
+              <p className="text-xs text-[#635c64]">
+                Chưa có thư nào từ máy chủ cho tài khoản hiện tại.
+              </p>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {serverMails.map((mail) => {
+                  const attachedGift = mail.attachment.giftId
+                    ? getGiftById(mail.attachment.giftId)
+                    : undefined;
+                  return (
+                    <div
+                      key={mail.id}
+                      className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 ${
+                        mail.claimed
+                          ? "border-[#e4ddd4] bg-[#faf7f2] opacity-75"
+                          : "border-[#257a63]/35 bg-[#f7fcfa]"
+                      }`}
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-black">
+                          <span className="inline-flex items-center gap-1 text-[#257a63]">
+                            {mail.claimed ? (
+                              <MailOpen className="h-3.5 w-3.5" />
+                            ) : (
+                              <Mail className="h-3.5 w-3.5" />
+                            )}
+                            {mail.sourceOrderCode
+                              ? `ĐƠN ${mail.sourceOrderCode}`
+                              : "CSKH ADMIN"}
+                          </span>
+                          <span className="text-[#635c64]">
+                            {new Date(mail.createdAt).toLocaleString("vi-VN")}
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-black text-[#2a2529]">
+                          {mail.title}
+                        </h3>
+                        <p className="text-xs text-[#635c64]">{mail.body}</p>
+                        <div className="flex flex-wrap gap-1.5 pt-1 text-[11px] font-black">
+                          {(mail.attachment.coins ?? 0) > 0 && (
+                            <span className="rounded-full bg-[#fef5e4] px-2.5 py-0.5 text-[#9e5808]">
+                              +{mail.attachment.coins} Xu
+                            </span>
+                          )}
+                          {(mail.attachment.diamonds ?? 0) > 0 && (
+                            <span className="rounded-full bg-[#f1eeff] px-2.5 py-0.5 text-[#5946b2]">
+                              +{mail.attachment.diamonds} Kim Cương
+                            </span>
+                          )}
+                          {attachedGift && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf0f4] px-2.5 py-0.5 text-[#c93b6b]">
+                              <GiftVectorIcon
+                                kind={attachedGift.vectorKind}
+                                className="h-3.5 w-3.5"
+                              />
+                              +{mail.attachment.giftQty ?? 1} {attachedGift.name}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <SquishyButton
+                        variant={mail.claimed ? "ghost" : "primary"}
+                        sound="chime"
+                        disabled={mail.claimed}
+                        onClick={() => void handleClaimServerMail(mail)}
+                        className="w-full py-2 text-xs"
+                      >
+                        {mail.claimed ? (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Đã nhận (CLAIMED)
+                          </>
+                        ) : (
+                          <>
+                            <Gift className="h-3.5 w-3.5" /> Nhận Quà Vào Ví
+                          </>
+                        )}
+                      </SquishyButton>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </PastelCard>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold text-[#635c64]">
+              Thư tân thủ, Giftcode & sự kiện cá nhân (bảo vệ chống nhận trùng):
             </p>
             <SquishyButton
-              variant="primary"
+              variant="secondary"
               sound="chime"
               disabled={unclaimedCount === 0}
               onClick={handleClaimAll}
               className="px-4 py-2 text-xs"
             >
-              <Sparkles className="h-3.5 w-3.5" /> Nhận Tất Cả ({unclaimedCount})
+              <Sparkles className="h-3.5 w-3.5" /> Nhận Tất Cả Thư Cục Bộ ({unclaimedCount})
             </SquishyButton>
           </div>
 
@@ -152,43 +326,43 @@ export default function MailboxAndQuestsPage() {
                 <PastelCard
                   key={mail.id}
                   className={`flex flex-col justify-between gap-4 ${
-                    mail.claimed ? "opacity-70" : "border-[#f9a8d4]"
+                    mail.claimed ? "opacity-70" : ""
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#d93d87]">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#c93b6b]">
                         {mail.claimed ? (
-                          <MailOpen className="h-4 w-4 text-[#9ca3af]" />
+                          <MailOpen className="h-4 w-4 text-[#635c64]" />
                         ) : (
                           <Mail className="h-4 w-4" />
                         )}
                         {mail.sourceType.toUpperCase()}
                       </span>
-                      <span className="text-[11px] font-bold text-[#7a627d]">
+                      <span className="text-[11px] font-bold text-[#635c64]">
                         {mail.createdAt}
                       </span>
                     </div>
-                    <h2 className="text-base font-black text-[#3c2a3e]">
+                    <h2 className="text-base font-black text-[#2a2529]">
                       {mail.title}
                     </h2>
-                    <p className="text-xs leading-relaxed text-[#6b536e]">
+                    <p className="text-xs leading-relaxed text-[#635c64]">
                       {mail.body}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-black">
                       {(mail.attachment.coins ?? 0) > 0 && (
-                        <span className="rounded-full bg-[#fff5d6] px-2.5 py-1 text-[#92400e]">
+                        <span className="rounded-full bg-[#fef5e4] px-2.5 py-1 text-[#9e5808]">
                           +{mail.attachment.coins} Xu
                         </span>
                       )}
                       {(mail.attachment.diamonds ?? 0) > 0 && (
-                        <span className="rounded-full bg-[#ede9fe] px-2.5 py-1 text-[#5b21b6]">
+                        <span className="rounded-full bg-[#f1eeff] px-2.5 py-1 text-[#5946b2]">
                           +{mail.attachment.diamonds} Kim Cương
                         </span>
                       )}
                       {attachedGift && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#ffe6f3] px-2.5 py-1 text-[#d93d87]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf0f4] px-2.5 py-1 text-[#c93b6b]">
                           <GiftVectorIcon
                             kind={attachedGift.vectorKind}
                             className="h-4 w-4"
@@ -244,34 +418,34 @@ export default function MailboxAndQuestsPage() {
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs font-black">
-                    <span className="text-[#d93d87]">Nhiệm vụ ngày</span>
+                    <span className="text-[#c93b6b]">Nhiệm vụ ngày</span>
                     <span>
                       {cur}/{quest.target}
                     </span>
                   </div>
-                  <h2 className="text-base font-black text-[#3c2a3e]">
+                  <h2 className="text-base font-black text-[#2a2529]">
                     {quest.title}
                   </h2>
-                  <p className="text-xs text-[#6b536e]">{quest.description}</p>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#f4dfeb]">
+                  <p className="text-xs text-[#635c64]">{quest.description}</p>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#efe9e0]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#ff7eb6] to-[#a78bfa] transition-all"
+                      className="h-full rounded-full bg-[#257a63] transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1 text-[11px] font-black">
                     {(quest.reward.coins ?? 0) > 0 && (
-                      <span className="rounded-full bg-[#fff5d6] px-2 py-0.5 text-[#92400e]">
+                      <span className="rounded-full bg-[#fef5e4] px-2 py-0.5 text-[#9e5808]">
                         +{quest.reward.coins} Xu
                       </span>
                     )}
                     {(quest.reward.diamonds ?? 0) > 0 && (
-                      <span className="rounded-full bg-[#ede9fe] px-2 py-0.5 text-[#5b21b6]">
+                      <span className="rounded-full bg-[#f1eeff] px-2 py-0.5 text-[#5946b2]">
                         +{quest.reward.diamonds} KC
                       </span>
                     )}
                     {bonusGift && (
-                      <span className="rounded-full bg-[#ffe6f3] px-2 py-0.5 text-[#d93d87]">
+                      <span className="rounded-full bg-[#fdf0f4] px-2 py-0.5 text-[#c93b6b]">
                         +{quest.reward.giftQty} {bonusGift.name}
                       </span>
                     )}
@@ -300,8 +474,8 @@ export default function MailboxAndQuestsPage() {
       {tab === "giftcode" && (
         <section className="grid gap-5 md:grid-cols-2">
           <PastelCard className="space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-black">
-              <Ticket className="h-4 w-4 text-[#d93d87]" />
+            <h2 className="flex items-center gap-2 text-base font-black text-[#2a2529]">
+              <Ticket className="h-4 w-4 text-[#c93b6b]" />
               Nhập Mã Giftcode (Gửi Vào Hòm Thư)
             </h2>
             <form onSubmit={handleRedeemCode} className="flex gap-2">
@@ -310,7 +484,7 @@ export default function MailboxAndQuestsPage() {
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
                 placeholder="Nhập mã ví dụ: MOCHIMATE2026"
-                className="flex-1 rounded-2xl border-2 border-[#f4cde0] bg-white px-4 py-2 text-xs font-extrabold uppercase text-[#3c2a3e] outline-none focus:border-[#ff63ac]"
+                className="flex-1 rounded-2xl border border-[#d9cfc3] bg-[#faf7f2] px-4 py-2 text-xs font-extrabold uppercase text-[#2a2529] outline-none focus:border-[#2a2529]"
               />
               <SquishyButton type="submit" variant="primary" sound="chime">
                 Đổi Mã
@@ -318,7 +492,7 @@ export default function MailboxAndQuestsPage() {
             </form>
 
             <div className="space-y-2 text-xs">
-              <p className="font-extrabold text-[#7a627d]">
+              <p className="font-extrabold text-[#635c64]">
                 Mã đang hoạt động (bấm để điền nhanh):
               </p>
               <div className="flex flex-wrap gap-2">
@@ -332,8 +506,8 @@ export default function MailboxAndQuestsPage() {
                       onClick={() => setCodeInput(g.code)}
                       className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-black transition ${
                         used
-                          ? "bg-[#f3eef7] text-[#9ca3af] line-through"
-                          : "bg-[#ffe6f3] text-[#d93d87] hover:bg-[#ffd6eb]"
+                          ? "bg-[#f2ede6] text-[#9ca3af] line-through"
+                          : "border border-[#f0c7d6] bg-[#fdf0f4] text-[#c93b6b] hover:bg-[#fbe2eb]"
                       }`}
                     >
                       {g.code} {used ? "(Đã dùng)" : ""}
@@ -345,27 +519,27 @@ export default function MailboxAndQuestsPage() {
           </PastelCard>
 
           <PastelCard className="space-y-3">
-            <h2 className="flex items-center gap-2 text-base font-black">
-              <History className="h-4 w-4 text-[#d93d87]" />
+            <h2 className="flex items-center gap-2 text-base font-black text-[#2a2529]">
+              <History className="h-4 w-4 text-[#257a63]" />
               Sổ Cái Biến Động Xu & Kim Cương (`CreditLedger`)
             </h2>
             <div className="max-h-60 space-y-1.5 overflow-y-auto pr-1 text-xs">
               {store.ledger.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#fff8fc] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#efe9e0] bg-[#faf7f2] px-3 py-2"
                 >
                   <div>
-                    <p className="font-bold text-[#3c2a3e]">{item.reason}</p>
-                    <p className="text-[10px] text-[#7a627d]">
+                    <p className="font-bold text-[#2a2529]">{item.reason}</p>
+                    <p className="text-[10px] text-[#635c64]">
                       {item.timestamp}
                     </p>
                   </div>
                   <span
                     className={`shrink-0 font-black ${
                       item.currency === "Kim Cương"
-                        ? "text-[#7c3aed]"
-                        : "text-[#d97706]"
+                        ? "text-[#5946b2]"
+                        : "text-[#9e5808]"
                     }`}
                   >
                     {item.delta >= 0 ? `+${item.delta}` : item.delta}{" "}

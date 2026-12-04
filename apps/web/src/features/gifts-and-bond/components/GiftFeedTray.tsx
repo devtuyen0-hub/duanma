@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   GIFT_CATALOG,
@@ -43,9 +43,9 @@ export function GiftFeedTray({ profile, onFeedGift }: GiftFeedTrayProps) {
     <PastelCard>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Gift className="h-4 w-4 text-[#d93d87]" />
+          <Gift className="h-4 w-4 text-[#c93b6b]" />
           <h2 className="text-sm font-black">
-            Kéo – Đút Quà & Cửa Hàng Vật Phẩm
+            KÃ©o â€“ ÄÃºt QuÃ  & Cá»­a HÃ ng Váº­t Pháº©m
           </h2>
         </div>
 
@@ -60,7 +60,7 @@ export function GiftFeedTray({ profile, onFeedGift }: GiftFeedTrayProps) {
             className="px-3 py-1 text-[11px]"
           >
             <Sparkles className="h-3 w-3" />
-            {dailyAlreadyClaimed ? "Đã nhận Quà Ngày" : "Nhận Quà Ngày (+200 Xu)"}
+            {dailyAlreadyClaimed ? "ÄÃ£ nháº­n QuÃ  NgÃ y" : "Nháº­n QuÃ  NgÃ y (+200 Xu)"}
           </SquishyButton>
         </div>
       </div>
@@ -71,27 +71,27 @@ export function GiftFeedTray({ profile, onFeedGift }: GiftFeedTrayProps) {
           onClick={() => setTab("bag")}
           className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
             tab === "bag"
-              ? "bg-[#d93d87] text-white"
-              : "bg-[#f8eff9] text-[#6b536e]"
+              ? "bg-[#c93b6b] text-white"
+              : "bg-[#f8eff9] text-[#5a535c]"
           }`}
         >
-          Túi Quà (Kéo thả lên {profile.name})
+          TÃºi QuÃ  (KÃ©o tháº£ lÃªn {profile.name})
         </button>
         <button
           type="button"
           onClick={() => setTab("shop")}
           className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
             tab === "shop"
-              ? "bg-[#d93d87] text-white"
-              : "bg-[#f8eff9] text-[#6b536e]"
+              ? "bg-[#c93b6b] text-white"
+              : "bg-[#f8eff9] text-[#5a535c]"
           }`}
         >
-          <ShoppingBag className="h-3.5 w-3.5" /> Cửa Hàng Xu
+          <ShoppingBag className="h-3.5 w-3.5" /> Cá»­a HÃ ng Xu
         </button>
       </div>
 
       {statusMessage && (
-        <p className="mb-3 rounded-xl bg-[#fff4fa] px-3 py-2 text-[11px] font-bold text-[#6b536e]">
+        <p className="mb-3 rounded-xl bg-[#faf7f2] px-3 py-2 text-[11px] font-bold text-[#5a535c]">
           {statusMessage}
         </p>
       )}
@@ -112,26 +112,26 @@ export function GiftFeedTray({ profile, onFeedGift }: GiftFeedTrayProps) {
                 }}
                 className={`flex flex-col justify-between gap-2 rounded-2xl border p-2.5 text-xs transition ${
                   count > 0
-                    ? "cursor-grab border-[#f4cde0] bg-white hover:border-[#ff8ec4] active:cursor-grabbing"
+                    ? "cursor-grab border-[#e4ddd4] bg-white hover:border-[#ff8ec4] active:cursor-grabbing"
                     : "border-[#eee4f2] bg-[#faf7fc] opacity-55"
                 }`}
               >
                 <div className="flex items-start justify-between gap-1">
                   <GiftVectorIcon kind={gift.vectorKind} className="h-9 w-9 shrink-0" />
-                  <span className="rounded-full bg-[#ffe6f3] px-2 py-0.5 text-[10px] font-black text-[#d93d87]">
+                  <span className="rounded-full bg-[#f2ede6] px-2 py-0.5 text-[10px] font-black text-[#c93b6b]">
                     x{count}
                   </span>
                 </div>
 
                 <div>
-                  <p className="leading-tight font-black text-[#3c2a3e]">
+                  <p className="leading-tight font-black text-[#2a2529]">
                     {gift.name}
                   </p>
-                  <p className="mt-0.5 text-[10px] font-bold text-[#7a627d]">
+                  <p className="mt-0.5 text-[10px] font-bold text-[#635c64]">
                     {evalRes.affinity === "favorite"
-                      ? `Món Tủ ✨ +${evalRes.xp} EXP (x2)`
+                      ? `MÃ³n Tá»§ âœ¨ +${evalRes.xp} EXP (x2)`
                       : evalRes.affinity === "disliked"
-                        ? `Không hợp 😅 +${evalRes.xp} EXP (x0.5)`
+                        ? `KhÃ´ng há»£p ðŸ˜… +${evalRes.xp} EXP (x0.5)`
                         : `+${evalRes.xp} EXP`}
                   </p>
                 </div>
@@ -143,7 +143,7 @@ export function GiftFeedTray({ profile, onFeedGift }: GiftFeedTrayProps) {
                   onClick={() => onFeedGift(gift.id)}
                   className="w-full py-1 text-[11px]"
                 >
-                  {count > 0 ? "Đút / Tặng" : "Hết (Mua ở Shop)"}
+                  {count > 0 ? "ÄÃºt / Táº·ng" : "Háº¿t (Mua á»Ÿ Shop)"}
                 </SquishyButton>
               </div>
             );
@@ -154,19 +154,19 @@ export function GiftFeedTray({ profile, onFeedGift }: GiftFeedTrayProps) {
           {GIFT_CATALOG.map((gift) => (
             <div
               key={gift.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[#f4cde0] bg-white p-2.5 text-xs"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-[#e4ddd4] bg-white p-2.5 text-xs"
             >
               <div className="flex items-center gap-2.5">
                 <GiftVectorIcon kind={gift.vectorKind} className="h-10 w-10 shrink-0" />
                 <div>
-                  <p className="font-black text-[#3c2a3e]">
+                  <p className="font-black text-[#2a2529]">
                     {gift.name}{" "}
-                    <span className="text-[10px] font-extrabold text-[#d93d87]">
+                    <span className="text-[10px] font-extrabold text-[#c93b6b]">
                       ({gift.rarity})
                     </span>
                   </p>
-                  <p className="text-[10px] text-[#7a627d]">
-                    Hiện có: {store.giftInventory[gift.id] ?? 0} • +{gift.baseBondXp} EXP gốc
+                  <p className="text-[10px] text-[#635c64]">
+                    Hiá»‡n cÃ³: {store.giftInventory[gift.id] ?? 0} â€¢ +{gift.baseBondXp} EXP gá»‘c
                   </p>
                 </div>
               </div>

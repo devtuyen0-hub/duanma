@@ -207,7 +207,7 @@ export function ArtistChibiStage({
 
   return (
     <div className="relative flex flex-col items-center">
-      <div className="mb-3 max-w-sm rounded-2xl border-2 border-[#f4cde0] bg-white/95 px-4 py-2 text-center text-xs font-bold text-[#4d344e] shadow-sm">
+      <div className="mb-3 max-w-sm rounded-2xl border border-[#e4ddd4] bg-[#ffffff] px-4 py-2 text-center text-xs font-bold text-[#2a2529] shadow-[0_2px_0_#e4ddd4]">
         “{dialogue}”
       </div>
 
@@ -215,12 +215,12 @@ export function ArtistChibiStage({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative w-full overflow-hidden rounded-3xl border-2 transition ${
+        className={`relative w-full overflow-hidden rounded-[22px] border transition ${
           feedDragOver
-            ? "border-dashed border-[#ff63ac] ring-4 ring-[#ffd6eb]"
+            ? "border-dashed border-[#c93b6b] ring-4 ring-[#fdf0f4]"
             : transparentStage
               ? "border-white/50"
-              : "border-white/90 bg-gradient-to-b from-[#fff5fa] via-[#fdf2ff] to-[#f2ecff] shadow-inner"
+              : "border-[#e4ddd4] bg-gradient-to-b from-[#faf7f2] via-[#ffffff] to-[#f4efe7] shadow-inner"
         } ${
           compact ? "h-[330px] max-w-[360px]" : "h-[410px] max-w-[440px]"
         } ${cursorClass}`}
@@ -229,22 +229,22 @@ export function ArtistChibiStage({
         <div ref={hostRef} className="h-full w-full" />
 
         {feedDragOver && (
-          <div className="pointer-events-none absolute inset-x-4 bottom-3 rounded-full bg-[#ffecf6]/95 py-1.5 text-center text-[11px] font-black text-[#d93d87] shadow-xs">
+          <div className="pointer-events-none absolute inset-x-4 bottom-3 rounded-full border border-[#f0c7d6] bg-[#fdf0f4]/95 py-1.5 text-center text-[11px] font-black text-[#c93b6b] shadow-xs">
             Thả ra để đút cho {profile.name} ăn nào~!
           </div>
         )}
 
         {!ready && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-extrabold text-[#d93d87]">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-extrabold text-[#635c64]">
             Đang đánh thức {profile.name}...
           </div>
         )}
       </div>
 
-      <div className="mt-2.5 flex flex-wrap justify-center gap-2 text-[11px] font-bold text-[#7a627d]">
-        <span className="rounded-full bg-white/85 px-3 py-1 shadow-xs">
+      <div className="mt-2.5 flex flex-wrap justify-center gap-2 text-[11px] font-bold text-[#635c64]">
+        <span className="rounded-full border border-[#e4ddd4] bg-[#ffffff] px-3 py-1 shadow-xs">
           Vùng chạm:{" "}
-          <strong className="text-[#d93d87]">
+          <strong className="text-[#c93b6b]">
             {cursorZone === "head"
               ? "Tai & Tóc (Xoa đầu bắn tim)"
               : cursorZone === "cheek"

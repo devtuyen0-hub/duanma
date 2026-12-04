@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { computeBondProgress } from "@mochimate/shared";
 import {
@@ -47,24 +47,24 @@ const SCENE_THEMES: Record<
   { label: string; bgClass: string; badge: string }
 > = {
   morning: {
-    label: "Sáng Nắng Ấm",
+    label: "SÃ¡ng Náº¯ng áº¤m",
     bgClass: "from-[#fff9ef] via-[#ffeef6] to-[#e8f5ff]",
-    badge: "☀️ Ánh nắng sớm",
+    badge: "â˜€ï¸ Ãnh náº¯ng sá»›m",
   },
   sunset: {
-    label: "Chiều Hoàng Hôn",
+    label: "Chiá»u HoÃ ng HÃ´n",
     bgClass: "from-[#ffedd5] via-[#fce7f3] to-[#ede9fe]",
-    badge: "🌇 Hoàng hôn ấm",
+    badge: "ðŸŒ‡ HoÃ ng hÃ´n áº¥m",
   },
   starlight: {
-    label: "Đêm Tinh Tú",
+    label: "ÄÃªm Tinh TÃº",
     bgClass: "from-[#1e1b4b] via-[#312e81] to-[#4c1d95] text-white",
-    badge: "🌙 Học khuya yên tĩnh",
+    badge: "ðŸŒ™ Há»c khuya yÃªn tÄ©nh",
   },
   rainy: {
-    label: "Mưa Lofi Chill",
+    label: "MÆ°a Lofi Chill",
     bgClass: "from-[#dbeafe] via-[#e0e7ff] to-[#f3e8ff]",
-    badge: "🌧️ Mưa rơi ngoài cửa sổ",
+    badge: "ðŸŒ§ï¸ MÆ°a rÆ¡i ngoÃ i cá»­a sá»•",
   },
 };
 
@@ -116,11 +116,11 @@ export default function LofiRoomPage() {
             id: "cheer_jump",
             durationSec: 2.0,
             dialogue:
-              "Tuyệt vời quá!! Hoàn thành phiên tập trung rồi: +120 Xu & +45 Hảo Cảm!",
+              "Tuyá»‡t vá»i quÃ¡!! HoÃ n thÃ nh phiÃªn táº­p trung rá»“i: +120 Xu & +45 Háº£o Cáº£m!",
             nonce: (old?.nonce ?? 0) + 1,
           }));
           setRoomMessage(
-            `Hoàn thành Pomodoro cùng ${activeProfile.name}: +120 Xu & +45 Hảo Cảm!`
+            `HoÃ n thÃ nh Pomodoro cÃ¹ng ${activeProfile.name}: +120 Xu & +45 Háº£o Cáº£m!`
           );
           return presetSeconds;
         }
@@ -135,7 +135,7 @@ export default function LofiRoomPage() {
     setPendingAction((prev) => ({
       id: "study_focus",
       durationSec: 3.0,
-      dialogue: `${activeProfile.name} đang ngồi tập trung cùng cậu đây. Cố lên nha!`,
+      dialogue: `${activeProfile.name} Ä‘ang ngá»“i táº­p trung cÃ¹ng cáº­u Ä‘Ã¢y. Cá»‘ lÃªn nha!`,
       nonce: (prev?.nonce ?? 0) + 1,
     }));
   };
@@ -170,16 +170,16 @@ export default function LofiRoomPage() {
         <div className="flex items-center gap-2.5">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#49424a] shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-4 w-4" /> Trang chủ
+            <ArrowLeft className="h-4 w-4" /> Trang chá»§
           </Link>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Phase 4 Framework • Dùng Chung Mọi Bé Chibi
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#c93b6b]">
+              Phase 4 Framework â€¢ DÃ¹ng Chung Má»i BÃ© Chibi
             </p>
             <h1 className="text-2xl font-black">
-              Phòng Lofi 2.5D & Đồng Hồ Tập Trung
+              PhÃ²ng Lofi 2.5D & Äá»“ng Há»“ Táº­p Trung
             </h1>
           </div>
         </div>
@@ -190,7 +190,7 @@ export default function LofiRoomPage() {
           </span>
           <Link href={`/chibi/${activeProfile.id}`}>
             <SquishyButton variant="secondary" sound="boop" className="text-xs">
-              Mở Tủ Đồ {activeProfile.name}
+              Má»Ÿ Tá»§ Äá»“ {activeProfile.name}
             </SquishyButton>
           </Link>
         </div>
@@ -203,7 +203,7 @@ export default function LofiRoomPage() {
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-black text-[#4d344e]">
-              {SCENE_THEMES[scene].badge} • {activeProfile.name} (Lv.
+              {SCENE_THEMES[scene].badge} â€¢ {activeProfile.name} (Lv.
               {bondProgress.level})
             </span>
 
@@ -215,8 +215,8 @@ export default function LofiRoomPage() {
                   onClick={() => setScene(key)}
                   className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold transition ${
                     scene === key
-                      ? "bg-[#d93d87] text-white"
-                      : "bg-white/80 text-[#5b4360] hover:bg-white"
+                      ? "bg-[#c93b6b] text-white"
+                      : "bg-white/80 text-[#49424a] hover:bg-white"
                   }`}
                 >
                   {SCENE_THEMES[key].label}
@@ -246,7 +246,7 @@ export default function LofiRoomPage() {
                   className="px-3 py-1.5 text-xs"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  {awakenedForm ? "Dạng Chibi" : "Dạng 2D Thức Tỉnh"}
+                  {awakenedForm ? "Dáº¡ng Chibi" : "Dáº¡ng 2D Thá»©c Tá»‰nh"}
                 </SquishyButton>
               )}
               <SquishyButton
@@ -266,16 +266,16 @@ export default function LofiRoomPage() {
                 }
                 className="px-3 py-1.5 text-xs"
               >
-                <Monitor className="h-3.5 w-3.5" /> Thả Cửa Sổ Desktop
+                <Monitor className="h-3.5 w-3.5" /> Tháº£ Cá»­a Sá»• Desktop
               </SquishyButton>
             </div>
 
             <span
               className={`text-[11px] font-bold ${
-                isNight ? "text-purple-100" : "text-[#6b536e]"
+                isNight ? "text-purple-100" : "text-[#5a535c]"
               }`}
             >
-              Mẹo: Chọn món bên dưới hoặc kéo quà từ túi đút bé khi nghỉ!
+              Máº¹o: Chá»n mÃ³n bÃªn dÆ°á»›i hoáº·c kÃ©o quÃ  tá»« tÃºi Ä‘Ãºt bÃ© khi nghá»‰!
             </span>
           </div>
         </PastelCard>
@@ -284,8 +284,8 @@ export default function LofiRoomPage() {
         <div className="flex flex-col gap-4">
           <PastelCard>
             <h2 className="mb-2.5 flex items-center gap-2 text-sm font-black">
-              <Users className="h-4 w-4 text-[#d93d87]" />
-              Ngăn Kéo Đổi Bạn Đồng Hành Trong Phòng
+              <Users className="h-4 w-4 text-[#c93b6b]" />
+              NgÄƒn KÃ©o Äá»•i Báº¡n Äá»“ng HÃ nh Trong PhÃ²ng
             </h2>
             <div className="flex flex-wrap gap-2">
               {CHIBI_CATALOG.map((chibi) => (
@@ -320,12 +320,12 @@ export default function LofiRoomPage() {
                 ) : (
                   <Sun className="h-4 w-4 text-[#f59e0b]" />
                 )}
-                Đồng Hồ Pomodoro Kiếm Xu (+120 Xu & +45 EXP)
+                Äá»“ng Há»“ Pomodoro Kiáº¿m Xu (+120 Xu & +45 EXP)
               </h2>
             </div>
 
-            <div className="mb-3 flex items-center justify-between rounded-2xl bg-[#fff4fa] px-5 py-4">
-              <span className="font-mono text-4xl font-black tracking-wider text-[#3c2a3e]">
+            <div className="mb-3 flex items-center justify-between rounded-2xl bg-[#faf7f2] px-5 py-4">
+              <span className="font-mono text-4xl font-black tracking-wider text-[#2a2529]">
                 {mm}:{ss}
               </span>
               <div className="flex gap-2">
@@ -336,7 +336,7 @@ export default function LofiRoomPage() {
                     onClick={() => setTimerRunning(false)}
                     className="px-4 py-2 text-xs"
                   >
-                    <Pause className="h-4 w-4" /> Tạm dừng
+                    <Pause className="h-4 w-4" /> Táº¡m dá»«ng
                   </SquishyButton>
                 ) : (
                   <SquishyButton
@@ -345,7 +345,7 @@ export default function LofiRoomPage() {
                     onClick={startTimer}
                     className="px-4 py-2 text-xs"
                   >
-                    <Play className="h-4 w-4" /> Bắt đầu
+                    <Play className="h-4 w-4" /> Báº¯t Ä‘áº§u
                   </SquishyButton>
                 )}
                 <SquishyButton
@@ -364,10 +364,10 @@ export default function LofiRoomPage() {
 
             <div className="flex flex-wrap gap-2 text-xs">
               {[
-                { label: "25 Phút (Chuẩn)", secs: 25 * 60 },
-                { label: "15 Phút", secs: 15 * 60 },
-                { label: "5 Phút (Nghỉ)", secs: 5 * 60 },
-                { label: "10 Giây (Test Thưởng)", secs: 10 },
+                { label: "25 PhÃºt (Chuáº©n)", secs: 25 * 60 },
+                { label: "15 PhÃºt", secs: 15 * 60 },
+                { label: "5 PhÃºt (Nghá»‰)", secs: 5 * 60 },
+                { label: "10 GiÃ¢y (Test ThÆ°á»Ÿng)", secs: 10 },
               ].map((opt) => (
                 <SquishyButton
                   key={opt.secs}
@@ -390,13 +390,13 @@ export default function LofiRoomPage() {
 
           <PastelCard>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
-              <Volume2 className="h-4 w-4 text-[#d93d87]" />
-              Trình Trộn Âm Thanh Thư Giãn (Web Audio)
+              <Volume2 className="h-4 w-4 text-[#c93b6b]" />
+              TrÃ¬nh Trá»™n Ã‚m Thanh ThÆ° GiÃ£n (Web Audio)
             </h2>
             <div className="space-y-3 text-xs">
               <label className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 font-bold text-[#5b4360]">
-                  <CloudRain className="h-4 w-4 text-[#60a5fa]" /> Tiếng Mưa Rơi
+                <span className="flex items-center gap-1.5 font-bold text-[#49424a]">
+                  <CloudRain className="h-4 w-4 text-[#60a5fa]" /> Tiáº¿ng MÆ°a RÆ¡i
                 </span>
                 <input
                   type="range"
@@ -409,13 +409,13 @@ export default function LofiRoomPage() {
                     setRainVolume(v);
                     setRainAmbienceVolume(v);
                   }}
-                  className="w-44 accent-[#d93d87]"
+                  className="w-44 accent-[#c93b6b]"
                 />
               </label>
 
               <label className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 font-bold text-[#5b4360]">
-                  <Sparkles className="h-4 w-4 text-[#a78bfa]" /> Nền Nhạc Lofi Ấm
+                <span className="flex items-center gap-1.5 font-bold text-[#49424a]">
+                  <Sparkles className="h-4 w-4 text-[#a78bfa]" /> Ná»n Nháº¡c Lofi áº¤m
                 </span>
                 <input
                   type="range"
@@ -428,15 +428,15 @@ export default function LofiRoomPage() {
                     setPadVolume(v);
                     setLofiPadVolume(v);
                   }}
-                  className="w-44 accent-[#d93d87]"
+                  className="w-44 accent-[#c93b6b]"
                 />
               </label>
             </div>
           </PastelCard>
 
           <PastelCard>
-            <h2 className="mb-2 text-xs font-black text-[#7a627d]">
-              Đút Nhanh Cho {activeProfile.name} Trong Giờ Nghỉ
+            <h2 className="mb-2 text-xs font-black text-[#635c64]">
+              ÄÃºt Nhanh Cho {activeProfile.name} Trong Giá» Nghá»‰
             </h2>
             <div className="flex flex-wrap gap-2">
               {GIFT_CATALOG.slice(0, 5).map((gift) => {

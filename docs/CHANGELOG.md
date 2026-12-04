@@ -77,3 +77,12 @@ Mọi thay đổi lớn (thêm chức năng, sửa kiến trúc, xóa module) đ
   - Hệ thống Hòm Thư chống nhận trùng 2 lần (`claimMailAttachmentsPure`), đổi Giftcode (`MOCHIMATE2026`, `LUNANOCTIS`, `SHIMEJIFREE`), Nhiệm vụ ngày tự động đếm từ thao tác xoa đầu / đút quà / Pomodoro và Sổ cái `CreditLedger`.
 - **Thanh Điều Hướng Toàn Cục (`AppTopNav`) & Xuất Thẻ 9:16 (`/share`):**
   - Thanh điều hướng thống nhất (tự ẩn ở `/desktop-window/[id]`) và trình tạo ảnh khoe 1080×1920 chuẩn TikTok/Reels.
+
+## [0.8.0-phase5-6-stationery-fe] - 2026-12-04
+### Added & Changed
+- **Tái Thiết Kế Giao Diện Frontend "Neutral + Cozy Stationery Signature":**
+  - Chuyển nền sang Warm Oat Paper (`#FAF7F2`) kết hợp dot-grid 24px dịu mắt, chữ Cocoa Ink (`#2A2529`) chuẩn WCAG và nhấn màu Berry Coral (`#C93B6B`) / Matcha Mint (`#257A63`) có tiết chế.
+  - Tạo biểu trưng `MochiSeal`, cập nhật `PastelCard`, `SquishyButton`, `CuteModal`, `AppTopNav` (`aria-current="page"`) và bộ CSS `.mochi-table-wrapper` responsive stacked cards (`@container (width < 600px)` + `forced-colors`).
+- **Backend Thực Tế Phase 5 & Phase 6 (`/api/*`, `/support`, `/admin`):**
+  - Auth session cookie `HttpOnly` HMAC + adapter Supabase Auth (`/api/auth`) phân quyền `USER` / `ADMIN` + `.env.example`.
+  - Tạo đơn VietQR `MC-YYYYMMDD-XXXX` (`/api/orders`), Webhook PayOS xác thực HMAC-SHA256 + chống trùng `gatewayRef` (`/api/webhooks/payos`), đồng bộ Hòm thư Server (`/api/mailbox/sync`), Support Ticket (`/api/support`) và Backoffice `/admin` (Duyệt tay đơn, Phát lại vào Hòm thư, Gửi Quà Đền Bù, Quản trị Giftcode, `AdminAuditLog`).

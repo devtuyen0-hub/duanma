@@ -27,13 +27,13 @@ export default async function SeriesCollectionPage({
       <div className="flex flex-wrap items-center gap-2.5">
         <Link
           href="/collections"
-          className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#49424a] shadow-sm hover:bg-white"
         >
           <ArrowLeft className="h-4 w-4" /> Tất cả Phân Hệ
         </Link>
         <Link
           href="/"
-          className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-2 text-xs font-bold text-[#7a627d] hover:bg-white"
+          className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-2 text-xs font-bold text-[#635c64] hover:bg-white"
         >
           Trang chủ
         </Link>
@@ -45,14 +45,14 @@ export default async function SeriesCollectionPage({
           style={{ backgroundColor: seriesMeta.accentColor }}
         />
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-3xl font-black text-[#3c2a3e]">
+          <h1 className="text-3xl font-black text-[#2a2529]">
             {seriesMeta.name}
           </h1>
-          <span className="rounded-full bg-[#ffe6f3] px-3 py-1 text-xs font-extrabold text-[#d93d87]">
+          <span className="rounded-full bg-[#f2ede6] px-3 py-1 text-xs font-extrabold text-[#c93b6b]">
             {members.length} thành viên
           </span>
         </div>
-        <p className="text-sm text-[#7a627d]">{seriesMeta.tagline}</p>
+        <p className="text-sm text-[#635c64]">{seriesMeta.tagline}</p>
       </PastelCard>
 
       {members.length > 0 ? (
@@ -72,29 +72,29 @@ export default async function SeriesCollectionPage({
                       alt={chibi.name}
                       className="h-full w-full object-contain"
                     />
-                    <span className="absolute top-2.5 left-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-black text-[#d93d87] shadow-xs">
+                    <span className="absolute top-2.5 left-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-black text-[#c93b6b] shadow-xs">
                       Bé #{num} • {chibi.rarity}
                     </span>
                   </div>
 
                   <div className="space-y-2">
-                    <h2 className="text-xl font-black text-[#3c2a3e]">
+                    <h2 className="text-xl font-black text-[#2a2529]">
                       {chibi.name}
                     </h2>
-                    <p className="text-xs font-extrabold text-[#d93d87]">
+                    <p className="text-xs font-extrabold text-[#c93b6b]">
                       {chibi.title}
                     </p>
-                    <p className="text-xs leading-relaxed text-[#6b536e]">
+                    <p className="text-xs leading-relaxed text-[#5a535c]">
                       {chibi.bio}
                     </p>
-                    <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold text-[#7a627d]">
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-bold text-[#635c64]">
                       <span className="rounded-full bg-[#f8eff9] px-2.5 py-0.5">
                         {chibi.outfits.length} trang phục
                       </span>
                       <span className="rounded-full bg-[#f8eff9] px-2.5 py-0.5">
                         {chibi.exclusiveActions.length} động tác riêng
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#fff1f8] px-2.5 py-0.5 text-[#d93d87]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#fff1f8] px-2.5 py-0.5 text-[#c93b6b]">
                         <Crown className="h-3 w-3" /> 2D Lv.
                         {chibi.awakening.maxBondLevel}
                       </span>
@@ -120,10 +120,10 @@ export default async function SeriesCollectionPage({
       ) : (
         <PastelCard className="flex flex-col items-center gap-3 py-12 text-center">
           <Sparkles className="h-8 w-8 text-[#60a5fa]" />
-          <h2 className="text-lg font-black text-[#3c2a3e]">
+          <h2 className="text-lg font-black text-[#2a2529]">
             Phân hệ {seriesMeta.name} đang chuẩn bị ra mắt!
           </h2>
-          <p className="max-w-md text-xs text-[#7a627d]">
+          <p className="max-w-md text-xs text-[#635c64]">
             Theo nguyên tắc làm chắc từng bé một, bé đầu tiên của phân hệ này
             (Bé #3) sẽ được vẽ bản mẫu concept để bạn duyệt trước khi phát triển.
           </p>

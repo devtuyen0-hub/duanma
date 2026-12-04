@@ -6,58 +6,57 @@ import { playCuteBoop } from "../sound";
 
 interface SquishyButtonProps {
   children: ReactNode;
+  onClick?: () => void;
   variant?: "primary" | "secondary" | "ghost";
   sound?: "boop" | "chime" | "pop" | "none";
-  onClick?: () => void;
-  type?: "button" | "submit" | "reset";
-  disabled?: boolean;
   className?: string;
-  ariaLabel?: string;
+  disabled?: boolean;
+  type?: "button" | "submit" | "reset";
+  title?: string;
 }
 
-const VARIANT_CLASSES: Record<NonNullable<SquishyButtonProps["variant"]>, string> = {
+const VARIANT_CLASSES: Record<
+  NonNullable<SquishyButtonProps["variant"]>,
+  string
+> = {
   primary:
-    "bg-gradient-to-b from-[#ff8ec4] to-[#ff63ac] text-white shadow-[0_6px_0_#d93d87,0_12px_22px_rgba(255,99,172,0.3)] hover:brightness-105",
+    "bg-[#c93b6b] text-white border border-[#96244c]/25 shadow-[0_4px_0_#96244c,0_8px_18px_rgba(201,59,107,0.22)] hover:bg-[#d84678]",
   secondary:
-    "bg-white/90 text-[#3c2a3e] border-2 border-[#f4cde0] shadow-[0_5px_0_#ecc0d6,0_10px_20px_rgba(167,139,250,0.14)] hover:bg-white",
+    "bg-white text-[#2a2529] border border-[#d9cfc3] shadow-[0_3px_0_#e4ddd4,0_6px_14px_rgba(42,37,41,0.05)] hover:bg-[#faf7f2]",
   ghost:
-    "bg-white/60 text-[#5b4360] border border-[#ebd7e9] hover:bg-white/90",
+    "bg-[#f2ede6]/85 text-[#49424a] border border-[#e4ddd4] hover:bg-white hover:text-[#2a2529]",
 };
 
 export function SquishyButton({
   children,
-  variant = "primary",
-  sound = "boop",
   onClick,
-  type = "button",
-  disabled = false,
+  variant = "primary",
+  sound = "pop",
   className = "",
-  ariaLabel,
+  disabled = false,
+  type = "button",
+  title,
 }: SquishyButtonProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReduced = useReducedMotion();
+
+  const handleClick = () => {
+    if (disabled) return;
+    if (sound !== "none") {
+      playCuteBoop(sound);
+    }
+    onClick?.();
+  };
 
   return (
     <motion.button
       type={type}
+      title={title}
       disabled={disabled}
-      aria-label={ariaLabel}
-      whileHover={
-        prefersReducedMotion || disabled ? undefined : { scale: 1.03, y: -1 }
-      }
-      whileTap={
-        prefersReducedMotion || disabled ? undefined : { scale: 0.94, y: 3 }
-      }
-      transition={{ type: "spring", stiffness: 520, damping: 20 }}
-      onClick={() => {
-        if (disabled) return;
-        if (sound !== "none") {
-          playCuteBoop(sound);
-        }
-        onClick?.();
-      }}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold tracking-tight transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a78bfa] ${
-        disabled ? "cursor-not-allowed opacity-55" : "cursor-pointer"
-      } ${VARIANT_CLASSES[variant]} ${className}`}
+      onClick={handleClick}
+      whileHover={prefersReduced || disabled ? undefined : { scale: 1.02 }}
+      whileTap={prefersReduced || disabled ? undefined : { scale: 0.96, y: 2 }}
+      transition={{ type: "spring", stiffness: 520, damping: 24 }}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-extrabold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a2529] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${className}`}
     >
       {children}
     </motion.button>

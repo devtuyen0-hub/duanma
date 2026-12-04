@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ArrowLeft, Coins, Gift, Sparkles } from "lucide-react";
 import Link from "next/link";
@@ -45,15 +45,15 @@ export default function BlindBoxGachaPage() {
         <div className="flex items-center gap-2.5">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#49424a] shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-4 w-4" /> Trang chủ
+            <ArrowLeft className="h-4 w-4" /> Trang chá»§
           </Link>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Phase 4 Framework • Gacha Simulator
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#c93b6b]">
+              Phase 4 Framework â€¢ Gacha Simulator
             </p>
-            <h1 className="text-2xl font-black">Máy Mở Hộp Mù (Blind Box)</h1>
+            <h1 className="text-2xl font-black">MÃ¡y Má»Ÿ Há»™p MÃ¹ (Blind Box)</h1>
           </div>
         </div>
 
@@ -70,7 +70,7 @@ export default function BlindBoxGachaPage() {
             }}
             className="text-xs"
           >
-            Nhận Quà Ngày
+            Nháº­n QuÃ  NgÃ y
           </SquishyButton>
         </div>
       </header>
@@ -99,7 +99,7 @@ export default function BlindBoxGachaPage() {
               className="h-24 w-24"
             />
           ) : (
-            <Gift className="h-20 w-20 text-[#d93d87]" />
+            <Gift className="h-20 w-20 text-[#c93b6b]" />
           )}
         </div>
 
@@ -110,26 +110,26 @@ export default function BlindBoxGachaPage() {
                 result.rarity === "SSR"
                   ? "bg-[#fef08a] text-[#92400e]"
                   : result.rarity === "SR"
-                    ? "bg-[#ffe6f3] text-[#d93d87]"
+                    ? "bg-[#f2ede6] text-[#c93b6b]"
                     : "bg-[#e0f2fe] text-[#0369a1]"
               }`}
             >
-              ĐỘ HIẾM {result.rarity}
+              Äá»˜ HIáº¾M {result.rarity}
             </span>
-            <h2 className="text-2xl font-black text-[#3c2a3e]">
+            <h2 className="text-2xl font-black text-[#2a2529]">
               {result.rewardName}
             </h2>
-            <p className="text-sm text-[#6b536e]">{result.rewardSubtext}</p>
+            <p className="text-sm text-[#5a535c]">{result.rewardSubtext}</p>
           </div>
         ) : (
           <div className="space-y-1">
-            <h2 className="text-xl font-black text-[#3c2a3e]">
+            <h2 className="text-xl font-black text-[#2a2529]">
               {rolling
-                ? "Đang rung lắc mở Hộp Mù..."
-                : "Thử Vận May Mở Hộp Mù Pastel!"}
+                ? "Äang rung láº¯c má»Ÿ Há»™p MÃ¹..."
+                : "Thá»­ Váº­n May Má»Ÿ Há»™p MÃ¹ Pastel!"}
             </h2>
-            <p className="text-xs text-[#7a627d]">
-              Có cơ hội trúng quà R / SR / SSR hoặc điểm Hảo Cảm SSR trực tiếp cho Mochi Berry & Luna Noctis!
+            <p className="text-xs text-[#635c64]">
+              CÃ³ cÆ¡ há»™i trÃºng quÃ  R / SR / SSR hoáº·c Ä‘iá»ƒm Háº£o Cáº£m SSR trá»±c tiáº¿p cho Mochi Berry & Luna Noctis!
             </p>
           </div>
         )}
@@ -143,17 +143,17 @@ export default function BlindBoxGachaPage() {
             className="px-6 py-3 text-sm"
           >
             <Sparkles className="h-4 w-4" />
-            {rolling ? "Đang mở..." : "Mở 1 Hộp Mù (150 Xu)"}
+            {rolling ? "Äang má»Ÿ..." : "Má»Ÿ 1 Há»™p MÃ¹ (150 Xu)"}
           </SquishyButton>
           <Link href="/room">
             <SquishyButton variant="secondary" sound="boop" className="px-5 py-3 text-sm">
-              Học Pomodoro kiếm Xu →
+              Há»c Pomodoro kiáº¿m Xu â†’
             </SquishyButton>
           </Link>
         </div>
 
         {notice && (
-          <p className="rounded-xl bg-[#fff4fa] px-4 py-2 text-xs font-bold text-[#6b536e]">
+          <p className="rounded-xl bg-[#faf7f2] px-4 py-2 text-xs font-bold text-[#5a535c]">
             {notice}
           </p>
         )}

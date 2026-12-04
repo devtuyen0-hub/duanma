@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { EmotionSnapshot } from "@mochimate/chibi-engine";
 import {
@@ -45,13 +45,13 @@ import { spawnOnDesktopShimeji } from "@/features/shimeji/desktopBridge";
 import { WardrobePanel } from "@/features/wardrobe/components/WardrobePanel";
 
 const EMOTIONS: { id: ChibiEmotion; label: string }[] = [
-  { id: "neutral", label: "Bình thường" },
-  { id: "happy", label: "Vui rạng rỡ ✨" },
-  { id: "shy", label: "Ngượng đỏ mặt 😳" },
-  { id: "teary", label: "Buồn rưng rưng 🥺" },
-  { id: "pout", label: "Giận phồng má 💢" },
-  { id: "surprised", label: "Giật mình 😲" },
-  { id: "sleepy", label: "Ngái ngủ 😴" },
+  { id: "neutral", label: "BÃ¬nh thÆ°á»ng" },
+  { id: "happy", label: "Vui ráº¡ng rá»¡ âœ¨" },
+  { id: "shy", label: "NgÆ°á»£ng Ä‘á» máº·t ðŸ˜³" },
+  { id: "teary", label: "Buá»“n rÆ°ng rÆ°ng ðŸ¥º" },
+  { id: "pout", label: "Giáº­n phá»“ng mÃ¡ ðŸ’¢" },
+  { id: "surprised", label: "Giáº­t mÃ¬nh ðŸ˜²" },
+  { id: "sleepy", label: "NgÃ¡i ngá»§ ðŸ˜´" },
 ];
 
 export interface ChibiDetailViewProps {
@@ -128,7 +128,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
     if (outcome.awakenedNow) {
       setAwakenedForm(true);
       setDesktopNotice(
-        `Chúc mừng! ${profile.name} vừa đạt Lv.${maxLevel} và mở khóa Dạng Thức Tỉnh 2D!`
+        `ChÃºc má»«ng! ${profile.name} vá»«a Ä‘áº¡t Lv.${maxLevel} vÃ  má»Ÿ khÃ³a Dáº¡ng Thá»©c Tá»‰nh 2D!`
       );
     }
   };
@@ -141,13 +141,13 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
     });
     if (mode === "document-pip") {
       setDesktopNotice(
-        "Đã thả cửa sổ nổi Always-on-Top ra màn hình Desktop! Bạn có thể thu nhỏ tab này và làm việc khác."
+        "ÄÃ£ tháº£ cá»­a sá»• ná»•i Always-on-Top ra mÃ n hÃ¬nh Desktop! Báº¡n cÃ³ thá»ƒ thu nhá» tab nÃ y vÃ  lÃ m viá»‡c khÃ¡c."
       );
     } else if (mode === "popup") {
-      setDesktopNotice(`Đã mở cửa sổ nổi dạng Popup (${desktopRoute}).`);
+      setDesktopNotice(`ÄÃ£ má»Ÿ cá»­a sá»• ná»•i dáº¡ng Popup (${desktopRoute}).`);
     } else {
       setDesktopNotice(
-        "Trình duyệt đang chặn cửa sổ bật lên. Hãy cho phép Popup hoặc dùng Chrome/Edge để thả ra Desktop."
+        "TrÃ¬nh duyá»‡t Ä‘ang cháº·n cá»­a sá»• báº­t lÃªn. HÃ£y cho phÃ©p Popup hoáº·c dÃ¹ng Chrome/Edge Ä‘á»ƒ tháº£ ra Desktop."
       );
     }
   };
@@ -162,24 +162,24 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href={`/collections/${profile.series}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#49424a] shadow-sm hover:bg-white"
           >
             <ArrowLeft className="h-4 w-4" />{" "}
-            {seriesMeta?.name ?? "Bộ Sưu Tập"}
+            {seriesMeta?.name ?? "Bá»™ SÆ°u Táº­p"}
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-2 text-xs font-bold text-[#7a627d] hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-2 text-xs font-bold text-[#635c64] hover:bg-white"
           >
-            Trang chủ
+            Trang chá»§
           </Link>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Bé #{orderNumber} • {seriesMeta?.name ?? profile.series} •{" "}
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#c93b6b]">
+              BÃ© #{orderNumber} â€¢ {seriesMeta?.name ?? profile.series} â€¢{" "}
               {profile.rarity}
             </p>
             <h1 className="text-2xl font-black">
-              {profile.name} —{" "}
+              {profile.name} â€”{" "}
               {awakenedForm ? profile.awakening.title2D : profile.title}
             </h1>
           </div>
@@ -193,12 +193,12 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
           </Link>
           <Link href="/room">
             <SquishyButton variant="secondary" sound="chime" className="text-xs">
-              <Coffee className="h-3.5 w-3.5" /> Phòng Lofi & Pomodoro
+              <Coffee className="h-3.5 w-3.5" /> PhÃ²ng Lofi & Pomodoro
             </SquishyButton>
           </Link>
           <Link href="/gacha">
             <SquishyButton variant="ghost" sound="pop" className="text-xs">
-              <Gift className="h-3.5 w-3.5" /> Mở Hộp Mù
+              <Gift className="h-3.5 w-3.5" /> Má»Ÿ Há»™p MÃ¹
             </SquishyButton>
           </Link>
         </div>
@@ -220,20 +220,20 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
               onSnapshot={setSnapshot}
             />
 
-            <div className="space-y-2 rounded-2xl bg-[#fff4fa] p-4 text-xs text-[#6b536e]">
-              <p className="font-bold text-[#3c2a3e]">
+            <div className="space-y-2 rounded-2xl bg-[#faf7f2] p-4 text-xs text-[#5a535c]">
+              <p className="font-bold text-[#2a2529]">
                 {awakenedForm ? profile.awakening.bio2D : profile.bio}
               </p>
               <div className="flex flex-wrap gap-4 pt-1 font-extrabold">
                 <span>
-                  Biểu cảm:{" "}
-                  <strong className="text-[#d93d87]">
+                  Biá»ƒu cáº£m:{" "}
+                  <strong className="text-[#c93b6b]">
                     {snapshot?.emotion ?? "neutral"}
                   </strong>
                 </span>
                 <span>
-                  Món tủ (x2 EXP):{" "}
-                  <strong className="text-[#d93d87]">
+                  MÃ³n tá»§ (x2 EXP):{" "}
+                  <strong className="text-[#c93b6b]">
                     {profile.favoriteFood}
                   </strong>
                 </span>
@@ -263,8 +263,8 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
               }).then((ok) => {
                 setDesktopNotice(
                   ok
-                    ? `Đã thả ${profile.name} đi dạo trên thanh Taskbar Windows!`
-                    : "Bật app Desktop bằng `pnpm desktop` tại d:\\DuAnMa để thả bé ra ngoài Taskbar nhé (hoặc thử ngay tại /shimeji)."
+                    ? `ÄÃ£ tháº£ ${profile.name} Ä‘i dáº¡o trÃªn thanh Taskbar Windows!`
+                    : "Báº­t app Desktop báº±ng `pnpm desktop` táº¡i d:\\DuAnMa Ä‘á»ƒ tháº£ bÃ© ra ngoÃ i Taskbar nhÃ© (hoáº·c thá»­ ngay táº¡i /shimeji)."
                 );
               });
             }}
@@ -289,26 +289,26 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
           <PastelCard>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-black">
-                <Play className="h-4 w-4 text-[#d93d87]" />
-                Kho Hành Động Chung & Động Tác Riêng (Live2D Sway)
+                <Play className="h-4 w-4 text-[#c93b6b]" />
+                Kho HÃ nh Äá»™ng Chung & Äá»™ng TÃ¡c RiÃªng (Live2D Sway)
               </h2>
               <button
                 type="button"
                 onClick={() => setAutoIdle((prev) => !prev)}
                 className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
                   autoIdle
-                    ? "bg-[#ffe6f3] text-[#d93d87]"
-                    : "bg-[#f3eef7] text-[#7a627d]"
+                    ? "bg-[#f2ede6] text-[#c93b6b]"
+                    : "bg-[#f3eef7] text-[#635c64]"
                 }`}
               >
-                {autoIdle ? "● Tự động diễn: BẬT" : "○ Tự động diễn: TẮT"}
+                {autoIdle ? "â— Tá»± Ä‘á»™ng diá»…n: Báº¬T" : "â—‹ Tá»± Ä‘á»™ng diá»…n: Táº®T"}
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Động tác Độc Quyền của {profile.name}
+                <p className="mb-1.5 font-extrabold text-[#635c64]">
+                  Äá»™ng tÃ¡c Äá»™c Quyá»n cá»§a {profile.name}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {profile.exclusiveActions.map((act) => {
@@ -324,7 +324,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                         onClick={() => {
                           if (locked) {
                             setDesktopNotice(
-                              `Đạt Lv.${maxLevel} để mở khóa "${act.name}" (bạn có thể cho ăn quà hoặc bấm Test Lv.${maxLevel} để mở thử!).`
+                              `Äáº¡t Lv.${maxLevel} Ä‘á»ƒ má»Ÿ khÃ³a "${act.name}" (báº¡n cÃ³ thá»ƒ cho Äƒn quÃ  hoáº·c báº¥m Test Lv.${maxLevel} Ä‘á»ƒ má»Ÿ thá»­!).`
                             );
                             return;
                           }
@@ -347,8 +347,8 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
               </div>
 
               <div>
-                <p className="mb-1.5 font-extrabold text-[#7a627d]">
-                  Hành động chung (Tự động có cho mọi Chibi)
+                <p className="mb-1.5 font-extrabold text-[#635c64]">
+                  HÃ nh Ä‘á»™ng chung (Tá»± Ä‘á»™ng cÃ³ cho má»i Chibi)
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {visibleUniversalActions.map((act) => (
@@ -369,8 +369,8 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
 
           <PastelCard>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
-              <Sparkles className="h-4 w-4 text-[#d93d87]" />
-              Biểu Cảm Vẽ Tay & Tương Tác Nhanh
+              <Sparkles className="h-4 w-4 text-[#c93b6b]" />
+              Biá»ƒu Cáº£m Váº½ Tay & TÆ°Æ¡ng TÃ¡c Nhanh
             </h2>
             <div className="mb-3 flex flex-wrap gap-2">
               {EMOTIONS.map((item) => (
@@ -392,7 +392,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                 onClick={() => fireInteraction("pet_head")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                <Heart className="h-3.5 w-3.5" /> Xoa đầu
+                <Heart className="h-3.5 w-3.5" /> Xoa Ä‘áº§u
               </SquishyButton>
               <SquishyButton
                 variant="secondary"
@@ -400,7 +400,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                 onClick={() => fireInteraction("pinch_cheek")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Véo / Chọc má
+                VÃ©o / Chá»c mÃ¡
               </SquishyButton>
               <SquishyButton
                 variant="secondary"
@@ -408,7 +408,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                 onClick={() => fireInteraction("praise")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Khen ngợi
+                Khen ngá»£i
               </SquishyButton>
               <SquishyButton
                 variant="ghost"
@@ -416,7 +416,7 @@ export function ChibiDetailView({ profile }: ChibiDetailViewProps) {
                 onClick={() => fireInteraction("neglect")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Bỏ quên lâu
+                Bá» quÃªn lÃ¢u
               </SquishyButton>
             </div>
           </PastelCard>

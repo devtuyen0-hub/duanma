@@ -242,6 +242,7 @@ export const UNIVERSAL_ACTIONS: readonly {
 export * from "./gifts.js";
 export * from "./catalog.js";
 export * from "./economy.js";
+export * from "./billing.js";
 
 export interface SeriesMetadata {
   slug: SeriesSlug;

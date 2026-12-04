@@ -3,11 +3,13 @@
 import { APP_NAME, STARTER_SERIES } from "@mochimate/shared";
 import {
   Coffee,
+  CreditCard,
   Gift,
   Grid,
   Monitor,
   Pause,
   Play,
+  ShieldCheck,
   Shirt,
   Sparkles,
   Volume2,
@@ -22,6 +24,7 @@ import {
 } from "@/features/chibi-catalog";
 import { ArtistChibiStage } from "@/features/chibi-stage/components/ArtistChibiStage";
 import { CuteModal } from "@/features/design-system/components/CuteModal";
+import { MochiSeal } from "@/features/design-system/components/MochiSeal";
 import { PastelCard } from "@/features/design-system/components/PastelCard";
 import { SquishyButton } from "@/features/design-system/components/SquishyButton";
 import { playCuteBoop, setSoundMuted } from "@/features/design-system/sound";
@@ -45,81 +48,96 @@ export default function HomePage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-10 px-5 py-10">
+    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-8 px-5 py-8 md:py-10">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <span
             data-paused={motionPaused}
-            className="ambient-float inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff8ec4] to-[#a78bfa] text-white shadow-md"
+            className="ambient-float inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#e4ddd4] bg-white shadow-[0_3px_0_#e4ddd4]"
           >
-            <Sparkles className="h-5 w-5" />
+            <MochiSeal size={36} mood="happy" />
           </span>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-[#d93d87]">
-              Phase 2 • Bé #2 Luna Noctis & Mochi Berry Đã Ra Mắt
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#635c64]">
+              <span className="h-2 w-2 rounded-full bg-[#257a63]" />
+              MochiMate Stationery Edition • Live Desk Companion
             </p>
-            <h1 className="text-2xl font-black tracking-tight">{APP_NAME}</h1>
+            <h1 className="text-2xl font-black tracking-tight text-[#2a2529]">
+              {APP_NAME}
+            </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <SquishyButton
             variant="ghost"
             sound="pop"
             onClick={() => setMotionPaused((prev) => !prev)}
+            className="px-3.5 py-2 text-xs"
           >
             {motionPaused ? (
               <>
-                <Play className="h-4 w-4" /> Bật chuyển động nền
+                <Play className="h-3.5 w-3.5" /> Bật chuyển động
               </>
             ) : (
               <>
-                <Pause className="h-4 w-4" /> Tạm dừng chuyển động nền
+                <Pause className="h-3.5 w-3.5" /> Tĩnh nền
               </>
             )}
           </SquishyButton>
 
-          <SquishyButton variant="secondary" sound="none" onClick={toggleSound}>
+          <SquishyButton
+            variant="secondary"
+            sound="none"
+            onClick={toggleSound}
+            className="px-3.5 py-2 text-xs"
+          >
             {muted ? (
               <>
-                <VolumeX className="h-4 w-4 text-[#d93d87]" /> Đang tắt tiếng
+                <VolumeX className="h-3.5 w-3.5 text-[#635c64]" /> Đang tắt tiếng
               </>
             ) : (
               <>
-                <Volume2 className="h-4 w-4 text-[#d93d87]" /> Âm thanh Bật
+                <Volume2 className="h-3.5 w-3.5 text-[#257a63]" /> Âm thanh Bật
               </>
             )}
           </SquishyButton>
         </div>
       </header>
 
-      <PastelCard className="relative overflow-hidden">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-xl space-y-3">
-            <span className="inline-block rounded-full bg-[#ffe6f3] px-3 py-1 text-xs font-extrabold text-[#d93d87]">
-              Chibi Cel-Shaded & Manhwa 2D Thức Tỉnh • Đung Đưa Mượt Live2D
-            </span>
-            <h2 className="text-3xl font-black leading-tight md:text-4xl">
-              Thế giới bạn đồng hành Chibi độc bản & biểu cảm đốn tim
+      <PastelCard
+        stampLabel="MochiMate Signature Desk"
+        className="relative overflow-hidden"
+      >
+        <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="space-y-4">
+            <div className="inline-flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-[#e4ddd4] bg-[#faf7f2] px-3 py-1 text-xs font-extrabold text-[#2a2529]">
+                2D Spine & Shimeji Desktop
+              </span>
+              <span className="rounded-full bg-[#eaf7f2] px-3 py-1 text-xs font-extrabold text-[#257a63]">
+                PayOS / VietQR + Hòm thư Server Ready
+              </span>
+            </div>
+
+            <h2 className="text-3xl font-black leading-[1.18] tracking-tight text-[#2a2529] md:text-4xl">
+              Góc bàn làm việc gọn gàng với bạn đồng hành Chibi độc bản
             </h2>
-            <p className="text-sm leading-relaxed text-[#7a627d] md:text-base">
-              Xoa đầu để bé vui bắn tim, véo má xem phản ứng tsundere phồng má,
-              đổi trang phục & cày cấp mở khóa dạng 2D thả ra Desktop!
+            <p className="max-w-xl text-sm leading-relaxed text-[#635c64] md:text-base">
+              Tương tác trực tiếp trên web hoặc thả bé đi dạo ngoài Desktop như
+              Shimeji: xoa đầu, véo má phồng, thay trang phục, học cùng Lofi
+              Pomodoro và nhận quà từ Hòm thư đồng bộ server.
             </p>
+
             <div className="flex flex-wrap gap-2.5 pt-2">
-              <Link href="/collections">
-                <SquishyButton variant="primary" sound="chime">
-                  <Grid className="h-4 w-4" /> Bộ Sưu Tập Theo Phân Hệ
-                </SquishyButton>
-              </Link>
               <Link href={`/chibi/${featuredProfile.id}`}>
-                <SquishyButton variant="secondary" sound="chime">
-                  <Shirt className="h-4 w-4" /> Vào Tủ Đồ & Đút Quà
+                <SquishyButton variant="primary" sound="chime">
+                  <Shirt className="h-4 w-4" /> Chăm sóc {featuredProfile.name}
                 </SquishyButton>
               </Link>
-              <Link href="/room">
+              <Link href="/collections">
                 <SquishyButton variant="secondary" sound="chime">
-                  <Coffee className="h-4 w-4" /> Phòng Lofi & Pomodoro
+                  <Grid className="h-4 w-4" /> Bộ Sưu Tập
                 </SquishyButton>
               </Link>
               <Link href="/shimeji">
@@ -127,14 +145,24 @@ export default function HomePage() {
                   <Monitor className="h-4 w-4" /> Shimeji Desktop
                 </SquishyButton>
               </Link>
-              <Link href="/gacha">
-                <SquishyButton variant="ghost" sound="boop">
-                  <Gift className="h-4 w-4" /> Hộp Mù Gacha
+              <Link href="/room">
+                <SquishyButton variant="secondary" sound="chime">
+                  <Coffee className="h-4 w-4" /> Phòng Lofi
                 </SquishyButton>
               </Link>
-              <Link href="/dev/engine-lab">
+              <Link href="/support">
+                <SquishyButton variant="ghost" sound="boop">
+                  <CreditCard className="h-4 w-4" /> Nạp Xu & Hỗ trợ
+                </SquishyButton>
+              </Link>
+              <Link href="/gacha">
+                <SquishyButton variant="ghost" sound="boop">
+                  <Gift className="h-4 w-4" /> Hộp Mù
+                </SquishyButton>
+              </Link>
+              <Link href="/admin">
                 <SquishyButton variant="ghost" sound="pop">
-                  Engine Lab
+                  <ShieldCheck className="h-4 w-4" /> Admin
                 </SquishyButton>
               </Link>
               <SquishyButton
@@ -142,27 +170,32 @@ export default function HomePage() {
                 sound="boop"
                 onClick={() => setModalOpen(true)}
               >
-                <Sparkles className="h-4 w-4" /> CuteModal
+                <Sparkles className="h-4 w-4" /> Dấu ấn UI
               </SquishyButton>
             </div>
           </div>
 
-          <div className="flex w-full shrink-0 flex-col gap-2 md:w-[340px]">
-            <div className="flex justify-center gap-1.5">
-              {CHIBI_CATALOG.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setFeaturedId(item.id)}
-                  className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                    featuredProfile.id === item.id
-                      ? "bg-[#d93d87] text-white shadow-xs"
-                      : "bg-[#f8eff9] text-[#6b536e] hover:bg-[#ffe6f3]"
-                  }`}
-                >
-                  {item.name}
-                </button>
-              ))}
+          <div className="flex w-full flex-col gap-3 rounded-[20px] border border-[#e4ddd4] bg-[#faf7f2] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#635c64]">
+                Chọn Bé Đứng Bàn
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {CHIBI_CATALOG.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setFeaturedId(item.id)}
+                    className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a2529] ${
+                      featuredProfile.id === item.id
+                        ? "bg-[#2a2529] text-[#faf7f2] shadow-xs"
+                        : "border border-[#e4ddd4] bg-white text-[#635c64] hover:text-[#2a2529]"
+                    }`}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
             </div>
             <ArtistChibiStage
               profile={featuredProfile}
@@ -180,10 +213,17 @@ export default function HomePage() {
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-extrabold">3 Phân Hệ Khởi Đầu Đã Chốt</h3>
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#635c64]">
+              Series Catalog
+            </p>
+            <h3 className="text-lg font-black text-[#2a2529]">
+              3 Phân Hệ Khởi Đầu Đã Chốt
+            </h3>
+          </div>
           <Link
             href="/collections"
-            className="text-xs font-extrabold text-[#d93d87] hover:underline"
+            className="text-xs font-extrabold text-[#c93b6b] hover:underline"
           >
             Xem toàn bộ phòng phân hệ →
           </Link>
@@ -195,16 +235,28 @@ export default function HomePage() {
               <Link key={series.slug} href={`/collections/${series.slug}`}>
                 <PastelCard interactive className="h-full">
                   <div className="mb-3 flex items-center justify-between">
-                    <div
-                      className="h-2 w-12 rounded-full"
-                      style={{ backgroundColor: series.accentColor }}
-                    />
-                    <span className="rounded-full bg-[#fff4fa] px-2.5 py-0.5 text-[10px] font-extrabold text-[#d93d87]">
-                      {count > 0 ? `${count} bé` : "Sắp ra mắt"}
+                    <span className="inline-flex items-center gap-2 text-xs font-extrabold text-[#635c64]">
+                      <span
+                        className="h-2.5 w-8 rounded-full"
+                        style={{ backgroundColor: series.accentColor }}
+                      />
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                        count > 0
+                          ? "bg-[#eaf7f2] text-[#257a63]"
+                          : "border border-[#e4ddd4] bg-[#faf7f2] text-[#635c64]"
+                      }`}
+                    >
+                      {count > 0 ? `${count} bé khả dụng` : "Sắp ra mắt"}
                     </span>
                   </div>
-                  <h4 className="text-lg font-black">{series.name}</h4>
-                  <p className="mt-1 text-sm text-[#7a627d]">{series.tagline}</p>
+                  <h4 className="text-lg font-black text-[#2a2529]">
+                    {series.name}
+                  </h4>
+                  <p className="mt-1 text-sm leading-relaxed text-[#635c64]">
+                    {series.tagline}
+                  </p>
                 </PastelCard>
               </Link>
             );
@@ -215,21 +267,44 @@ export default function HomePage() {
       <CuteModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Thử nghiệm CuteModal & Light-Dismiss"
+        title="Bảng màu MochiMate Stationery"
       >
-        <div className="space-y-4 text-sm text-[#6b536e]">
+        <div className="space-y-4 text-sm text-[#635c64]">
           <p>
-            Cửa sổ này dùng thẻ <code>&lt;dialog closedby=&quot;any&quot;&gt;</code>{" "}
-            kết hợp hiệu ứng nảy vật lý. Bạn có thể bấm ra vùng nền tối bên
-            ngoài, bấm phím <strong>Esc</strong> hoặc bấm nút Đóng để thoát.
+            Giao diện mới kết hợp nền{" "}
+            <strong className="text-[#2a2529]">Warm Oat Paper (#FAF7F2)</strong>{" "}
+            dịu mắt, chữ{" "}
+            <strong className="text-[#2a2529]">Cocoa Ink (#2A2529)</strong> đạt
+            chuẩn tương phản WCAG cùng điểm nhấn{" "}
+            <strong className="text-[#c93b6b]">Berry Coral</strong> &{" "}
+            <strong className="text-[#257a63]">Matcha Mint</strong> vừa trung tính
+            vừa mang dấu ấn MochiSeal riêng biệt.
           </p>
+          <div className="grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
+            <div className="rounded-xl border border-[#e4ddd4] bg-[#faf7f2] p-2">
+              <div className="mx-auto mb-1 h-5 w-5 rounded-full border border-[#e4ddd4] bg-[#faf7f2]" />
+              Oat
+            </div>
+            <div className="rounded-xl border border-[#e4ddd4] bg-white p-2">
+              <div className="mx-auto mb-1 h-5 w-5 rounded-full bg-[#2a2529]" />
+              Cocoa
+            </div>
+            <div className="rounded-xl border border-[#e4ddd4] bg-[#fdf0f4] p-2">
+              <div className="mx-auto mb-1 h-5 w-5 rounded-full bg-[#c93b6b]" />
+              Berry
+            </div>
+            <div className="rounded-xl border border-[#e4ddd4] bg-[#eaf7f2] p-2">
+              <div className="mx-auto mb-1 h-5 w-5 rounded-full bg-[#257a63]" />
+              Mint
+            </div>
+          </div>
           <div className="flex justify-end">
             <SquishyButton
               variant="primary"
               sound="pop"
               onClick={() => setModalOpen(false)}
             >
-              Đã hiểu rồi nè!
+              Đóng cửa sổ
             </SquishyButton>
           </div>
         </div>

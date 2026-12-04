@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { EmotionSnapshot } from "@mochimate/chibi-engine";
 import type {
@@ -55,13 +55,13 @@ const INITIAL_LAB_BLUEPRINT: ChibiBlueprint = {
 };
 
 const EMOTIONS: { id: ChibiEmotion; label: string }[] = [
-  { id: "neutral", label: "Bình thường" },
-  { id: "happy", label: "Vui sướng 🥰" },
-  { id: "shy", label: "Ngượng đỏ mặt 😳" },
-  { id: "teary", label: "Buồn rưng rưng 🥺" },
-  { id: "pout", label: "Giận phồng má 💢" },
-  { id: "surprised", label: "Giật mình 😲" },
-  { id: "sleepy", label: "Ngái ngủ 😴" },
+  { id: "neutral", label: "BÃ¬nh thÆ°á»ng" },
+  { id: "happy", label: "Vui sÆ°á»›ng ðŸ¥°" },
+  { id: "shy", label: "NgÆ°á»£ng Ä‘á» máº·t ðŸ˜³" },
+  { id: "teary", label: "Buá»“n rÆ°ng rÆ°ng ðŸ¥º" },
+  { id: "pout", label: "Giáº­n phá»“ng mÃ¡ ðŸ’¢" },
+  { id: "surprised", label: "Giáº­t mÃ¬nh ðŸ˜²" },
+  { id: "sleepy", label: "NgÃ¡i ngá»§ ðŸ˜´" },
 ];
 
 export default function EngineLabPage() {
@@ -87,16 +87,16 @@ export default function EngineLabPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-xs font-extrabold text-[#49424a] shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-4 w-4" /> Trang chủ
+            <ArrowLeft className="h-4 w-4" /> Trang chá»§
           </Link>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Phase 1 • Chibi Engine Lab
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#c93b6b]">
+              Phase 1 â€¢ Chibi Engine Lab
             </p>
             <h1 className="text-xl font-black">
-              Phòng Thử Nghiệm Mặt Độc Bản, Biểu Cảm & Vật Lý WebGL
+              PhÃ²ng Thá»­ Nghiá»‡m Máº·t Äá»™c Báº£n, Biá»ƒu Cáº£m & Váº­t LÃ½ WebGL
             </h1>
           </div>
         </div>
@@ -111,24 +111,24 @@ export default function EngineLabPage() {
             onSnapshot={setSnapshot}
           />
 
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#fff4fa] p-3 text-xs font-bold text-[#6b536e] sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#faf7f2] p-3 text-xs font-bold text-[#5a535c] sm:grid-cols-4">
             <div>
-              Biểu cảm:{" "}
-              <span className="text-[#d93d87]">
+              Biá»ƒu cáº£m:{" "}
+              <span className="text-[#c93b6b]">
                 {snapshot?.emotion ?? "neutral"}
               </span>
             </div>
             <div>Vui: {Math.round(snapshot?.joy ?? 55)}</div>
-            <div>Giận: {Math.round(snapshot?.anger ?? 0)}</div>
-            <div>Buồn: {Math.round(snapshot?.sadness ?? 0)}</div>
+            <div>Giáº­n: {Math.round(snapshot?.anger ?? 0)}</div>
+            <div>Buá»“n: {Math.round(snapshot?.sadness ?? 0)}</div>
           </div>
         </PastelCard>
 
         <div className="flex flex-col gap-4">
           <PastelCard>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
-              <Sparkles className="h-4 w-4 text-[#d93d87]" />
-              1. Test 7 Biểu Cảm Khuôn Mặt
+              <Sparkles className="h-4 w-4 text-[#c93b6b]" />
+              1. Test 7 Biá»ƒu Cáº£m KhuÃ´n Máº·t
             </h2>
             <div className="flex flex-wrap gap-2">
               {EMOTIONS.map((item) => (
@@ -147,8 +147,8 @@ export default function EngineLabPage() {
 
           <PastelCard>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
-              <Heart className="h-4 w-4 text-[#d93d87]" />
-              2. Thử Tương Tác & Phản Ứng Tính Cách
+              <Heart className="h-4 w-4 text-[#c93b6b]" />
+              2. Thá»­ TÆ°Æ¡ng TÃ¡c & Pháº£n á»¨ng TÃ­nh CÃ¡ch
             </h2>
             <div className="mb-3 flex flex-wrap gap-2">
               {(
@@ -163,10 +163,10 @@ export default function EngineLabPage() {
                   className={`cursor-pointer rounded-full px-3 py-1 text-xs font-extrabold transition ${
                     blueprint.trait === trait
                       ? "bg-[#a78bfa] text-white"
-                      : "bg-[#f3ecff] text-[#5b4360] hover:bg-[#e5d9ff]"
+                      : "bg-[#f3ecff] text-[#49424a] hover:bg-[#e5d9ff]"
                   }`}
                 >
-                  Tính cách: {trait}
+                  TÃ­nh cÃ¡ch: {trait}
                 </button>
               ))}
             </div>
@@ -177,7 +177,7 @@ export default function EngineLabPage() {
                 onClick={() => fireInteraction("pet_head")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Xoa đầu
+                Xoa Ä‘áº§u
               </SquishyButton>
               <SquishyButton
                 variant="secondary"
@@ -185,7 +185,7 @@ export default function EngineLabPage() {
                 onClick={() => fireInteraction("pinch_cheek")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Véo / Chọc má
+                VÃ©o / Chá»c mÃ¡
               </SquishyButton>
               <SquishyButton
                 variant="secondary"
@@ -193,7 +193,7 @@ export default function EngineLabPage() {
                 onClick={() => fireInteraction("give_snack")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Tặng bánh
+                Táº·ng bÃ¡nh
               </SquishyButton>
               <SquishyButton
                 variant="ghost"
@@ -201,18 +201,18 @@ export default function EngineLabPage() {
                 onClick={() => fireInteraction("neglect")}
                 className="px-3.5 py-1.5 text-xs"
               >
-                Bỏ quên lâu
+                Bá» quÃªn lÃ¢u
               </SquishyButton>
             </div>
           </PastelCard>
 
           <PastelCard>
             <h2 className="mb-3 text-sm font-black">
-              3. Test Khả Năng Tách Biệt Khuôn Mặt & Phụ Kiện
+              3. Test Kháº£ NÄƒng TÃ¡ch Biá»‡t KhuÃ´n Máº·t & Phá»¥ Kiá»‡n
             </h2>
             <div className="grid gap-3 text-xs font-bold sm:grid-cols-2">
               <label className="flex flex-col gap-1">
-                Dáng mắt (EyeStyle)
+                DÃ¡ng máº¯t (EyeStyle)
                 <select
                   value={blueprint.face.eyeStyle}
                   onChange={(e) =>
@@ -224,17 +224,17 @@ export default function EngineLabPage() {
                       },
                     }))
                   }
-                  className="rounded-xl border border-[#ebd7e9] bg-white px-3 py-2"
+                  className="rounded-xl border border-[#e4ddd4] bg-white px-3 py-2"
                 >
-                  <option value="round">Round (Tròn to)</option>
-                  <option value="cat">Cat (Mắt mèo xếch)</option>
-                  <option value="droopy">Droopy (Cún cụp hiền)</option>
+                  <option value="round">Round (TrÃ²n to)</option>
+                  <option value="cat">Cat (Máº¯t mÃ¨o xáº¿ch)</option>
+                  <option value="droopy">Droopy (CÃºn cá»¥p hiá»n)</option>
                   <option value="sparkle">Sparkle (Long lanh)</option>
                 </select>
               </label>
 
               <label className="flex flex-col gap-1">
-                Điểm sáng mắt (Highlight)
+                Äiá»ƒm sÃ¡ng máº¯t (Highlight)
                 <select
                   value={blueprint.face.highlightStyle}
                   onChange={(e) =>
@@ -246,17 +246,17 @@ export default function EngineLabPage() {
                       },
                     }))
                   }
-                  className="rounded-xl border border-[#ebd7e9] bg-white px-3 py-2"
+                  className="rounded-xl border border-[#e4ddd4] bg-white px-3 py-2"
                 >
-                  <option value="star">Star (Ngôi sao)</option>
-                  <option value="heart">Heart (Trái tim)</option>
-                  <option value="dot">Dot (Chấm tròn)</option>
-                  <option value="crescent">Crescent (Trăng khuyết)</option>
+                  <option value="star">Star (NgÃ´i sao)</option>
+                  <option value="heart">Heart (TrÃ¡i tim)</option>
+                  <option value="dot">Dot (Cháº¥m trÃ²n)</option>
+                  <option value="crescent">Crescent (TrÄƒng khuyáº¿t)</option>
                 </select>
               </label>
 
               <label className="flex flex-col gap-1">
-                Phụ kiện đầu (SpringBone)
+                Phá»¥ kiá»‡n Ä‘áº§u (SpringBone)
                 <select
                   value={blueprint.rig.earType}
                   onChange={(e) =>
@@ -268,17 +268,17 @@ export default function EngineLabPage() {
                       },
                     }))
                   }
-                  className="rounded-xl border border-[#ebd7e9] bg-white px-3 py-2"
+                  className="rounded-xl border border-[#e4ddd4] bg-white px-3 py-2"
                 >
-                  <option value="bunny">Tai thỏ (Bunny)</option>
-                  <option value="cat">Tai mèo (Cat)</option>
-                  <option value="hat">Nón phù thủy (Hat)</option>
+                  <option value="bunny">Tai thá» (Bunny)</option>
+                  <option value="cat">Tai mÃ¨o (Cat)</option>
+                  <option value="hat">NÃ³n phÃ¹ thá»§y (Hat)</option>
                   <option value="headphones">Tai nghe Lofi</option>
                 </select>
               </label>
 
               <label className="flex flex-col gap-1">
-                Kiểu má hồng & Dấu mặt
+                Kiá»ƒu mÃ¡ há»“ng & Dáº¥u máº·t
                 <select
                   value={`${blueprint.face.blushStyle}:${blueprint.face.faceMark}`}
                   onChange={(e) => {
@@ -291,11 +291,11 @@ export default function EngineLabPage() {
                       face: { ...prev.face, blushStyle, faceMark },
                     }));
                   }}
-                  className="rounded-xl border border-[#ebd7e9] bg-white px-3 py-2"
+                  className="rounded-xl border border-[#e4ddd4] bg-white px-3 py-2"
                 >
-                  <option value="slash:none">Vệt chéo /// (Anime)</option>
-                  <option value="oval:mole">Tròn + Nốt ruồi lệ</option>
-                  <option value="freckles:bandaid">Tàn nhang + Băng cá nhân</option>
+                  <option value="slash:none">Vá»‡t chÃ©o /// (Anime)</option>
+                  <option value="oval:mole">TrÃ²n + Ná»‘t ruá»“i lá»‡</option>
+                  <option value="freckles:bandaid">TÃ n nhang + BÄƒng cÃ¡ nhÃ¢n</option>
                 </select>
               </label>
             </div>

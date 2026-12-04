@@ -750,6 +750,50 @@ export function claimDailyQuestReward(questId: string): {
   return { ok: true, message: res.message };
 }
 
+export function creditServerMailToLedger(input: {
+  mailId: string;
+  title: string;
+  coins?: number;
+  diamonds?: number;
+  giftId?: string;
+  giftQty?: number;
+}): void {
+  const s = getSnapshot();
+  const addCoins = input.coins ?? 0;
+  const addDiamonds = input.diamonds ?? 0;
+  const nextInv = { ...s.giftInventory };
+  if (input.giftId && (input.giftQty ?? 0) > 0) {
+    nextInv[input.giftId] =
+      (nextInv[input.giftId] ?? 0) + (input.giftQty ?? 1);
+  }
+  const newLedger: LedgerEntry[] = [...s.ledger];
+  if (addCoins > 0) {
+    newLedger.unshift({
+      id: `led-srv-c-${input.mailId}-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Xu",
+      delta: addCoins,
+      reason: `Hòm thư Server: ${input.title}`,
+    });
+  }
+  if (addDiamonds > 0) {
+    newLedger.unshift({
+      id: `led-srv-d-${input.mailId}-${Date.now()}`,
+      timestamp: nowTimeLabel(),
+      currency: "Kim Cương",
+      delta: addDiamonds,
+      reason: `Hòm thư Server: ${input.title}`,
+    });
+  }
+  commitState({
+    ...s,
+    coins: s.coins + addCoins,
+    diamonds: s.diamonds + addDiamonds,
+    giftInventory: nextInv,
+    ledger: newLedger.slice(0, 40),
+  });
+}
+
 export function useCompanionStore() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return state;

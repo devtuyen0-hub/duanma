@@ -3,9 +3,9 @@ import { AppTopNav } from "@/features/design-system/components/AppTopNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MochiMate — Bạn Đồng Hành Chibi Pastel",
+  title: "MochiMate — Không Gian Chibi Đồng Hành",
   description:
-    "Nuôi bạn đồng hành Chibi độc bản, biểu cảm sống động, tặng quà hảo cảm và đồng hành tập trung mỗi ngày.",
+    "Bạn đồng hành Chibi & Shimeji phong cách Stationery ấm áp: biểu cảm sống động, tủ đồ, Lofi Pomodoro và hệ thống quà tặng.",
 };
 
 export default function RootLayout({

@@ -1,14 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --bg-cream: #fff7fb;
-  --bg-blush: #ffeaf4;
-  --ink-cocoa: #3c2a3e;
-  --ink-muted: #7a627d;
-  --sakura: #ff77b7;
-  --sakura-deep: #f04d99;
-  --lavender: #a78bfa;
-  --sky-pastel: #68b5ff;
+  /* MochiMate Neutral + Cozy Stationery Signature Tokens */
+  --bg-paper: #faf7f2;
+  --bg-oat: #f2ede6;
+  --surface-card: #ffffff;
+  --surface-subtle: #fcfaf7;
+  --ink-cocoa: #2a2529;
+  --ink-muted: #635c64;
+  --border-stone: #e4ddd4;
+  --border-strong: #c9bfb2;
+
+  /* Signature Accents (high-contrast & intentional) */
+  --sig-berry: #c93b6b;
+  --sig-berry-soft: #fdf0f4;
+  --sig-mint: #257a63;
+  --sig-mint-soft: #eaf7f2;
+  --sig-iris: #5946b2;
+  --sig-iris-soft: #f1eeff;
+  --sig-amber: #9e5808;
+  --sig-amber-soft: #fef5e4;
+
+  /* Legacy aliases preserved so existing utilities keep working cleanly */
+  --bg-cream: var(--bg-paper);
+  --bg-blush: var(--bg-oat);
+  --sakura: var(--sig-berry);
+  --sakura-deep: #96244c;
+  --lavender: var(--sig-iris);
+  --sky-pastel: #4b8bd4;
 
   --spring-easing: linear(
     0,
@@ -78,16 +97,21 @@
 html,
 body {
   font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: radial-gradient(circle at 15% 15%, #ffe6f3 0%, transparent 42%),
-    radial-gradient(circle at 85% 20%, #ece4ff 0%, transparent 45%),
-    radial-gradient(circle at 50% 90%, #e1f2ff 0%, transparent 45%),
-    var(--bg-cream);
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(#ddd4c8 1.15px, transparent 1.15px),
+    radial-gradient(circle at 88% 8%, rgba(234, 247, 242, 0.72) 0%, transparent 40%),
+    radial-gradient(circle at 12% 92%, rgba(242, 237, 230, 0.9) 0%, transparent 44%);
+  background-size:
+    24px 24px,
+    100% 100%,
+    100% 100%;
   color: var(--ink-cocoa);
   min-height: 100%;
 }
 
 .spring-hover {
-  transition: transform 0.65s ease-out;
+  transition: transform 0.65s ease-out, box-shadow 0.25s ease-out;
   transition-timing-function: var(--spring-easing);
 }
 
@@ -99,7 +123,7 @@ body {
 }
 
 .spring-hover:hover {
-  transform: translateY(-4px) scale(1.02);
+  transform: translateY(-3px) scale(1.015);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,13 +141,13 @@ body {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
 }
 
 .ambient-float[data-paused="false"] {
   @media (prefers-reduced-motion: no-preference) {
-    animation: float-bob 3.6s ease-in-out infinite;
+    animation: float-bob 3.8s ease-in-out infinite;
   }
 }
 
@@ -132,10 +156,10 @@ dialog.cute-dialog {
   border: none;
   padding: 0;
   background: transparent;
-  max-width: min(92vw, 28rem);
+  max-width: min(92vw, 30rem);
   width: 100%;
   opacity: 0;
-  transform: scale(0.92) translateY(8px);
+  transform: scale(0.94) translateY(8px);
   transition:
     opacity 0.22s ease-out,
     transform 0.42s var(--bounce-easing),
@@ -151,12 +175,12 @@ dialog.cute-dialog[open] {
 @starting-style {
   dialog.cute-dialog[open] {
     opacity: 0;
-    transform: scale(0.92) translateY(8px);
+    transform: scale(0.94) translateY(8px);
   }
 }
 
 dialog.cute-dialog::backdrop {
-  background-color: rgba(60, 42, 62, 0.35);
+  background-color: rgba(42, 37, 41, 0.42);
   backdrop-filter: blur(5px);
 }
 
@@ -164,5 +188,109 @@ dialog.cute-dialog::backdrop {
   dialog.cute-dialog {
     transition: opacity 0.12s ease-out;
     transform: none;
+  }
+}
+
+/* Accessible Responsive Data Table (Sticky Header + Container Stacked Cards) */
+.mochi-table-wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--border-stone);
+  border-radius: 16px;
+  background: var(--surface-card);
+}
+
+.mochi-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.mochi-table caption {
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: left;
+  color: var(--ink-muted);
+  background: var(--bg-oat);
+  border-bottom: 1px solid var(--border-stone);
+}
+
+.mochi-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-subtle);
+  color: var(--ink-cocoa);
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 2px solid var(--border-stone);
+  white-space: nowrap;
+}
+
+.mochi-table tbody th,
+.mochi-table tbody td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid #efe9e0;
+  vertical-align: top;
+}
+
+.mochi-table tbody th {
+  font-weight: 800;
+  color: var(--ink-cocoa);
+  background: var(--surface-card);
+}
+
+.mochi-table tbody tr:hover {
+  background-color: #faf6f0;
+}
+
+@container (width < 600px) {
+  .mochi-table thead {
+    display: none;
+  }
+
+  .mochi-table tbody,
+  .mochi-table tr,
+  .mochi-table th,
+  .mochi-table td {
+    display: block;
+  }
+
+  .mochi-table tr {
+    border-bottom: 2px solid var(--border-stone);
+    padding: 0.65rem 0.75rem;
+  }
+
+  .mochi-table tbody th,
+  .mochi-table tbody td {
+    border-bottom: none;
+    padding: 0.25rem 0;
+  }
+
+  .mochi-table td::before {
+    font-weight: 800;
+    color: var(--ink-muted);
+    display: inline-block;
+    margin-right: 0.4rem;
+  }
+
+  .mochi-table td:nth-of-type(1)::before { content: var(--label-1, "Chi tiết") ": "; }
+  .mochi-table td:nth-of-type(2)::before { content: var(--label-2, "Thông số") ": "; }
+  .mochi-table td:nth-of-type(3)::before { content: var(--label-3, "Trạng thái") ": "; }
+  .mochi-table td:nth-of-type(4)::before { content: var(--label-4, "Thời gian") ": "; }
+  .mochi-table td:nth-of-type(5)::before { content: var(--label-5, "Thao tác") ": "; }
+}
+
+@media (forced-colors: active) {
+  .mochi-table-wrapper,
+  .mochi-table th,
+  .mochi-table td {
+    border-color: CanvasText;
   }
 }

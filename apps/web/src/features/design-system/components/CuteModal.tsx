@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
 import { playCuteBoop } from "../sound";
 
 interface CuteModalProps {
@@ -13,7 +13,6 @@ interface CuteModalProps {
 
 export function CuteModal({ open, onClose, title, children }: CuteModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -21,60 +20,49 @@ export function CuteModal({ open, onClose, title, children }: CuteModalProps) {
 
     if (open && !dialog.open) {
       dialog.showModal();
+      playCuteBoop("chime");
     } else if (!open && dialog.open) {
       dialog.close();
     }
   }, [open]);
 
-  // Fallback for browsers without native closedby="any" (e.g. Safari)
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
-
-    const handleClick = (event: MouseEvent) => {
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      const clickedInside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-
-      if (!clickedInside) {
-        dialog.close();
-      }
-    };
-
-    dialog.addEventListener("click", handleClick);
-    return () => dialog.removeEventListener("click", handleClick);
-  }, []);
+  const handleBackdropClick = (e: MouseEvent<HTMLDialogElement>) => {
+    if (e.target === dialogRef.current) {
+      onClose();
+    }
+  };
 
   return (
     <dialog
       ref={dialogRef}
-      {...({ closedby: "any" } as Record<string, string>)}
-      aria-labelledby={titleId}
+      closedby="any"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClose={() => onClose()}
+      onClick={handleBackdropClick}
+      aria-labelledby="cute-modal-title"
       className="cute-dialog"
     >
-      <div className="rounded-3xl border-2 border-white bg-[#fff9fc] p-6 text-[#3c2a3e] shadow-[0_24px_60px_rgba(60,42,62,0.22)]">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-lg font-extrabold tracking-tight">
+      <div className="rounded-[24px] border border-[#e4ddd4] bg-[#ffffff] p-6 text-[#2a2529] shadow-[0_6px_0_#e4ddd4,0_24px_48px_rgba(42,37,41,0.18)]">
+        <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#efe9e0] pb-3">
+          <h2 id="cute-modal-title" className="text-lg font-black tracking-tight">
             {title}
           </h2>
           <button
             type="button"
-            aria-label="Đóng cửa sổ"
             onClick={() => {
               playCuteBoop("pop");
-              dialogRef.current?.close();
+              onClose();
             }}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#ffe6f3] text-[#d93d87] transition-transform hover:scale-105 active:scale-95"
+            aria-label="Đóng cửa sổ"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#e4ddd4] bg-[#faf7f2] text-[#2a2529] transition hover:bg-[#f2ede6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a2529]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div>{children}</div>
+        {children}
       </div>
     </dialog>
   );

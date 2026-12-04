@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { computeBondProgress } from "@mochimate/shared";
 import { ArrowLeft, Camera, Download, Sparkles } from "lucide-react";
@@ -17,20 +17,20 @@ const CARD_THEMES: Record<
 > = {
   sakura: {
     name: "Sakura Pastel",
-    top: "#ffe6f3",
+    top: "#f2ede6",
     mid: "#fff7fb",
     bottom: "#e9d5ff",
-    accent: "#d93d87",
+    accent: "#c93b6b",
   },
   arcana: {
-    name: "Arcana Tinh Tú",
+    name: "Arcana Tinh TÃº",
     top: "#1e1b4b",
     mid: "#312e81",
     bottom: "#4c1d95",
     accent: "#a78bfa",
   },
   sunset: {
-    name: "Hoàng Hôn Lofi",
+    name: "HoÃ ng HÃ´n Lofi",
     top: "#ffedd5",
     mid: "#fce7f3",
     bottom: "#dbeafe",
@@ -58,7 +58,7 @@ export default function ViralCardExportPage() {
   const [use2D, setUse2D] = useState(true);
   const [themeId, setThemeId] = useState<CardThemeId>("sakura");
   const [quote, setQuote] = useState(
-    "Đồng hành học & làm việc mỗi ngày cùng MochiMate ✨"
+    "Äá»“ng hÃ nh há»c & lÃ m viá»‡c má»—i ngÃ y cÃ¹ng MochiMate âœ¨"
   );
 
   const profile =
@@ -119,7 +119,7 @@ export default function ViralCardExportPage() {
       ctx.font = "900 40px 'Segoe UI', system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
-        `MOCHIMATE • ${seriesMeta?.name.toUpperCase() ?? ""} • ${profile.rarity}`,
+        `MOCHIMATE â€¢ ${seriesMeta?.name.toUpperCase() ?? ""} â€¢ ${profile.rarity}`,
         W / 2,
         180
       );
@@ -151,25 +151,25 @@ export default function ViralCardExportPage() {
       ctx.roundRect(96, 1425, W - 192, 370, 54);
       ctx.fill();
 
-      ctx.fillStyle = "#3c2a3e";
+      ctx.fillStyle = "#2a2529";
       ctx.font = "900 62px 'Segoe UI', system-ui, sans-serif";
       ctx.fillText(profile.name, W / 2, 1525);
 
       ctx.fillStyle = theme.accent;
       ctx.font = "800 36px 'Segoe UI', system-ui, sans-serif";
       ctx.fillText(
-        `${use2D ? profile.awakening.title2D : profile.title} • Lv.${bond.level}`,
+        `${use2D ? profile.awakening.title2D : profile.title} â€¢ Lv.${bond.level}`,
         W / 2,
         1588
       );
 
-      ctx.fillStyle = "#5b4360";
+      ctx.fillStyle = "#49424a";
       ctx.font = "700 34px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText(`“${quote.slice(0, 48)}”`, W / 2, 1675);
+      ctx.fillText(`â€œ${quote.slice(0, 48)}â€`, W / 2, 1675);
 
       ctx.fillStyle = "#9ca3af";
       ctx.font = "800 28px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText("mochimate.app • Bạn Đồng Hành Chibi 2D", W / 2, 1748);
+      ctx.fillText("mochimate.app â€¢ Báº¡n Äá»“ng HÃ nh Chibi 2D", W / 2, 1748);
     });
 
     return () => {
@@ -192,16 +192,16 @@ export default function ViralCardExportPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#49424a] shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-4 w-4" /> Trang chủ
+            <ArrowLeft className="h-4 w-4" /> Trang chá»§
           </Link>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Phase 7 Viral Tool • Xuất Ảnh 1080×1920 (TikTok / Reels)
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#c93b6b]">
+              Phase 7 Viral Tool â€¢ Xuáº¥t áº¢nh 1080Ã—1920 (TikTok / Reels)
             </p>
             <h1 className="text-2xl font-black">
-              Tạo Thẻ Khoe Bạn Đồng Hành 9:16
+              Táº¡o Tháº» Khoe Báº¡n Äá»“ng HÃ nh 9:16
             </h1>
           </div>
         </div>
@@ -209,7 +209,7 @@ export default function ViralCardExportPage() {
 
       <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
         <PastelCard className="flex flex-col items-center gap-3">
-          <div className="w-full max-w-[300px] overflow-hidden rounded-3xl border-2 border-[#f4cde0] shadow-md">
+          <div className="w-full max-w-[300px] overflow-hidden rounded-3xl border-2 border-[#e4ddd4] shadow-md">
             <canvas
               ref={canvasRef}
               width={1080}
@@ -223,13 +223,13 @@ export default function ViralCardExportPage() {
             onClick={handleDownload}
             className="w-full max-w-[300px] py-3"
           >
-            <Download className="h-4 w-4" /> Tải Ảnh 9:16 (.PNG 1080×1920)
+            <Download className="h-4 w-4" /> Táº£i áº¢nh 9:16 (.PNG 1080Ã—1920)
           </SquishyButton>
         </PastelCard>
 
         <PastelCard className="space-y-5 text-xs">
           <div className="space-y-2">
-            <p className="font-black text-[#3c2a3e]">1. Chọn bé Chibi</p>
+            <p className="font-black text-[#2a2529]">1. Chá»n bÃ© Chibi</p>
             <div className="flex flex-wrap gap-2">
               {CHIBI_CATALOG.map((c) => (
                 <SquishyButton
@@ -246,7 +246,7 @@ export default function ViralCardExportPage() {
           </div>
 
           <div className="space-y-2">
-            <p className="font-black text-[#3c2a3e]">2. Chọn Dạng Minh Họa</p>
+            <p className="font-black text-[#2a2529]">2. Chá»n Dáº¡ng Minh Há»a</p>
             <div className="flex gap-2">
               <SquishyButton
                 variant={!use2D ? "primary" : "secondary"}
@@ -254,7 +254,7 @@ export default function ViralCardExportPage() {
                 onClick={() => setUse2D(false)}
                 className="px-4 py-2 text-xs"
               >
-                <Camera className="h-3.5 w-3.5" /> Dạng Chibi Vui Vẻ
+                <Camera className="h-3.5 w-3.5" /> Dáº¡ng Chibi Vui Váº»
               </SquishyButton>
               <SquishyButton
                 variant={use2D ? "primary" : "secondary"}
@@ -262,13 +262,13 @@ export default function ViralCardExportPage() {
                 onClick={() => setUse2D(true)}
                 className="px-4 py-2 text-xs"
               >
-                <Sparkles className="h-3.5 w-3.5" /> Dạng 2D Thức Tỉnh
+                <Sparkles className="h-3.5 w-3.5" /> Dáº¡ng 2D Thá»©c Tá»‰nh
               </SquishyButton>
             </div>
           </div>
 
           <div className="space-y-2">
-            <p className="font-black text-[#3c2a3e]">3. Chọn Khung Màu Nền</p>
+            <p className="font-black text-[#2a2529]">3. Chá»n Khung MÃ u Ná»n</p>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(CARD_THEMES) as CardThemeId[]).map((id) => (
                 <SquishyButton
@@ -285,15 +285,15 @@ export default function ViralCardExportPage() {
           </div>
 
           <div className="space-y-2">
-            <label className="block font-black text-[#3c2a3e]">
-              4. Lời nhắn trên Thẻ (tối đa 48 ký tự)
+            <label className="block font-black text-[#2a2529]">
+              4. Lá»i nháº¯n trÃªn Tháº» (tá»‘i Ä‘a 48 kÃ½ tá»±)
             </label>
             <input
               type="text"
               maxLength={48}
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
-              className="w-full rounded-2xl border-2 border-[#f4cde0] bg-white px-4 py-2.5 text-xs font-bold text-[#3c2a3e] outline-none focus:border-[#ff63ac]"
+              className="w-full rounded-2xl border-2 border-[#e4ddd4] bg-white px-4 py-2.5 text-xs font-bold text-[#2a2529] outline-none focus:border-[#ff63ac]"
             />
           </div>
         </PastelCard>

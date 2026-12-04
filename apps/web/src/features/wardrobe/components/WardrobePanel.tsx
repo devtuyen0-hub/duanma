@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   UNIVERSAL_ACCESSORIES,
@@ -41,7 +41,7 @@ export function WardrobePanel({
   ) => {
     if (item?.unlockLevel && bondLevel < item.unlockLevel) {
       onLockedNotice?.(
-        `Phụ kiện "${item.name}" mở khóa miễn phí ở Hảo Cảm Lv.${item.unlockLevel} (hiện tại Lv.${bondLevel}).`
+        `Phá»¥ kiá»‡n "${item.name}" má»Ÿ khÃ³a miá»…n phÃ­ á»Ÿ Háº£o Cáº£m Lv.${item.unlockLevel} (hiá»‡n táº¡i Lv.${bondLevel}).`
       );
       return;
     }
@@ -54,14 +54,14 @@ export function WardrobePanel({
   return (
     <PastelCard>
       <h2 className="mb-3 flex items-center gap-2 text-sm font-black">
-        <Shirt className="h-4 w-4 text-[#d93d87]" />
-        Tủ Đồ 4 Khe Phối Phụ Kiện Chung & Trang Phục
+        <Shirt className="h-4 w-4 text-[#c93b6b]" />
+        Tá»§ Äá»“ 4 Khe Phá»‘i Phá»¥ Kiá»‡n Chung & Trang Phá»¥c
       </h2>
 
       <div className="space-y-3 text-xs">
         <div>
-          <p className="mb-1.5 font-extrabold text-[#7a627d]">
-            1. Bộ trang phục chính {awakenedForm ? "(Đang ở dạng 2D)" : ""}
+          <p className="mb-1.5 font-extrabold text-[#635c64]">
+            1. Bá»™ trang phá»¥c chÃ­nh {awakenedForm ? "(Äang á»Ÿ dáº¡ng 2D)" : ""}
           </p>
           <div className="flex flex-wrap gap-2">
             {profile.outfits.map((outfit) => (
@@ -83,8 +83,8 @@ export function WardrobePanel({
         </div>
 
         <div>
-          <p className="mb-1.5 font-extrabold text-[#7a627d]">
-            2. Đội đầu (Chung cho mọi Chibi)
+          <p className="mb-1.5 font-extrabold text-[#635c64]">
+            2. Äá»™i Ä‘áº§u (Chung cho má»i Chibi)
           </p>
           <div className="flex flex-wrap gap-2">
             <SquishyButton
@@ -93,7 +93,7 @@ export function WardrobePanel({
               onClick={() => equipSlot("headwearId", null)}
               className="px-3 py-1.5 text-xs"
             >
-              Bỏ mũ/cài
+              Bá» mÅ©/cÃ i
             </SquishyButton>
             {headwearItems.map((item) => {
               const locked = Boolean(item.unlockLevel && bondLevel < item.unlockLevel);
@@ -117,8 +117,8 @@ export function WardrobePanel({
         </div>
 
         <div>
-          <p className="mb-1.5 font-extrabold text-[#7a627d]">
-            3. Kính mắt & 4. Cầm tay / Cánh sau lưng
+          <p className="mb-1.5 font-extrabold text-[#635c64]">
+            3. KÃ­nh máº¯t & 4. Cáº§m tay / CÃ¡nh sau lÆ°ng
           </p>
           <div className="flex flex-wrap gap-2">
             <SquishyButton
@@ -127,7 +127,7 @@ export function WardrobePanel({
               onClick={() => equipSlot("eyewearId", null)}
               className="px-3 py-1.5 text-xs"
             >
-              Bỏ kính
+              Bá» kÃ­nh
             </SquishyButton>
             {eyewearItems.map((item) => (
               <SquishyButton
@@ -149,7 +149,7 @@ export function WardrobePanel({
               onClick={() => equipSlot("handheldId", null)}
               className="px-3 py-1.5 text-xs"
             >
-              Tay không
+              Tay khÃ´ng
             </SquishyButton>
             {handheldItems.map((item) => {
               const locked = Boolean(item.unlockLevel && bondLevel < item.unlockLevel);

@@ -11,13 +11,16 @@ Hoàn thiện vòng lặp phần thưởng của người chơi:
 ## 2. Thành phần & File liên quan
 - Logic thuần: `packages/shared/src/economy.ts` (`redeemGiftCodePure`, `claimMailAttachmentsPure`, `claimDailyQuestPure`)
 - Giao diện: `apps/web/src/app/mailbox/page.tsx`
+- Server Mailbox Sync API: `apps/web/src/app/api/mailbox/sync/route.ts`
 - Database Schema: `prisma/schema.prisma`
 
 ## 3. Đang làm tới đâu? (Checklist)
 - [x] Hòm thư + Nhận tất cả + chống double-claim
 - [x] Hệ thống Giftcode (`MOCHIMATE2026`, `LUNANOCTIS`, `SHIMEJIFREE`)
 - [x] Nhiệm vụ ngày tự động đồng bộ từ sân khấu PixiJS / Pomodoro
+- [x] Đồng bộ Hòm thư Server (`/api/mailbox/sync`) cho đơn PayOS & quà đền bù Admin
 - [x] `prisma/schema.prisma` khớp `docs/DATABASE.md`
 
 ## 4. Lịch sử thay đổi (Thêm / Sửa / Xóa)
 - `2026-12-04`: Ra mắt module Hòm Thư, Nhiệm Vụ Ngày, Giftcode, Sổ cái `CreditLedger` và `prisma/schema.prisma`.
+- `2026-12-04`: Bổ sung đồng bộ Server Mailbox (`/api/mailbox/sync`) nối liền đơn PayOS & Admin CSKH.

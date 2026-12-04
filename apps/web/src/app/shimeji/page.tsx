@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   ShimejiPetAgent,
@@ -213,11 +213,11 @@ export default function ShimejiPlaygroundPage() {
     });
     if (ok) {
       setStatusNotice(
-        `Đã thả ${chibiId} lên màn hình Windows Desktop thật của bạn! Nhìn xuống thanh Taskbar nhé~`
+        `ÄÃ£ tháº£ ${chibiId} lÃªn mÃ n hÃ¬nh Windows Desktop tháº­t cá»§a báº¡n! NhÃ¬n xuá»‘ng thanh Taskbar nhÃ©~`
       );
     } else {
       setStatusNotice(
-        "Ứng dụng Electron Shimeji Desktop chưa bật. Hãy mở terminal chạy `pnpm desktop` tại d:\\DuAnMa để bật overlay trong suốt trên toàn màn hình!"
+        "á»¨ng dá»¥ng Electron Shimeji Desktop chÆ°a báº­t. HÃ£y má»Ÿ terminal cháº¡y `pnpm desktop` táº¡i d:\\DuAnMa Ä‘á»ƒ báº­t overlay trong suá»‘t trÃªn toÃ n mÃ n hÃ¬nh!"
       );
     }
   };
@@ -228,16 +228,16 @@ export default function ShimejiPlaygroundPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#5b4360] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold text-[#49424a] shadow-sm hover:bg-white"
           >
-            <ArrowLeft className="h-4 w-4" /> Trang chủ
+            <ArrowLeft className="h-4 w-4" /> Trang chá»§
           </Link>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#d93d87]">
-              Shimeji AI & Physics Engine • Chibi Đi Trên Màn Hình
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#c93b6b]">
+              Shimeji AI & Physics Engine â€¢ Chibi Äi TrÃªn MÃ n HÃ¬nh
             </p>
             <h1 className="text-2xl font-black">
-              Shimeji Desktop Companion & Sân Tập Web
+              Shimeji Desktop Companion & SÃ¢n Táº­p Web
             </h1>
           </div>
         </div>
@@ -252,8 +252,8 @@ export default function ShimejiPlaygroundPage() {
           >
             <Monitor className="h-3.5 w-3.5" />
             {desktopOnline
-              ? "Desktop Overlay: ĐANG BẬT"
-              : "Desktop Overlay: Chưa bật (pnpm desktop)"}
+              ? "Desktop Overlay: ÄANG Báº¬T"
+              : "Desktop Overlay: ChÆ°a báº­t (pnpm desktop)"}
           </span>
           <SquishyButton
             variant="ghost"
@@ -277,7 +277,7 @@ export default function ShimejiPlaygroundPage() {
                 onClick={() => void spawnWebPet(c, all2D)}
                 className="px-3 py-1.5 text-xs"
               >
-                <Plus className="h-3.5 w-3.5" /> Thả {c.name} ({petCount} bé)
+                <Plus className="h-3.5 w-3.5" /> Tháº£ {c.name} ({petCount} bÃ©)
               </SquishyButton>
             ))}
 
@@ -294,7 +294,7 @@ export default function ShimejiPlaygroundPage() {
               }}
               className="px-3.5 py-1.5 text-xs"
             >
-              <Sparkles className="h-3.5 w-3.5" /> Đổi {all2D ? "Chibi" : "2D Thức Tỉnh"}
+              <Sparkles className="h-3.5 w-3.5" /> Äá»•i {all2D ? "Chibi" : "2D Thá»©c Tá»‰nh"}
             </SquishyButton>
 
             <SquishyButton
@@ -305,7 +305,7 @@ export default function ShimejiPlaygroundPage() {
               }}
               className="px-3 py-1.5 text-xs"
             >
-              Cho leo cạnh màn hình
+              Cho leo cáº¡nh mÃ n hÃ¬nh
             </SquishyButton>
 
             <SquishyButton
@@ -317,7 +317,7 @@ export default function ShimejiPlaygroundPage() {
               }}
               className="px-3 py-1.5 text-xs"
             >
-              <Trash2 className="h-3.5 w-3.5" /> Giữ 2 bé
+              <Trash2 className="h-3.5 w-3.5" /> Giá»¯ 2 bÃ©
             </SquishyButton>
           </div>
 
@@ -330,29 +330,29 @@ export default function ShimejiPlaygroundPage() {
                 onClick={() => void handleCallRealDesktop(c.id)}
                 className="px-3 py-1.5 text-xs"
               >
-                <Monitor className="h-3.5 w-3.5" /> Thả {c.name} lên Windows
+                <Monitor className="h-3.5 w-3.5" /> Tháº£ {c.name} lÃªn Windows
               </SquishyButton>
             ))}
           </div>
         </div>
 
         {statusNotice && (
-          <p className="rounded-xl bg-[#fff4fa] px-3 py-2 text-xs font-bold text-[#6b536e]">
+          <p className="rounded-xl bg-[#faf7f2] px-3 py-2 text-xs font-bold text-[#5a535c]">
             {statusNotice}
           </p>
         )}
 
         {/* Interactive Mock Windows Desktop Stage */}
-        <div className="relative h-[470px] w-full overflow-hidden rounded-3xl border-2 border-[#f4cde0] bg-gradient-to-br from-[#e0e7ff] via-[#fce7f3] to-[#fff7ed] shadow-inner">
+        <div className="relative h-[470px] w-full overflow-hidden rounded-3xl border-2 border-[#e4ddd4] bg-gradient-to-br from-[#e0e7ff] via-[#fce7f3] to-[#fff7ed] shadow-inner">
           {/* Decorative Desktop Wallpaper Icons */}
-          <div className="pointer-events-none absolute top-4 left-4 flex flex-col gap-3 text-[11px] font-bold text-[#5b4360]/75">
+          <div className="pointer-events-none absolute top-4 left-4 flex flex-col gap-3 text-[11px] font-bold text-[#49424a]/75">
             <div className="flex flex-col items-center gap-1 rounded-xl bg-white/60 p-2">
-              <Sparkles className="h-5 w-5 text-[#d93d87]" />
+              <Sparkles className="h-5 w-5 text-[#c93b6b]" />
               <span>MochiMate</span>
             </div>
             <div className="flex flex-col items-center gap-1 rounded-xl bg-white/60 p-2">
               <MousePointerClick className="h-5 w-5 text-[#7c3aed]" />
-              <span>Nắm cổ & Quăng!</span>
+              <span>Náº¯m cá»• & QuÄƒng!</span>
             </div>
           </div>
 
@@ -403,24 +403,24 @@ export default function ShimejiPlaygroundPage() {
 
           {/* Simulated Windows Taskbar Floor */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[38px] items-center justify-between border-t border-white/70 bg-white/80 px-4 text-xs font-extrabold text-[#4d344e] backdrop-blur-md">
-            <span>🪟 Windows Taskbar • Các bé đi lại, ngồi nghỉ, ngủ Zzz & leo cạnh màn hình ngay trên này</span>
-            <span className="text-[#d93d87]">Kéo bé lên trời rồi quăng thử nhé!</span>
+            <span>ðŸªŸ Windows Taskbar â€¢ CÃ¡c bÃ© Ä‘i láº¡i, ngá»“i nghá»‰, ngá»§ Zzz & leo cáº¡nh mÃ n hÃ¬nh ngay trÃªn nÃ y</span>
+            <span className="text-[#c93b6b]">KÃ©o bÃ© lÃªn trá»i rá»“i quÄƒng thá»­ nhÃ©!</span>
           </div>
         </div>
       </PastelCard>
 
-      <PastelCard className="bg-gradient-to-r from-[#fff5fa] to-[#f3efff] text-xs leading-relaxed text-[#5b4360]">
-        <p className="font-black text-[#3c2a3e]">
-          Cách chạy Shimeji Thật (Trong suốt, Always-on-Top, Xuyên Click) trên màn hình Windows:
+      <PastelCard className="bg-gradient-to-r from-[#fff5fa] to-[#f3efff] text-xs leading-relaxed text-[#49424a]">
+        <p className="font-black text-[#2a2529]">
+          CÃ¡ch cháº¡y Shimeji Tháº­t (Trong suá»‘t, Always-on-Top, XuyÃªn Click) trÃªn mÃ n hÃ¬nh Windows:
         </p>
         <p className="mt-1">
-          Do bảo mật của trình duyệt Chrome không cho phép website tự vẽ đè trong suốt ra ngoài cửa sổ trình duyệt,
-          dự án đã tích hợp sẵn app <strong>Electron Shimeji Overlay (<code>apps/desktop</code>)</strong> dùng chung 100% nhân vật & animation đa lớp.
-          Bạn mở terminal tại <code>d:\DuAnMa</code> và chạy lệnh:{" "}
-          <code className="rounded bg-white px-2 py-0.5 font-black text-[#d93d87]">
+          Do báº£o máº­t cá»§a trÃ¬nh duyá»‡t Chrome khÃ´ng cho phÃ©p website tá»± váº½ Ä‘Ã¨ trong suá»‘t ra ngoÃ i cá»­a sá»• trÃ¬nh duyá»‡t,
+          dá»± Ã¡n Ä‘Ã£ tÃ­ch há»£p sáºµn app <strong>Electron Shimeji Overlay (<code>apps/desktop</code>)</strong> dÃ¹ng chung 100% nhÃ¢n váº­t & animation Ä‘a lá»›p.
+          Báº¡n má»Ÿ terminal táº¡i <code>d:\DuAnMa</code> vÃ  cháº¡y lá»‡nh:{" "}
+          <code className="rounded bg-white px-2 py-0.5 font-black text-[#c93b6b]">
             pnpm desktop
           </code>{" "}
-          — ngay lập tức cả <strong>Mochi Berry</strong> và <strong>Luna Noctis</strong> sẽ bước ra đi dạo trên thanh Taskbar Windows của bạn (chuột phải vào bé hoặc icon khay hệ thống để đổi 2D/trang phục/gọi thêm bé)!
+          â€” ngay láº­p tá»©c cáº£ <strong>Mochi Berry</strong> vÃ  <strong>Luna Noctis</strong> sáº½ bÆ°á»›c ra Ä‘i dáº¡o trÃªn thanh Taskbar Windows cá»§a báº¡n (chuá»™t pháº£i vÃ o bÃ© hoáº·c icon khay há»‡ thá»‘ng Ä‘á»ƒ Ä‘á»•i 2D/trang phá»¥c/gá»i thÃªm bÃ©)!
         </p>
       </PastelCard>
     </main>

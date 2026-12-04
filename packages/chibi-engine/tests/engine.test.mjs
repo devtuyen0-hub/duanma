@@ -276,3 +276,26 @@ test("Giftcode, Mailbox anti-double-claim, and Daily Quest math are idempotent",
   const already = claimDailyQuestPure("quest_pet_3", { quest_pet_3: 3 }, ["quest_pet_3"]);
   assert.equal(already.ok, false);
 });
+
+test("Billing order codes, PayOS canonical payload, and state machine transitions", async () => {
+  const shared = await import("@mochimate/shared");
+  const code = shared.generateOrderCode(new Date("2026-12-04T00:00:00Z"), "AB99");
+  assert.equal(code, "MC-20261204-AB99");
+
+  const canonical = shared.canonicalPayosPayloadString({
+    orderCode: code,
+    amountVnd: 79000,
+    gatewayRef: "PAYOS-XYZ",
+    status: "PAID",
+  });
+  assert.equal(
+    canonical,
+    "amountVnd=79000&gatewayRef=PAYOS-XYZ&orderCode=MC-20261204-AB99&status=PAID"
+  );
+
+  assert.equal(shared.isValidOrderTransition("PENDING", "PAID"), true);
+  assert.equal(shared.isValidOrderTransition("PAID", "SENT_TO_MAILBOX"), true);
+  assert.equal(shared.isValidOrderTransition("SENT_TO_MAILBOX", "CLAIMED"), true);
+  assert.equal(shared.isValidOrderTransition("CLAIMED", "PENDING"), false);
+  assert.equal(shared.isValidOrderTransition("PENDING", "CLAIMED"), false);
+});
